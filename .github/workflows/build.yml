@@ -1,0 +1,100 @@
+name: Build
+
+on:
+  push:
+    branches: [master, dev]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Pull requests and branch pushes are always built unsigned. A same-repository pull request runs its own copy
+  # of this workflow, so the signing keys are kept out of this job and only exist in the release environment.
+  build:
+    if: github.ref_type != 'tag'
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: ./.github/actions/build
+
+  # Builds the signed packages for a tag. The NuGet and release tokens stay in the publish job, so the job that
+  # runs MSBuild never has them.
+  sign:
+    if: github.ref_type == 'tag'
+    runs-on: windows-2025-vs2026
+    environment: release
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # A tag push runs whatever branch the tag is on, so before signing, this checks that the tagged commit
+      # is in master's history. GitHub reports "behind" when it is an older master commit.
+      - name: Check the tag is on master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $status = gh api "repos/$env:GITHUB_REPOSITORY/compare/master...$env:GITHUB_SHA" --jq .status
+          if ($status -notin 'identical', 'behind') {
+            throw "The tag $env:GITHUB_REF_NAME points to $env:GITHUB_SHA, which isn't in master's history."
+          }
+
+      # The strong-name keys are stored as Base64 secrets of the release environment.
+      - name: Restore strong-name keys
+        env:
+          AUTOUPDATER_SNK: ${{ secrets.AUTOUPDATER_SNK }}
+          ZIPEXTRACTOR_SNK: ${{ secrets.ZIPEXTRACTOR_SNK }}
+        run: |
+          if (-not ($env:AUTOUPDATER_SNK -and $env:ZIPEXTRACTOR_SNK)) {
+            throw 'Releases must be strong-name signed, but the AUTOUPDATER_SNK and ZIPEXTRACTOR_SNK secrets are missing.'
+          }
+          [IO.File]::WriteAllBytes("$PWD/AutoUpdater.NET/AutoUpdater.NET.snk", [Convert]::FromBase64String($env:AUTOUPDATER_SNK))
+          [IO.File]::WriteAllBytes("$PWD/ZipExtractor/ZipExtractor.snk", [Convert]::FromBase64String($env:ZIPEXTRACTOR_SNK))
+
+      - uses: ./.github/actions/build
+        with:
+          sign: 'true'
+
+  publish:
+    needs: sign
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write # Creates the GitHub release.
+      id-token: write # Lets NuGet/login prove to nuget.org that this workflow is publishing.
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: artifacts
+
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ${{ secrets.NUGET_USER }}
+
+      # --skip-duplicate and the release check below make it safe to rerun the job after a failure.
+      - name: Push to NuGet
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" artifacts/*.zip --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" artifacts/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          fi

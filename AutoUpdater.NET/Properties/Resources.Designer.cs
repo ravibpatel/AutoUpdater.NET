@@ -166,6 +166,24 @@ namespace AutoUpdaterDotNET.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Invalid Download Page.
+        /// </summary>
+        internal static string InvalidDownloadPageCaption {
+            get {
+                return ResourceManager.GetString("InvalidDownloadPageCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The download page &quot;{0}&quot; isn&apos;t a web address, so it wasn&apos;t opened..
+        /// </summary>
+        internal static string InvalidDownloadPageMessage {
+            get {
+                return ResourceManager.GetString("InvalidDownloadPageMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap update {

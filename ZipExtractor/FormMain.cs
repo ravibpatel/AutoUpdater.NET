@@ -41,20 +41,26 @@ public partial class FormMain : Form
         string[] args = Environment.GetCommandLineArgs();
         for (var index = 0; index < args.Length; index++)
         {
-            string arg = args[index].ToLower();
-            switch (arg)
+            _logBuilder.AppendLine($"[{index}] {args[index].ToLower()}");
+        }
+
+        // Each option skips past its value, so a forwarded application argument such as "--clear" is never
+        // read as one of ZipExtractor's own options.
+        for (var index = 1; index < args.Length; index++)
+        {
+            switch (args[index].ToLower())
             {
                 case "--input":
-                    zipPath = args[index + 1];
+                    zipPath = args[++index];
                     break;
                 case "--output":
-                    extractionPath = args[index + 1];
+                    extractionPath = args[++index];
                     break;
                 case "--current-exe":
-                    currentExe = args[index + 1];
+                    currentExe = args[++index];
                     break;
                 case "--updated-exe":
-                    updatedExe = args[index + 1];
+                    updatedExe = args[++index];
                     break;
                 case "--clear":
                     clearAppDirectory = true;
@@ -63,11 +69,9 @@ public partial class FormMain : Form
                     relaunchUnelevated = true;
                     break;
                 case "--args":
-                    commandLineArgs = args[index + 1];
+                    commandLineArgs = args[++index];
                     break;
             }
-
-            _logBuilder.AppendLine($"[{index}] {arg}");
         }
 
         _logBuilder.AppendLine();

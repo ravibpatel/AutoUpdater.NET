@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Kan ikke bestemme filnavnet på opdateringsfilen!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Downloadsiden "{0}" er ikke en webadresse, så den blev ikke åbnet.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Ugyldig downloadside</value>
+  </data>
 </root>

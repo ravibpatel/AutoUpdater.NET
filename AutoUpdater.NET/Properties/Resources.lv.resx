@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
 		<value>Nevar noteikt atjaunināšanas faila nosaukumu!</value>
 	</data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Lejupielādes lapa "{0}" nav tīmekļa adrese, tāpēc tā netika atvērta.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Nederīga lejupielādes lapa</value>
+  </data>
 </root>

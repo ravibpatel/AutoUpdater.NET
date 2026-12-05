@@ -45,4 +45,10 @@
     <data name="UpdateUnavailableMessage" xml:space="preserve">
         <value>Mevcut bir güncelleme yok. Lütfen daha sonra tekrar deneyiniz.</value>
     </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>"{0}" indirme sayfası bir web adresi değil, bu nedenle açılmadı.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Geçersiz İndirme Sayfası</value>
+  </data>
 </root>

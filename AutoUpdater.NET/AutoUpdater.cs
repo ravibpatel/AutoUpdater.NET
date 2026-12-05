@@ -132,6 +132,7 @@ public static class AutoUpdater
 
     /// <summary>
     ///     Set it to a folder path where you want to download the update file. If not provided, then it defaults to the Temp folder.
+    ///     Don't use a folder other users can write to, like one under C:\ProgramData, as the installer or ZipExtractor runs from it as administrator.
     /// </summary>
     public static string DownloadPath;
 
@@ -211,7 +212,8 @@ public static class AutoUpdater
     public static bool ReportErrors = false;
 
     /// <summary>
-    ///     Set this to false if your application doesn't need administrator privileges to replace the old version.
+    ///     Set this to false if your application doesn't need administrator privileges to replace the old version, such as a
+    ///     per-user install under %LocalAppData%, where elevating would let other programs redirect the elevated writes.
     /// </summary>
     public static bool RunUpdateAsAdmin = true;
 
@@ -302,10 +304,24 @@ public static class AutoUpdater
     /// <param name="myAssembly">Assembly to use for version checking.</param>
     public static void Start(string appCast, Assembly myAssembly = null)
     {
+        // This setting affects every request the app makes, so it is only changed where TLS 1.2 isn't already on.
+        // Windows 8 and later enable TLS 1.2 by default, but Windows 7 only enables TLS 1.0.
         try
         {
-            ServicePointManager.SecurityProtocol |= (SecurityProtocolType)192 |
-                                                    (SecurityProtocolType)768 | (SecurityProtocolType)3072;
+            const SecurityProtocolType systemDefault = 0; // SecurityProtocolType.SystemDefault isn't in net462.
+            SecurityProtocolType protocols = ServicePointManager.SecurityProtocol;
+            if (protocols == systemDefault)
+            {
+                if (Environment.OSVersion.Version < new Version(6, 2))
+                {
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)192 |
+                                                           (SecurityProtocolType)768 | (SecurityProtocolType)3072;
+                }
+            }
+            else
+            {
+                ServicePointManager.SecurityProtocol = protocols | SecurityProtocolType.Tls12;
+            }
         }
         catch (NotSupportedException)
         {

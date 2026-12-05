@@ -136,14 +136,31 @@ internal sealed partial class UpdateForm : Form
         webView2.CoreWebView2.Profile.ClearBrowsingDataAsync();
         webView2.Show();
         webView2.BringToFront();
-        if (null != AutoUpdater.BasicAuthChangeLog)
+        if (AutoUpdater.BasicAuthChangeLog is BasicAuthentication basicAuthentication &&
+            Uri.TryCreate(_args.ChangelogURL, UriKind.Absolute, out Uri changelogUri))
         {
             webView2.CoreWebView2.BasicAuthenticationRequested += delegate(
                 object _,
                 CoreWebView2BasicAuthenticationRequestedEventArgs args)
             {
-                args.Response.UserName = ((BasicAuthentication)AutoUpdater.BasicAuthChangeLog).Username;
-                args.Response.Password = ((BasicAuthentication)AutoUpdater.BasicAuthChangeLog).Password;
+                // Frames and redirects to other sites can ask for credentials too, so only the changelog's host gets them.
+                // IdnHost is compared because .NET Framework treats the Unicode and Punycode forms of a host as different.
+                if (Uri.TryCreate(args.Uri, UriKind.Absolute, out Uri requestUri) &&
+                    string.Equals(requestUri.IdnHost, changelogUri.IdnHost, StringComparison.OrdinalIgnoreCase))
+                {
+                    bool sameSchemeAndPort = requestUri.Scheme == changelogUri.Scheme &&
+                                             requestUri.Port == changelogUri.Port;
+
+                    // Servers often redirect a plain HTTP changelog URL to HTTPS, which is safe to send credentials to.
+                    bool upgradedToHttps = changelogUri.Scheme == Uri.UriSchemeHttp && changelogUri.IsDefaultPort &&
+                                           requestUri.Scheme == Uri.UriSchemeHttps && requestUri.IsDefaultPort;
+
+                    if (sameSchemeAndPort || upgradedToHttps)
+                    {
+                        args.Response.UserName = basicAuthentication.Username;
+                        args.Response.Password = basicAuthentication.Password;
+                    }
+                }
             };
         }
 
@@ -195,16 +212,20 @@ internal sealed partial class UpdateForm : Form
     {
         if (AutoUpdater.OpenDownloadPage)
         {
-            
-            var processStartInfo = new ProcessStartInfo(_args.DownloadURL);
-#if NETCOREAPP
-            // for .NET Core, UseShellExecute must be set to true, otherwise
-            // opening URLs via Process.Start() fails 
-            processStartInfo.UseShellExecute = true;
-#endif
-            Process.Start(processStartInfo);
-
-            DialogResult = DialogResult.OK;
+            // The URL comes from the update XML and is opened by the Windows shell, which would just as readily
+            // run a file path, a UNC path or another protocol handler, so only web pages are opened.
+            if (Uri.TryCreate(_args.DownloadURL, UriKind.Absolute, out Uri downloadUri) &&
+                (downloadUri.Scheme == Uri.UriSchemeHttps || downloadUri.Scheme == Uri.UriSchemeHttp))
+            {
+                Process.Start(new ProcessStartInfo(downloadUri.AbsoluteUri) { UseShellExecute = true });
+                DialogResult = DialogResult.OK;
+            }
+            else
+            {
+                MessageBox.Show(this,
+                    string.Format(Properties.Resources.InvalidDownloadPageMessage, _args.DownloadURL),
+                    Properties.Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
         else
         {

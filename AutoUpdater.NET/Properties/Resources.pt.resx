@@ -45,4 +45,10 @@
     <data name="UpdateUnavailableMessage" xml:space="preserve">
         <value>Não há atualização disponível. Por favor, tente novamente mais tarde.</value>
     </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>A página de download "{0}" não é um endereço da web, por isso não foi aberta.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Página de Download Inválida</value>
+  </data>
 </root>

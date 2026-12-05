@@ -1,0 +1,14 @@
+version: 2
+updates:
+  # Keeps the actions in the workflows up to date. They're pinned to commit SHAs, which Dependabot updates along with
+  # the version comment next to each one.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+
+  # Keeps NuGet packages, such as Microsoft.Web.WebView2, up to date.
+  - package-ecosystem: nuget
+    directory: /
+    schedule:
+      interval: monthly

@@ -126,11 +126,17 @@ internal partial class DownloadUpdateDialog : Form
                 }
             }
 
-            string fileName = string.IsNullOrEmpty(contentDisposition?.FileName)
-                ? Path.GetFileName(_webClient.ResponseUri.LocalPath)
+            // The checksum doesn't cover the Content-Disposition header, so a name like "../../x.exe" could replace any
+            // file the user can write. Only the file name part is kept, and names such as ".." are rejected.
+            string name = string.IsNullOrEmpty(contentDisposition?.FileName)
+                ? _webClient.ResponseUri.LocalPath
                 : contentDisposition.FileName;
 
-            if (string.IsNullOrWhiteSpace(fileName))
+            // .NET Framework's Path.GetFileName throws for characters like "<" or "|", so such names are rejected first.
+            string fileName = name.IndexOfAny(Path.GetInvalidPathChars()) < 0 ? Path.GetFileName(name) : null;
+
+            if (string.IsNullOrEmpty(fileName?.Trim('.', ' ')) ||
+                fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
             {
                 throw new WebException(Resources.UnableToDetermineFilenameMessage);
             }
@@ -227,7 +233,9 @@ internal partial class DownloadUpdateDialog : Form
                 if (args.Length > 1)
                 {
                     arguments.Add("--args");
-                    arguments.Add(string.Join(" ", args.Skip(1).Select(arg => $"\"{arg}\"")));
+                    // Escaped like ZipExtractor's own arguments, so that arguments containing quotes or ending with
+                    // a backslash reach the updated application unchanged.
+                    arguments.Add(Utils.BuildArguments(new Collection<string>(args.Skip(1).ToList())));
                 }
 
                 processStartInfo.Arguments = Utils.BuildArguments(arguments);

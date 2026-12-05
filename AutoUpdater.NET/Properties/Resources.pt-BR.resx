@@ -155,4 +155,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Não foi possível determinar o nome do arquivo de atualização!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>A página de download "{0}" não é um endereço da web, por isso não foi aberta.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Página de download inválida</value>
+  </data>
 </root>

@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>تعذر تحديد اسم ملف التحديث!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>صفحة التنزيل "{0}" ليست عنوان ويب، لذلك لم يتم فتحها.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>صفحة تنزيل غير صالحة</value>
+  </data>
 </root>

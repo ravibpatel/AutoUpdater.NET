@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Kan de bestandsnaam van het updatebestand niet bepalen!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>De downloadpagina "{0}" is geen webadres en is daarom niet geopend.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Ongeldige downloadpagina</value>
+  </data>
 </root>

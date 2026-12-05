@@ -150,4 +150,10 @@
     <data name="DownloadSpeedMessage" xml:space="preserve">
     <value>以{0}/s下載</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>下載頁面「{0}」不是網址，因此未開啟。</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>無效的下載頁面</value>
+  </data>
 </root>

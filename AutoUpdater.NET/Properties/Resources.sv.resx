@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Det går inte att bestämma filnamnet på uppdateringsfilen!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Nedladdningssidan "{0}" är inte en webbadress, så den öppnades inte.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Ogiltig nedladdningssida</value>
+  </data>
 </root>

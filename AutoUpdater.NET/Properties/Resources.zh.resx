@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>无法确定更新文件的文件名！</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>下载页面“{0}”不是网址，因此未打开。</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>无效的下载页面</value>
+  </data>
 </root>

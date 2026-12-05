@@ -195,4 +195,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Unable to determine the filename of the update file!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>The download page "{0}" isn't a web address, so it wasn't opened.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Invalid Download Page</value>
+  </data>
 </root>

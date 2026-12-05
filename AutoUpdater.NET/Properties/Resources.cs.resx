@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Nelze určit název souboru aktualizace!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Stránka ke stažení "{0}" není webová adresa, proto nebyla otevřena.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Neplatná stránka ke stažení</value>
+  </data>
 </root>

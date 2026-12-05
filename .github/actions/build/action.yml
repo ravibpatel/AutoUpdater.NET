@@ -1,0 +1,57 @@
+name: Build and pack
+description: Builds ZipExtractor and AutoUpdater.NET, then uploads the NuGet package and release zip as the "packages" artifact.
+
+inputs:
+  sign:
+    description: Whether to strong-name sign the assemblies. The calling job must restore the .snk files first.
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+      with:
+        global-json-file: global.json
+
+    - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
+
+    - name: Build and pack
+      shell: pwsh
+      env:
+        SIGN: ${{ inputs.sign }}
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        # ZipExtractor.exe is built first, as AutoUpdater.NET embeds it.
+        msbuild ZipExtractor/ZipExtractor.csproj -restore -p:Configuration=Release "-p:SignAssembly=$env:SIGN" -v:minimal
+        # Builds every target framework and creates the NuGet package from the settings in the project file.
+        msbuild AutoUpdater.NET/AutoUpdater.NET.csproj -restore -t:Pack -p:Configuration=Release "-p:SignAssembly=$env:SIGN" "-p:PackageOutputPath=$PWD/artifacts" -v:minimal
+
+    - name: Create release zip
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        # The package file name has the version as NuGet shows it (1.9.3.0 becomes 1.9.3), which the tag must match.
+        $version = (Get-Item artifacts/*.nupkg).BaseName -replace '^Autoupdater\.NET\.Official\.'
+        if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
+          throw "The tag $env:GITHUB_REF_NAME doesn't match the package version $version."
+        }
+        # The zip is for people not using NuGet, so unlike the package it includes WebView2.
+        $project = 'AutoUpdater.NET/AutoUpdater.NET.csproj'
+        New-Item -ItemType Directory zip | Out-Null
+        foreach ($framework in (msbuild $project -getProperty:TargetFrameworks -nologo).Trim() -split ';') {
+          $folder = $framework -replace '-windows$', '-windows7.0'
+          if ($framework -like 'net4*') {
+            # Publish leaves out WebView2Loader.dll on .NET Framework, so the build output is copied instead.
+            Copy-Item "AutoUpdater.NET/bin/Release/$framework" "zip/$folder" -Recurse
+          }
+          else {
+            msbuild $project -t:Publish -p:Configuration=Release -p:NoBuild=true "-p:TargetFramework=$framework" "-p:PublishDir=$PWD/zip/$folder/" -v:minimal
+          }
+        }
+        Compress-Archive -Path zip/* -DestinationPath "artifacts/AutoUpdater.NET-$version.zip"
+
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: packages
+        path: artifacts/
+        if-no-files-found: error

@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Nie je možné určiť názov súboru aktualizácie!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Stránka na stiahnutie "{0}" nie je webová adresa, preto nebola otvorená.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Neplatná stránka na stiahnutie</value>
+  </data>
 </root>

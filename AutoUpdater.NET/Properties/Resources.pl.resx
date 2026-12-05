@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Nie można określić nazwy pliku aktualizacji!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Strona pobierania "{0}" nie jest adresem internetowym, więc nie została otwarta.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Nieprawidłowa strona pobierania</value>
+  </data>
 </root>

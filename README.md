@@ -1,6 +1,6 @@
 # ![AutoUpdater.NET](https://raw.githubusercontent.com/ravibpatel/AutoUpdater.NET/b15a8fbf5863902ec28a2adfb04829dd75dba226/Logo/Horizontal.png)
 
-[![Build status](https://ci.appveyor.com/api/projects/status/yng987o7dauk9gqc?svg=true)](https://ci.appveyor.com/project/ravibpatel/autoupdater-net)
+[![Build](https://github.com/ravibpatel/AutoUpdater.NET/actions/workflows/build.yml/badge.svg)](https://github.com/ravibpatel/AutoUpdater.NET/actions/workflows/build.yml)
 
 AutoUpdater.NET is a class library that allows .NET developers to easily add auto-update functionality to their classic
 desktop application projects.
@@ -249,6 +249,10 @@ to false.
 AutoUpdater.RunUpdateAsAdmin = false;
 ````
 
+You should do this if your application is installed in a folder the user can write to, such as a per-user install under
+%LocalAppData%. The update doesn't need administrator privileges there, and elevating lets other programs that can write
+to that folder redirect the elevated writes.
+
 ### Open Download Page
 
 If you don't want to download the latest version of the application and just want to open the URL between url tags of
@@ -279,7 +283,7 @@ update after 2 days.
 
 If your XML and Update file can only be used from a certain Proxy Server, then you can use the following settings to
 tell AutoUpdater.NET to use that proxy. Currently, if your Changelog URL is also restricted to Proxy server, then you
-should omit the changelog tag from the XML file cause it is not supported using Proxy Server.
+should omit the changelog tag from the XML file because it is not supported using Proxy Server.
 
 ````csharp
 var proxy = new WebProxy("ProxyIP:ProxyPort", true)
@@ -298,6 +302,9 @@ be used for ZipExtractor too.
 AutoUpdater.DownloadPath = Application.StartupPath;
 ````
 
+Don't use a folder that other users of the computer can write to, such as a folder under C:\ProgramData, as the
+downloaded installer or ZipExtractor runs from it with administrator privileges when RunUpdateAsAdmin is true.
+
 ### Specify where to extract the zip file containing updated files
 
 If you are using a zip file as an update file, then you can set the "InstallationPath" equal to the path where your app
@@ -313,7 +320,7 @@ AutoUpdater.InstallationPath = Application.StartupPath;
 If you are using a zip file as an update file, then you can set "ExecutablePath" equal to a new executable path relative
 to the installation directory. This is only necessary if your new executable path differs from the current executable
 path. The "executable" value defined in XML takes precedence over this value. Absolute paths and paths that lead outside
-of the installation directory are not launched.
+the installation directory are not launched.
 
 ````csharp
 AutoUpdater.ExecutablePath = "bin\\AutoUpdater.exe";

@@ -153,4 +153,10 @@
     <data name="UnableToDetermineFilenameMessage" xml:space="preserve">
     <value>Невозможно определить имя файла обновления!</value>
   </data>
+    <data name="InvalidDownloadPageMessage" xml:space="preserve">
+    <value>Страница загрузки "{0}" не является веб-адресом, поэтому она не была открыта.</value>
+  </data>
+    <data name="InvalidDownloadPageCaption" xml:space="preserve">
+    <value>Недопустимая страница загрузки</value>
+  </data>
 </root>
