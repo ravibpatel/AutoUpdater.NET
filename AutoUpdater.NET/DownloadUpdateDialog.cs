@@ -45,6 +45,18 @@ internal partial class DownloadUpdateDialog : Form
 
     private void DownloadUpdateDialogLoad(object sender, EventArgs e)
     {
+        // The signature covers the update file only through its checksum, so the download doesn't start without one.
+        // CheckUpdate allows a missing one for OpenDownloadPage, but CheckForUpdateEvent handlers can still get here.
+        if (!string.IsNullOrEmpty(AutoUpdater.PublicKey) && string.IsNullOrWhiteSpace(_args.CheckSum?.Value))
+        {
+            MessageBox.Show(this, Resources.ChecksumRequiredMessage, typeof(CryptographicException).ToString(),
+                MessageBoxButtons.OK, MessageBoxIcon.Error);
+            DialogResult = DialogResult.Cancel;
+            FormClosing -= DownloadUpdateDialog_FormClosing;
+            Close();
+            return;
+        }
+
         var uri = new Uri(_args.DownloadURL);
 
         _webClient = AutoUpdater.GetWebClient(uri, AutoUpdater.BasicAuthDownload);
@@ -318,29 +330,38 @@ internal partial class DownloadUpdateDialog : Form
 
     private static void CompareChecksum(string fileName, CheckSum checksum)
     {
-        HashAlgorithm hashAlgorithm;
-        if (string.IsNullOrEmpty(checksum.HashingAlgorithm) || checksum.HashingAlgorithm == "MD5")
-        {
-            hashAlgorithm = MD5.Create();
-        }
-        else
-        {
-            hashAlgorithm = checksum.HashingAlgorithm switch
+        // An indented XML file can put the checksum on its own line.
+        string expectedChecksum = checksum.Value?.Trim() ?? string.Empty;
+
+        // Each algorithm gives a checksum of a different length, so the length picks one when the XML names none.
+        // Older MD5 checksums keep working that way, and any other length uses SHA256.
+        string algorithm = string.IsNullOrEmpty(checksum.HashingAlgorithm)
+            ? expectedChecksum.Length switch
             {
-                "SHA1" => SHA1.Create(),
-                "SHA256" => SHA256.Create(),
-                "SHA384" => SHA384.Create(),
-                "SHA512" => SHA512.Create(),
-                _ => throw new NotSupportedException(Resources.HashAlgorithmNotSupportedMessage)
-            };
-        }
+                32 => "MD5",
+                40 => "SHA1",
+                96 => "SHA384",
+                128 => "SHA512",
+                _ => "SHA256"
+            }
+            : checksum.HashingAlgorithm;
+
+        using HashAlgorithm hashAlgorithm = algorithm switch
+        {
+            "MD5" => MD5.Create(),
+            "SHA1" => SHA1.Create(),
+            "SHA256" => SHA256.Create(),
+            "SHA384" => SHA384.Create(),
+            "SHA512" => SHA512.Create(),
+            _ => throw new NotSupportedException(Resources.HashAlgorithmNotSupportedMessage)
+        };
 
         using FileStream stream = File.OpenRead(fileName);
 
         byte[] hash = hashAlgorithm.ComputeHash(stream);
         string fileChecksum = BitConverter.ToString(hash).Replace("-", string.Empty).ToLowerInvariant();
 
-        if (fileChecksum.Equals(checksum.Value, StringComparison.OrdinalIgnoreCase))
+        if (fileChecksum.Equals(expectedChecksum, StringComparison.OrdinalIgnoreCase))
         {
             return;
         }

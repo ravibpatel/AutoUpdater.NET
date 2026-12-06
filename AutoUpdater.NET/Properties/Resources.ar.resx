@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>صفحة تنزيل غير صالحة</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>معلومات التحديث غير موقعة بالمفتاح المتوقع.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>يجب أن تتضمن معلومات التحديث الموقعة مجموع اختبار لملف التحديث.</value>
+  </data>
 </root>

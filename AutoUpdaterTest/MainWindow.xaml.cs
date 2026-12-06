@@ -78,7 +78,7 @@ public partial class MainWindow
         // AutoUpdater.AppTitle = "My Custom Application Title";
 
         // Uncomment the following line if you want to show errors.
-        // AutoUpdater.ReportErrors = true;
+        AutoUpdater.ReportErrors = true;
 
         // Uncomment the following lines if you want to handle how your application will exit when the application finishes downloading the update.
         // AutoUpdater.ApplicationExitEvent += () =>
@@ -156,7 +156,7 @@ public partial class MainWindow
 
         // Uncomment the following lines to periodically check for updates.
         // var timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
-        // timer.Tick += delegate { AutoUpdater.Start("http://rbsoft.org/updates/AutoUpdaterTest.xml"); };
+        // timer.Tick += delegate { AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.xml"); };
         // timer.Start();
 
         // Uncomment the following lines to provide basic authentication credentials needed to access update resources.
@@ -207,6 +207,9 @@ public partial class MainWindow
 
         // Uncomment following line to change the Icon shown on the updater dialog.
         AutoUpdater.Icon = Resource.Icon;
+
+        // Uncomment the following line to accept only XML files signed with your private key, using the public key from AppCastSigner.
+        AutoUpdater.PublicKey = "BThdwiGUsKO/4O3mbhDzFUWtiasNSaqIJwFzYL2mIgR079DX/fb0GqCnOFtOFa6OQ20GBy6MrjqEn+o38Riepl9DHCG3/RoM3uYuD+ZOh3cRac3UmDxtIZXN/PH+OKaQ";
 
         AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.xml");
     }

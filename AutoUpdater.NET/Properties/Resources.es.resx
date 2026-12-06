@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Página de descarga no válida</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>La información de actualización no está firmada con la clave esperada.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>La información de actualización firmada debe incluir una suma de comprobación del archivo de actualización.</value>
+  </data>
 </root>

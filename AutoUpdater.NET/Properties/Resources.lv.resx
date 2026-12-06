@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Nederīga lejupielādes lapa</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Atjauninājuma informācija nav parakstīta ar gaidīto atslēgu.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Parakstītajai atjauninājuma informācijai jāietver atjauninājuma faila kontrolsumma.</value>
+  </data>
 </root>

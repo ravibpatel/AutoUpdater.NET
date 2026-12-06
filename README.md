@@ -13,7 +13,7 @@ PM> Install-Package Autoupdater.NET.Official
 
 ## Supported .NET versions
 
-* .NET Framework 4.6.2 or above
+* .NET Framework 4.7.2 or above
 * .NET Core 3.1
 * .NET 5.0 or above
 
@@ -95,13 +95,62 @@ There are two things you need to provide in an XML file, as you can see above.
   AutoUpdater.NET will compare the checksum of the downloaded file before executing the update process to check the
   integrity of the file. You can provide an algorithm attribute in the checksum tag to specify which algorithm should be
   used to generate the checksum of the downloaded file. Currently, MD5, SHA1, SHA256, SHA384, and SHA512 are supported.
+  Without the attribute, AutoUpdater.NET picks the algorithm from the checksum's length. Versions before 1.10.0 use MD5
+  instead, so set the attribute if older versions of your app read the file. Use SHA256 or stronger, as MD5 and SHA1
+  are no longer safe.
 
 ````xml
-<checksum algorithm="MD5">Update file Checksum</checksum>
+<checksum algorithm="SHA256">Update file Checksum</checksum>
 ````
 
-You can also use the XML creator tool created by one of the users to create the XML file. You can download it
-from [here](https://github.com/DwainSnickles/AutoUpdater.NET.XML-Creator-master/blob/master/AutoUpdaterXML.zip).
+You can use AppCastSigner, described below, to create and sign the XML file.
+
+### Sign the XML file
+
+Anyone who can change your XML file, for example on a hacked server or over plain HTTP, can make your app download and
+run a different file. To prevent this, sign the XML file with AppCastSigner and give your app the public key.
+AutoUpdater.NET then rejects any XML file that isn't signed with your private key.
+
+1. Download AppCastSigner from the [releases](https://github.com/ravibpatel/AutoUpdater.NET/releases). It's a single
+   exe for 64-bit Windows and doesn't need .NET installed.
+2. Fill in the update information and select the update file, so AppCastSigner can compute its checksum. Keep the
+   checksum algorithm at SHA256 or choose SHA384 or SHA512.
+3. Click **Save** on the toolbar. AppCastSigner asks whether to sign the file. The first time, click **New...** next to
+   the private key, choose a password and save the private key. AppCastSigner saves the public key next to it. Keep the
+   private key and its password safe and backed up. Anyone who has both can sign updates for your app, and if you lose
+   them, installed copies of your app can't verify new updates.
+4. Click **Sign** and save the file. AppCastSigner then shows the public key. Click **Copy** and set it before you call
+   the Start method.
+
+   ````csharp
+   AutoUpdater.PublicKey = "UF+8HpO8K3anta/C84DKSpZFRV47UnkbhD8yXDLH7p61yBcfQQXSWNjToM4j1Wtb6gWcfvZ013LHEWzfUX6vT/2Qi0AXZIHJfe0MMQO7HMbD1hcSZk+jhxpO62HgA1zO";
+   ````
+
+5. Upload the file without changing it, as any edit breaks the signature. Only line endings may change, for example
+   when Git converts them. For the next release, click **Open** to load it, change what's new, select the new update
+   file and click **Save** to overwrite it.
+
+The signature is an ECDSA P-384 signature on the last line of the file.
+
+````xml
+<!-- AutoUpdater.NET signature: KCBT7uo670nDVTBrLl0gkC72JvpF8GM17seyzbI751j55MAq6QHi5Ji/pVuUO7aAlVzJX55bSOKUyTRLIVb21Mmi7WZA0pjp94yudEJhrtLNfCAFQDZyd5tr6GfsIKIK -->
+````
+
+* When PublicKey is set, the XML file must have a checksum, as the signature covers the update file only through its
+  checksum. Only OpenDownloadPage, which doesn't download the update, works without one. `Mode.ForcedDownload` ignores
+  OpenDownloadPage and downloads the update, so it needs a checksum too.
+* Save the file as UTF-8. AutoUpdater.NET reads signed files as UTF-8, whatever the XML declaration says.
+* Always use a strong checksum algorithm (SHA256, SHA384 or SHA512) for signed files. AutoUpdater.NET also accepts MD5
+  and SHA1, but anyone who can create a file with the same MD5 or SHA1 checksum can replace your update file without
+  breaking the signature.
+* Use a separate key for each app, so the XML file of one app can't be served to another.
+* A signature doesn't expire, so anyone who can change your XML file can still serve an older signed one to hide a
+  newer update. Serve the XML file over HTTPS to prevent this on the network.
+* Apps that don't set PublicKey read a signed XML file as before, as the signature line is an XML comment. You can
+  sign your XML file before every installed copy of your app checks the signature.
+* If you parse a JSON file with ParseUpdateInfoEvent, sign it with **Sign existing**. AutoUpdater.NET checks
+  the signature and removes the signature line before it passes the file to your handler. Unlike XML, a signed JSON
+  file can only be read by apps that set PublicKey.
 
 ### Adding one line to make it work
 
@@ -264,6 +313,10 @@ AutoUpdater.OpenDownloadPage = true;
 
 This kind of scenario is useful if you want to show some information to users before they download the latest version of
 the application.
+
+Without PublicKey, AutoUpdater.NET only opens http, https and Microsoft Store (`ms-windows-store:`) URLs. When you
+[sign the XML file](#sign-the-xml-file), it opens any URL, such as a path on a network share. If it doesn't open the
+URL, it shows an error and closes the update dialog without exiting your app, even for a `Mode.Forced` update.
 
 ### Remind Later
 
@@ -567,8 +620,8 @@ private void AutoUpdaterOnParseUpdateInfoEvent(ParseUpdateInfoEventArgs args)
       "mode":1
    },
    "checksum":{
-      "value":"E5F59E50FC91A9E52634FFCB11F32BD37FE0E2F1",
-      "hashingAlgorithm":"SHA1"
+      "value":"9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08",
+      "hashingAlgorithm":"SHA256"
    }
 }
 ````
@@ -584,7 +637,7 @@ You can follow the below steps to build the project on your local development en
   Before
 
   ```xml
-  <TargetFrameworks>net462;netcoreapp3.1;net5.0-windows</TargetFrameworks>
+  <TargetFrameworks>net472;netcoreapp3.1;net5.0-windows</TargetFrameworks>
   ```
 
   After
@@ -597,6 +650,3 @@ You can follow the below steps to build the project on your local development en
   compiling it for .NET Core 3.1 or above, you have to use publish command instead of build as
   shown [here](https://learn.microsoft.com/en-us/dotnet/core/tutorials/publishing-with-visual-studio?pivots=dotnet-7-0)
   and copy the resulting executable to the "AutoUpdater.NET/Resources" folder.
-* Visual Studio 2026 doesn't allow building .NET Framework 4.5 by default, so if you are using Visual Studio 2022, then
-  you can change it to any supported .NET version, or you have to follow steps
-  from [here](https://stackoverflow.com/a/70109092/1273550) to use .NET Framework 4.5.

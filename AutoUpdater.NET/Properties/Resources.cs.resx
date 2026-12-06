@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Neplatná stránka ke stažení</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Informace o aktualizaci nejsou podepsány očekávaným klíčem.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Podepsané informace o aktualizaci musí obsahovat kontrolní součet souboru aktualizace.</value>
+  </data>
 </root>

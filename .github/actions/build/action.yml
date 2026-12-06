@@ -1,5 +1,5 @@
 name: Build and pack
-description: Builds ZipExtractor and AutoUpdater.NET, then uploads the NuGet package and release zip as the "packages" artifact.
+description: Builds ZipExtractor, AutoUpdater.NET and AppCastSigner, then uploads the NuGet package and release zips as the "packages" artifact.
 
 inputs:
   sign:
@@ -30,7 +30,7 @@ runs:
       shell: pwsh
       run: |
         $PSNativeCommandUseErrorActionPreference = $true
-        # The package file name has the version as NuGet shows it (1.9.3.0 becomes 1.9.3), which the tag must match.
+        # The package file name has the version as NuGet shows it (1.10.0.0 becomes 1.10.0), which the tag must match.
         $version = (Get-Item artifacts/*.nupkg).BaseName -replace '^Autoupdater\.NET\.Official\.'
         if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") {
           throw "The tag $env:GITHUB_REF_NAME doesn't match the package version $version."
@@ -49,6 +49,15 @@ runs:
           }
         }
         Compress-Archive -Path zip/* -DestinationPath "artifacts/AutoUpdater.NET-$version.zip"
+
+    - name: Create AppCastSigner zip
+      shell: pwsh
+      run: |
+        $PSNativeCommandUseErrorActionPreference = $true
+        $version = (Get-Item artifacts/*.nupkg).BaseName -replace '^Autoupdater\.NET\.Official\.'
+        # The project file makes this one self-contained exe, so it runs without installing .NET.
+        msbuild AppCastSigner/AppCastSigner.csproj -restore -t:Publish -p:Configuration=Release "-p:PublishDir=$PWD/signer/" -v:minimal
+        Compress-Archive -Path signer/AppCastSigner.exe -DestinationPath "artifacts/AppCastSigner-$version.zip"
 
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:

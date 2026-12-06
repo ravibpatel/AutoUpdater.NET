@@ -51,4 +51,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Geçersiz İndirme Sayfası</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Güncelleme bilgileri beklenen anahtarla imzalanmamış.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>İmzalı güncelleme bilgileri, güncelleme dosyasının sağlama toplamını içermelidir.</value>
+  </data>
 </root>

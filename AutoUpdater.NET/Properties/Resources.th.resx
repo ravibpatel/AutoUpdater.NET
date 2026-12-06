@@ -161,4 +161,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>หน้าดาวน์โหลดไม่ถูกต้อง</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>ข้อมูลการอัปเดตไม่ได้ลงนามด้วยคีย์ที่คาดไว้</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>ข้อมูลการอัปเดตที่ลงนามแล้วต้องมีค่าตรวจสอบของไฟล์อัปเดต</value>
+  </data>
 </root>

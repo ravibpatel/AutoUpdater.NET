@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>WinExe</OutputType>
+        <TargetFramework>net10.0-windows</TargetFramework>
+        <UseWindowsForms>true</UseWindowsForms>
+        <ApplicationIcon>Resources\AppIcon.ico</ApplicationIcon>
+        <RootNamespace>AppCastSigner</RootNamespace>
+        <AssemblyTitle>AppCastSigner</AssemblyTitle>
+        <Company>RBSoft</Company>
+        <Product>AppCastSigner</Product>
+        <Copyright>Copyright © 2026 RBSoft</Copyright>
+        <!-- The signer ships with every AutoUpdater.NET release, so it takes the library's version. -->
+        <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\AutoUpdater.NET\AutoUpdater.NET.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+').Value)</Version>
+        <LangVersion>latest</LangVersion>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <!-- Published as one self-contained exe, so it runs without installing .NET. -->
+    <PropertyGroup>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <SelfContained>true</SelfContained>
+        <PublishSingleFile>true</PublishSingleFile>
+        <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+        <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- The library's own signature code, so the tool checks every file it signs the way AutoUpdater.NET does. -->
+        <Compile Include="..\AutoUpdater.NET\AppCastSignature.cs" Link="AppCastSignature.cs"/>
+    </ItemGroup>
+
+</Project>

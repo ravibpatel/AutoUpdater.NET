@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>無効なダウンロードページ</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>更新情報が想定されたキーで署名されていません。</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>署名された更新情報には、更新ファイルのチェックサムを含める必要があります。</value>
+  </data>
 </root>

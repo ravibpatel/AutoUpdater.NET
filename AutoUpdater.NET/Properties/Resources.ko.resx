@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>잘못된 다운로드 페이지</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>업데이트 정보가 예상된 키로 서명되지 않았습니다.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>서명된 업데이트 정보에는 업데이트 파일의 체크섬이 포함되어야 합니다.</value>
+  </data>
 </root>

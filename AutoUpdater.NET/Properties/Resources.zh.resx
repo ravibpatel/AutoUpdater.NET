@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>无效的下载页面</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>更新信息未使用预期的密钥签名。</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>已签名的更新信息必须包含更新文件的校验和。</value>
+  </data>
 </root>

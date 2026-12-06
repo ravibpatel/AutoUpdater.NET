@@ -108,7 +108,8 @@ internal sealed partial class UpdateForm : Form
         }
         catch (Exception e)
         {
-            if (AutoUpdater.ReportErrors)
+            // Closing the form while WebView2 is still starting aborts its initialization, which isn't an error.
+            if (AutoUpdater.ReportErrors && !IsDisposed)
             {
                 MessageBox.Show(this, e.Message, e.GetType().ToString(), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -120,7 +121,8 @@ internal sealed partial class UpdateForm : Form
     {
         if (!e.IsSuccess)
         {
-            if (AutoUpdater.ReportErrors)
+            // Closing the form while WebView2 is still starting aborts its initialization, which isn't an error.
+            if (AutoUpdater.ReportErrors && !IsDisposed)
             {
                 MessageBox.Show(this, e.InitializationException.Message, e.InitializationException.GetType().ToString(),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -212,10 +214,11 @@ internal sealed partial class UpdateForm : Form
     {
         if (AutoUpdater.OpenDownloadPage)
         {
-            // The URL comes from the update XML and is opened by the Windows shell, which would just as readily
-            // run a file path, a UNC path or another protocol handler, so only web pages are opened.
+            // The Windows shell would just as readily run a file path, a UNC path or another protocol handler, so an
+            // unsigned URL is only opened if it leads to a web page or a Store page.
             if (Uri.TryCreate(_args.DownloadURL, UriKind.Absolute, out Uri downloadUri) &&
-                (downloadUri.Scheme == Uri.UriSchemeHttps || downloadUri.Scheme == Uri.UriSchemeHttp))
+                (!string.IsNullOrEmpty(AutoUpdater.PublicKey) ||
+                 downloadUri.Scheme is "https" or "http" or "ms-windows-store"))
             {
                 Process.Start(new ProcessStartInfo(downloadUri.AbsoluteUri) { UseShellExecute = true });
                 DialogResult = DialogResult.OK;
@@ -225,6 +228,11 @@ internal sealed partial class UpdateForm : Form
                 MessageBox.Show(this,
                     string.Format(Properties.Resources.InvalidDownloadPageMessage, _args.DownloadURL),
                     Properties.Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+
+                // The URL is rejected again on every click, so the form closes. A forced update doesn't exit the app
+                // here, as the user would otherwise be locked out until the XML file is fixed.
+                FormClosing -= UpdateForm_FormClosing;
+                DialogResult = DialogResult.Cancel;
             }
         }
         else

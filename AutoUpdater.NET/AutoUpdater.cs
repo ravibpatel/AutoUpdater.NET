@@ -7,6 +7,8 @@ using System.IO;
 using System.Net;
 using System.Net.Cache;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
 using System.Threading;
 using System.Windows;
 using System.Windows.Forms;
@@ -197,6 +199,12 @@ public static class AutoUpdater
     public static IWebProxy Proxy;
 
     /// <summary>
+    ///     Set this to the public key created by AppCastSigner to accept only AppCast files signed with its private key.
+    ///     Signed AppCast files must also include a checksum of the update file, which should use SHA256 or stronger.
+    /// </summary>
+    public static string PublicKey;
+
+    /// <summary>
     ///     Remind Later interval after the user should be reminded of the update.
     /// </summary>
     public static int RemindLaterAt = 2;
@@ -308,9 +316,8 @@ public static class AutoUpdater
         // Windows 8 and later enable TLS 1.2 by default, but Windows 7 only enables TLS 1.0.
         try
         {
-            const SecurityProtocolType systemDefault = 0; // SecurityProtocolType.SystemDefault isn't in net462.
             SecurityProtocolType protocols = ServicePointManager.SecurityProtocol;
-            if (protocols == systemDefault)
+            if (protocols == SecurityProtocolType.SystemDefault)
             {
                 if (Environment.OSVersion.Version < new Version(6, 2))
                 {
@@ -428,7 +435,14 @@ public static class AutoUpdater
         {
             BaseUri = new Uri(AppCastURL);
             using MyWebClient client = GetWebClient(BaseUri, BasicAuthXML);
-            xml = client.DownloadString(BaseUri);
+            xml = string.IsNullOrEmpty(PublicKey)
+                ? client.DownloadString(BaseUri)
+                : ReadSignedAppCast(client.DownloadData(BaseUri));
+        }
+        else if (!string.IsNullOrEmpty(PublicKey))
+        {
+            // The signature can only be checked on a file downloaded from AppCastURL.
+            throw new InvalidOperationException("AppCastURL is required when PublicKey is set.");
         }
 
         if (ParseUpdateInfoEvent == null)
@@ -465,6 +479,14 @@ public static class AutoUpdater
                 Mandatory = args.Mandatory.Value;
                 UpdateMode = args.Mandatory.UpdateMode;
             }
+        }
+
+        // The signature covers the update file only through its checksum, so the checksum may only be missing when the
+        // download page opens instead. Mode.ForcedDownload ignores OpenDownloadPage and downloads the update anyway.
+        bool downloadsUpdate = !OpenDownloadPage || (Mandatory && UpdateMode == Mode.ForcedDownload);
+        if (!string.IsNullOrEmpty(PublicKey) && downloadsUpdate && string.IsNullOrWhiteSpace(args.CheckSum?.Value))
+        {
+            throw new CryptographicException(Resources.ChecksumRequiredMessage);
         }
 
         if (Mandatory)
@@ -507,6 +529,18 @@ public static class AutoUpdater
         }
 
         return args;
+    }
+
+    private static string ReadSignedAppCast(byte[] data)
+    {
+        if (AppCastSignature.Verify(data, PublicKey, out byte[] signedContent))
+        {
+            // Only the signed content is read, so nothing added to the file can change the update information.
+            using var reader = new StreamReader(new MemoryStream(signedContent), Encoding.UTF8, true);
+            return reader.ReadToEnd();
+        }
+
+        throw new CryptographicException(Resources.AppCastSignatureInvalidMessage);
     }
 
     private static bool StartUpdate(object result)

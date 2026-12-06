@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Ogiltig nedladdningssida</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Uppdateringsinformationen är inte signerad med den förväntade nyckeln.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Signerad uppdateringsinformation måste innehålla en kontrollsumma för uppdateringsfilen.</value>
+  </data>
 </root>

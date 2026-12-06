@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Nieprawidłowa strona pobierania</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Informacje o aktualizacji nie są podpisane oczekiwanym kluczem.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Podpisane informacje o aktualizacji muszą zawierać sumę kontrolną pliku aktualizacji.</value>
+  </data>
 </root>

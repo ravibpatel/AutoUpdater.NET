@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Ugyldig downloadside</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Opdateringsoplysningerne er ikke signeret med den forventede nøgle.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Signerede opdateringsoplysninger skal indeholde en kontrolsum for opdateringsfilen.</value>
+  </data>
 </root>

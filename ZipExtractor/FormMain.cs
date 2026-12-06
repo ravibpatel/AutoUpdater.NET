@@ -51,16 +51,16 @@ public partial class FormMain : Form
             switch (args[index].ToLower())
             {
                 case "--input":
-                    zipPath = args[++index];
+                    zipPath = ReadValue();
                     break;
                 case "--output":
-                    extractionPath = args[++index];
+                    extractionPath = ReadValue();
                     break;
                 case "--current-exe":
-                    currentExe = args[++index];
+                    currentExe = ReadValue();
                     break;
                 case "--updated-exe":
-                    updatedExe = args[++index];
+                    updatedExe = ReadValue();
                     break;
                 case "--clear":
                     clearAppDirectory = true;
@@ -69,9 +69,12 @@ public partial class FormMain : Form
                     relaunchUnelevated = true;
                     break;
                 case "--args":
-                    commandLineArgs = args[++index];
+                    commandLineArgs = ReadValue();
                     break;
             }
+
+            // An option at the end of the command line has no value, so null is returned instead of reading past it.
+            string ReadValue() => ++index < args.Length ? args[index] : null;
         }
 
         _logBuilder.AppendLine();
@@ -112,9 +115,8 @@ public partial class FormMain : Form
 
             Invoke(() => { ControlBox = false; });
 
-            // Canonicalises the extraction path and ensures it ends with the directory separator char, so
-            // GetDestinationPath can check that paths stay inside it. Without the trailing separator, a path
-            // resolving to "C:\App.Evil\x" would pass a containment check against "C:\App".
+            // GetDestinationPath needs the full path with a trailing separator. Without the separator, a path
+            // like "C:\App.Evil\x" would pass as being inside "C:\App".
             extractionPath = Path.GetFullPath(extractionPath);
             if (!extractionPath.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
             {
@@ -349,11 +351,9 @@ public partial class FormMain : Form
     }
 
     /// <summary>
-    ///     Returns the full path of a path relative to the extraction path, or null if it is rooted or resolves
-    ///     outside of the extraction path, e.g. "../../x", "C:\x", "C:x", "\x" or "\\server\share\x".
+    ///     Returns the full path of a zip entry or executable inside the extraction path, or null for a path that leads
+    ///     outside it, such as "../../x", "C:\x", "C:x", "\x" or "\\server\share\x".
     /// </summary>
-    /// <param name="extractionPath">Full extraction path, ending with the directory separator char.</param>
-    /// <param name="relativePath">Zip entry name or executable path, which may come from the update server.</param>
     private static string GetDestinationPath(string extractionPath, string relativePath)
     {
         if (Path.IsPathRooted(relativePath))

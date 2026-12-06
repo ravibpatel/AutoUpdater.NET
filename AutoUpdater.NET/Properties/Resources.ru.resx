@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Недопустимая страница загрузки</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>Информация об обновлении не подписана ожидаемым ключом.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Подписанная информация об обновлении должна содержать контрольную сумму файла обновления.</value>
+  </data>
 </root>

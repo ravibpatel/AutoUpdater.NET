@@ -159,4 +159,10 @@
     <data name="InvalidDownloadPageCaption" xml:space="preserve">
     <value>Ongeldige downloadpagina</value>
   </data>
+    <data name="AppCastSignatureInvalidMessage" xml:space="preserve">
+    <value>De update-informatie is niet ondertekend met de verwachte sleutel.</value>
+  </data>
+    <data name="ChecksumRequiredMessage" xml:space="preserve">
+    <value>Ondertekende update-informatie moet een controlesom van het updatebestand bevatten.</value>
+  </data>
 </root>

@@ -61,11 +61,29 @@ namespace AutoUpdaterDotNET.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The update information isn&apos;t signed with the expected key..
+        /// </summary>
+        internal static string AppCastSignatureInvalidMessage {
+            get {
+                return ResourceManager.GetString("AppCastSignatureInvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signed update information must include a checksum of the update file..
+        /// </summary>
+        internal static string ChecksumRequiredMessage {
+            get {
+                return ResourceManager.GetString("ChecksumRequiredMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap clock_go {
+        internal static System.Drawing.Bitmap RemindLater {
             get {
-                object obj = ResourceManager.GetObject("clock_go", resourceCulture);
+                object obj = ResourceManager.GetObject("RemindLater", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -73,9 +91,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap clock_go_32 {
+        internal static System.Drawing.Bitmap RemindLaterIcon {
             get {
-                object obj = ResourceManager.GetObject("clock_go_32", resourceCulture);
+                object obj = ResourceManager.GetObject("RemindLaterIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -83,9 +101,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap clock_play {
+        internal static System.Drawing.Bitmap SetReminder {
             get {
-                object obj = ResourceManager.GetObject("clock_play", resourceCulture);
+                object obj = ResourceManager.GetObject("SetReminder", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -93,9 +111,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap download {
+        internal static System.Drawing.Bitmap Download {
             get {
-                object obj = ResourceManager.GetObject("download", resourceCulture);
+                object obj = ResourceManager.GetObject("Download", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -103,9 +121,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap download_32 {
+        internal static System.Drawing.Bitmap DownloadIcon {
             get {
-                object obj = ResourceManager.GetObject("download_32", resourceCulture);
+                object obj = ResourceManager.GetObject("DownloadIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -140,9 +158,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap hand_point {
+        internal static System.Drawing.Bitmap Skip {
             get {
-                object obj = ResourceManager.GetObject("hand_point", resourceCulture);
+                object obj = ResourceManager.GetObject("Skip", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -186,9 +204,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap update {
+        internal static System.Drawing.Bitmap UpdateIcon {
             get {
-                object obj = ResourceManager.GetObject("update", resourceCulture);
+                object obj = ResourceManager.GetObject("UpdateIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }

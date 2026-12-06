@@ -138,7 +138,8 @@ public class CheckSum
     public string Value { get; set; }
 
     /// <summary>
-    ///     Hash algorithm that generated the hash.
+    ///     Hash algorithm that generated the hash. If it's empty, the length of the hash decides, and SHA256 is used
+    ///     when the length doesn't match a supported algorithm.
     /// </summary>
     [XmlAttribute("algorithm")]
     public string HashingAlgorithm { get; set; }
