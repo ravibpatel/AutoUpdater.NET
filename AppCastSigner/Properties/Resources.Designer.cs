@@ -139,5 +139,288 @@ namespace AppCastSigner.Properties {
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AppCast Signer.
+        /// </summary>
+        internal static string AppName {
+            get {
+                return ResourceManager.GetString("AppName", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to XML files (*.xml)|*.xml|All files (*.*)|*.*.
+        /// </summary>
+        internal static string XmlFileFilter {
+            get {
+                return ResourceManager.GetString("XmlFileFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to AppCast files (*.xml;*.json)|*.xml;*.json|All files (*.*)|*.*.
+        /// </summary>
+        internal static string AppCastFileFilter {
+            get {
+                return ResourceManager.GetString("AppCastFileFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the update file.
+        /// </summary>
+        internal static string SelectUpdateFileTitle {
+            get {
+                return ResourceManager.GetString("SelectUpdateFileTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Open an AppCast file.
+        /// </summary>
+        internal static string OpenAppCastTitle {
+            get {
+                return ResourceManager.GetString("OpenAppCastTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the AppCast file to sign.
+        /// </summary>
+        internal static string SelectAppCastToSignTitle {
+            get {
+                return ResourceManager.GetString("SelectAppCastToSignTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the AppCast file.
+        /// </summary>
+        internal static string SaveAppCastTitle {
+            get {
+                return ResourceManager.GetString("SaveAppCastTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8..
+        /// </summary>
+        internal static string NotUtf8Message {
+            get {
+                return ResourceManager.GetString("NotUtf8Message", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Do you want to overwrite {0}?
+        ///
+        ///Choose No to save it as a different file..
+        /// </summary>
+        internal static string OverwriteFileMessage {
+            get {
+                return ResourceManager.GetString("OverwriteFileMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Saved {0} without a signature..
+        /// </summary>
+        internal static string SavedUnsignedMessage {
+            get {
+                return ResourceManager.GetString("SavedUnsignedMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file isn't an AppCast file, as its root element isn't &lt;item&gt;..
+        /// </summary>
+        internal static string NotAppCastMessage {
+            get {
+                return ResourceManager.GetString("NotAppCastMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The file's checksum algorithm isn't supported. Select the update file to compute a new checksum..
+        /// </summary>
+        internal static string UnsupportedChecksumAlgorithmMessage {
+            get {
+                return ResourceManager.GetString("UnsupportedChecksumAlgorithmMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the version as numbers separated by dots, such as 2.0.0.0..
+        /// </summary>
+        internal static string InvalidVersionMessage {
+            get {
+                return ResourceManager.GetString("InvalidVersionMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the URL of the update file..
+        /// </summary>
+        internal static string InvalidDownloadUrlMessage {
+            get {
+                return ResourceManager.GetString("InvalidDownloadUrlMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The changelog URL isn't valid..
+        /// </summary>
+        internal static string InvalidChangelogUrlMessage {
+            get {
+                return ResourceManager.GetString("InvalidChangelogUrlMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Enter the minimum version as numbers separated by dots, such as 1.2.0.0..
+        /// </summary>
+        internal static string InvalidMinimumVersionMessage {
+            get {
+                return ResourceManager.GetString("InvalidMinimumVersionMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The executable must be a path inside the installation folder, such as bin\MyApp.exe..
+        /// </summary>
+        internal static string InvalidExecutableMessage {
+            get {
+                return ResourceManager.GetString("InvalidExecutableMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0}
+        ///
+        ///Do you want to save it anyway?.
+        /// </summary>
+        internal static string SaveAnywayMessage {
+            get {
+                return ResourceManager.GetString("SaveAnywayMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the download page instead of downloading the update..
+        /// </summary>
+        internal static string MissingChecksumMessage {
+            get {
+                return ResourceManager.GetString("MissingChecksumMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as the forced download mode always downloads the update..
+        /// </summary>
+        internal static string MissingChecksumForcedDownloadMessage {
+            get {
+                return ResourceManager.GetString("MissingChecksumForcedDownloadMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The password must have at least {0} characters..
+        /// </summary>
+        internal static string PasswordTooShortMessage {
+            get {
+                return ResourceManager.GetString("PasswordTooShortMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The passwords don't match..
+        /// </summary>
+        internal static string PasswordMismatchMessage {
+            get {
+                return ResourceManager.GetString("PasswordMismatchMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Save the private key.
+        /// </summary>
+        internal static string SavePrivateKeyTitle {
+            get {
+                return ResourceManager.GetString("SavePrivateKeyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PEM files (*.pem)|*.pem.
+        /// </summary>
+        internal static string PrivateKeySaveFilter {
+            get {
+                return ResourceManager.GetString("PrivateKeySaveFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to {0} already exists. Do you want to replace it?.
+        /// </summary>
+        internal static string ReplacePublicKeyMessage {
+            get {
+                return ResourceManager.GetString("ReplacePublicKeyMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select the private key.
+        /// </summary>
+        internal static string SelectPrivateKeyTitle {
+            get {
+                return ResourceManager.GetString("SelectPrivateKeyTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to PEM files (*.pem)|*.pem|All files (*.*)|*.*.
+        /// </summary>
+        internal static string PrivateKeyOpenFilter {
+            get {
+                return ResourceManager.GetString("PrivateKeyOpenFilter", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Select a private key, or create one with New.....
+        /// </summary>
+        internal static string NoPrivateKeyMessage {
+            get {
+                return ResourceManager.GetString("NoPrivateKeyMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Another program is using the clipboard. Select the key and press Ctrl+C to copy it..
+        /// </summary>
+        internal static string ClipboardInUseMessage {
+            get {
+                return ResourceManager.GetString("ClipboardInUseMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The password is wrong, or the file isn't a private key created by AppCastSigner..
+        /// </summary>
+        internal static string WrongPasswordOrKeyMessage {
+            get {
+                return ResourceManager.GetString("WrongPasswordOrKeyMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The new signature couldn't be verified..
+        /// </summary>
+        internal static string SignatureNotVerifiedMessage {
+            get {
+                return ResourceManager.GetString("SignatureNotVerifiedMessage", resourceCulture);
+            }
+        }
     }
 }

@@ -35,7 +35,7 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("url")]
     public string DownloadURL
     {
-        get => GetURL(AutoUpdater.BaseUri, _downloadURL);
+        get => GetUrl(AutoUpdater.BaseUri, _downloadURL);
         set => _downloadURL = value;
     }
 
@@ -45,7 +45,7 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("changelog")]
     public string ChangelogURL
     {
-        get => GetURL(AutoUpdater.BaseUri, _changelogURL);
+        get => GetUrl(AutoUpdater.BaseUri, _changelogURL);
         set => _changelogURL = value;
     }
 
@@ -85,7 +85,7 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("checksum")]
     public CheckSum CheckSum { get; set; }
 
-    internal static string GetURL(Uri baseUri, string url)
+    internal static string GetUrl(Uri baseUri, string url)
     {
         if (!string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
         {

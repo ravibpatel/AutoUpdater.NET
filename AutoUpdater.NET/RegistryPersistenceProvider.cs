@@ -38,7 +38,7 @@ public class RegistryPersistenceProvider : IPersistenceProvider
 
             if (skippedVersionValue != null)
             {
-                return new Version(skippedVersionValue.ToString());
+                return new Version(skippedVersionValue.ToString() ?? "");
             }
         }
         catch (Exception)

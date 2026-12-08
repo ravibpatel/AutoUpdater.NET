@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace AppCastSigner;
@@ -16,8 +17,18 @@ public partial class PublicKeyForm : Form
 
     private void ButtonCopyClick(object sender, EventArgs e)
     {
-        // Clipboard managers and remote desktop sessions often hold the clipboard briefly, so the copy is retried.
-        Clipboard.SetDataObject(textBoxPublicKey.Text, true, 10, 100);
+        try
+        {
+            Clipboard.SetText(textBoxPublicKey.Text);
+        }
+        catch (ExternalException)
+        {
+            // SetText already retries for about a second, so another program is holding the clipboard.
+            MessageBox.Show(this, Properties.Resources.ClipboardInUseMessage, Text, MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            return;
+        }
+
         buttonCopy.Image = Properties.Resources.Copied;
 
         // Restarting the timer keeps the check mark for half a second after the last click.

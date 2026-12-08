@@ -142,4 +142,101 @@
   <data name="SignExisting" type="System.Resources.ResXFileRef, System.Windows.Forms">
     <value>..\Resources\SignExisting.png;System.Drawing.Bitmap, System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a</value>
   </data>
+  <data name="AppName" xml:space="preserve">
+    <value>AppCast Signer</value>
+  </data>
+  <data name="XmlFileFilter" xml:space="preserve">
+    <value>XML files (*.xml)|*.xml|All files (*.*)|*.*</value>
+  </data>
+  <data name="AppCastFileFilter" xml:space="preserve">
+    <value>AppCast files (*.xml;*.json)|*.xml;*.json|All files (*.*)|*.*</value>
+  </data>
+  <data name="SelectUpdateFileTitle" xml:space="preserve">
+    <value>Select the update file</value>
+  </data>
+  <data name="OpenAppCastTitle" xml:space="preserve">
+    <value>Open an AppCast file</value>
+  </data>
+  <data name="SelectAppCastToSignTitle" xml:space="preserve">
+    <value>Select the AppCast file to sign</value>
+  </data>
+  <data name="SaveAppCastTitle" xml:space="preserve">
+    <value>Save the AppCast file</value>
+  </data>
+  <data name="NotUtf8Message" xml:space="preserve">
+    <value>Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8.</value>
+  </data>
+  <data name="OverwriteFileMessage" xml:space="preserve">
+    <value>Do you want to overwrite {0}?
+
+Choose No to save it as a different file.</value>
+  </data>
+  <data name="SavedUnsignedMessage" xml:space="preserve">
+    <value>Saved {0} without a signature.</value>
+  </data>
+  <data name="NotAppCastMessage" xml:space="preserve">
+    <value>The file isn't an AppCast file, as its root element isn't &lt;item&gt;.</value>
+  </data>
+  <data name="UnsupportedChecksumAlgorithmMessage" xml:space="preserve">
+    <value>The file's checksum algorithm isn't supported. Select the update file to compute a new checksum.</value>
+  </data>
+  <data name="InvalidVersionMessage" xml:space="preserve">
+    <value>Enter the version as numbers separated by dots, such as 2.0.0.0.</value>
+  </data>
+  <data name="InvalidDownloadUrlMessage" xml:space="preserve">
+    <value>Enter the URL of the update file.</value>
+  </data>
+  <data name="InvalidChangelogUrlMessage" xml:space="preserve">
+    <value>The changelog URL isn't valid.</value>
+  </data>
+  <data name="InvalidMinimumVersionMessage" xml:space="preserve">
+    <value>Enter the minimum version as numbers separated by dots, such as 1.2.0.0.</value>
+  </data>
+  <data name="InvalidExecutableMessage" xml:space="preserve">
+    <value>The executable must be a path inside the installation folder, such as bin\MyApp.exe.</value>
+  </data>
+  <data name="SaveAnywayMessage" xml:space="preserve">
+    <value>{0}
+
+Do you want to save it anyway?</value>
+  </data>
+  <data name="MissingChecksumMessage" xml:space="preserve">
+    <value>The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the download page instead of downloading the update.</value>
+  </data>
+  <data name="MissingChecksumForcedDownloadMessage" xml:space="preserve">
+    <value>The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as the forced download mode always downloads the update.</value>
+  </data>
+  <data name="PasswordTooShortMessage" xml:space="preserve">
+    <value>The password must have at least {0} characters.</value>
+  </data>
+  <data name="PasswordMismatchMessage" xml:space="preserve">
+    <value>The passwords don't match.</value>
+  </data>
+  <data name="SavePrivateKeyTitle" xml:space="preserve">
+    <value>Save the private key</value>
+  </data>
+  <data name="PrivateKeySaveFilter" xml:space="preserve">
+    <value>PEM files (*.pem)|*.pem</value>
+  </data>
+  <data name="ReplacePublicKeyMessage" xml:space="preserve">
+    <value>{0} already exists. Do you want to replace it?</value>
+  </data>
+  <data name="SelectPrivateKeyTitle" xml:space="preserve">
+    <value>Select the private key</value>
+  </data>
+  <data name="PrivateKeyOpenFilter" xml:space="preserve">
+    <value>PEM files (*.pem)|*.pem|All files (*.*)|*.*</value>
+  </data>
+  <data name="NoPrivateKeyMessage" xml:space="preserve">
+    <value>Select a private key, or create one with New....</value>
+  </data>
+  <data name="ClipboardInUseMessage" xml:space="preserve">
+    <value>Another program is using the clipboard. Select the key and press Ctrl+C to copy it.</value>
+  </data>
+  <data name="WrongPasswordOrKeyMessage" xml:space="preserve">
+    <value>The password is wrong, or the file isn't a private key created by AppCastSigner.</value>
+  </data>
+  <data name="SignatureNotVerifiedMessage" xml:space="preserve">
+    <value>The new signature couldn't be verified.</value>
+  </data>
 </root>

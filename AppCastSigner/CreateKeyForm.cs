@@ -32,9 +32,11 @@ public partial class CreateKeyForm : Form
     {
         bool tooShort = textBoxPassword.TextLength < MinimumPasswordLength;
         bool mismatch = textBoxConfirmPassword.Text != textBoxPassword.Text;
-        errorProvider.SetError(textBoxPassword,
-            tooShort ? $"The password must have at least {MinimumPasswordLength} characters." : string.Empty);
-        errorProvider.SetError(textBoxConfirmPassword, mismatch ? "The passwords don't match." : string.Empty);
+        errorProvider.SetError(textBoxPassword, tooShort
+            ? string.Format(Properties.Resources.PasswordTooShortMessage, MinimumPasswordLength)
+            : string.Empty);
+        errorProvider.SetError(textBoxConfirmPassword,
+            mismatch ? Properties.Resources.PasswordMismatchMessage : string.Empty);
         if (tooShort || mismatch)
         {
             (tooShort ? textBoxPassword : textBoxConfirmPassword).Focus();
@@ -42,8 +44,8 @@ public partial class CreateKeyForm : Form
         }
 
         using var dialog = new SaveFileDialog();
-        dialog.Title = "Save the private key";
-        dialog.Filter = "PEM files (*.pem)|*.pem";
+        dialog.Title = Properties.Resources.SavePrivateKeyTitle;
+        dialog.Filter = Properties.Resources.PrivateKeySaveFilter;
         dialog.DefaultExt = "pem";
         dialog.FileName = "AppCast.private.pem";
         if (dialog.ShowDialog(this) != DialogResult.OK)
@@ -54,7 +56,8 @@ public partial class CreateKeyForm : Form
         string privateKeyPath = dialog.FileName;
         string publicKeyPath = GetPublicKeyPath(privateKeyPath);
         if (File.Exists(publicKeyPath) &&
-            MessageBox.Show(this, $"{Path.GetFileName(publicKeyPath)} already exists. Do you want to replace it?", Text,
+            MessageBox.Show(this,
+                string.Format(Properties.Resources.ReplacePublicKeyMessage, Path.GetFileName(publicKeyPath)), Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;

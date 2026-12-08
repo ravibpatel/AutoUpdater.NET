@@ -1,4 +1,4 @@
-﻿using System.Net;
+﻿using System.Net.Http;
 
 namespace AutoUpdaterDotNET;
 
@@ -19,9 +19,15 @@ public class CustomAuthentication : IAuthentication
     private string HttpRequestHeaderAuthorizationValue { get; }
 
     /// <inheritdoc />
-    public void Apply(ref MyWebClient webClient)
+    public void ApplyToHandler(HttpClientHandler handler)
     {
-        webClient.Headers[HttpRequestHeader.Authorization] = ToString();
+    }
+
+    /// <inheritdoc />
+    public void ApplyToRequest(HttpRequestMessage request)
+    {
+        // The value is sent as given, because the header's parser rejects some custom schemes.
+        request.Headers.TryAddWithoutValidation("Authorization", ToString());
     }
 
     /// <inheritdoc />

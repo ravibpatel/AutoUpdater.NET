@@ -1,4 +1,5 @@
 ﻿using System.Net;
+using System.Net.Http;
 
 namespace AutoUpdaterDotNET;
 
@@ -23,8 +24,13 @@ public class NetworkAuthentication : IAuthentication
     private string Password { get; }
 
     /// <inheritdoc />
-    public void Apply(ref MyWebClient webClient)
+    public void ApplyToHandler(HttpClientHandler handler)
     {
-        webClient.Credentials = new NetworkCredential(Username, Password);
+        handler.Credentials = new NetworkCredential(Username, Password);
+    }
+
+    /// <inheritdoc />
+    public void ApplyToRequest(HttpRequestMessage request)
+    {
     }
 }

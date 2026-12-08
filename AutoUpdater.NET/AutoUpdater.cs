@@ -5,9 +5,10 @@ using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Net;
-using System.Net.Cache;
+using System.Net.Security;
 using System.Reflection;
 using System.Security.Cryptography;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Windows;
@@ -194,7 +195,7 @@ public static class AutoUpdater
     public static IPersistenceProvider PersistenceProvider;
 
     /// <summary>
-    ///     Set Proxy server to use for all the web requests in AutoUpdater.NET.
+    ///     Set Proxy server to use for all the HTTP and HTTPS requests in AutoUpdater.NET. FTP connects directly.
     /// </summary>
     public static IWebProxy Proxy;
 
@@ -224,6 +225,14 @@ public static class AutoUpdater
     ///     per-user install under %LocalAppData%, where elevating would let other programs redirect the elevated writes.
     /// </summary>
     public static bool RunUpdateAsAdmin = true;
+
+    /// <summary>
+    ///     Decides whether to trust the certificate of an HTTPS or FTPS server, such as a self-signed one. It gets the URL
+    ///     being downloaded and returns true to accept the certificate. Without it, only a certificate that passes the
+    ///     system's checks is accepted. It runs on a background thread, and HTTPS only picks it up if you set it before
+    ///     calling Start.
+    /// </summary>
+    public static Func<Uri, X509Certificate2, X509Chain, SslPolicyErrors, bool> ServerCertificateValidationCallback;
 
     /// <summary>
     ///     If this is true, users can see the Remind Later button.
@@ -312,8 +321,9 @@ public static class AutoUpdater
     /// <param name="myAssembly">Assembly to use for version checking.</param>
     public static void Start(string appCast, Assembly myAssembly = null)
     {
-        // This setting affects every request the app makes, so it is only changed where TLS 1.2 isn't already on.
-        // Windows 8 and later enable TLS 1.2 by default, but Windows 7 only enables TLS 1.0.
+#if NETFRAMEWORK
+        // This setting applies to the whole app, so TLS 1.2 is only added where it's off, as on Windows 7.
+        // .NET Core's HttpClient ignores this setting, so Downloader adds TLS 1.2 for Windows 7 itself.
         try
         {
             SecurityProtocolType protocols = ServicePointManager.SecurityProtocol;
@@ -333,6 +343,7 @@ public static class AutoUpdater
         catch (NotSupportedException)
         {
         }
+#endif
 
         if (Mandatory && _remindLaterTimer != null)
         {
@@ -434,10 +445,7 @@ public static class AutoUpdater
         if (AppCastURL != null)
         {
             BaseUri = new Uri(AppCastURL);
-            using MyWebClient client = GetWebClient(BaseUri, BasicAuthXML);
-            xml = string.IsNullOrEmpty(PublicKey)
-                ? client.DownloadString(BaseUri)
-                : ReadSignedAppCast(client.DownloadData(BaseUri));
+            xml = ReadAppCast(BaseUri);
         }
         else if (!string.IsNullOrEmpty(PublicKey))
         {
@@ -531,16 +539,34 @@ public static class AutoUpdater
         return args;
     }
 
-    private static string ReadSignedAppCast(byte[] data)
+    private static string ReadAppCast(Uri uri)
     {
-        if (AppCastSignature.Verify(data, PublicKey, out byte[] signedContent))
+        var downloader = new Downloader(BasicAuthXML);
+        byte[] data = downloader.DownloadData(uri);
+
+        Encoding encoding;
+
+        if (string.IsNullOrEmpty(PublicKey))
+        {
+            // Without a charset or byte order mark, WebClient fell back to Encoding.Default.
+            // That is the ANSI code page on .NET Framework and UTF-8 on .NET Core.
+            encoding = downloader.Encoding ?? Encoding.Default;
+        }
+        else if (AppCastSignature.Verify(data, PublicKey, out byte[] signedContent))
         {
             // Only the signed content is read, so nothing added to the file can change the update information.
-            using var reader = new StreamReader(new MemoryStream(signedContent), Encoding.UTF8, true);
-            return reader.ReadToEnd();
+            // The response's charset isn't signed, so a signed AppCast is always read as UTF-8.
+            data = signedContent;
+            encoding = Encoding.UTF8;
+        }
+        else
+        {
+            throw new CryptographicException(Resources.AppCastSignatureInvalidMessage);
         }
 
-        throw new CryptographicException(Resources.AppCastSignatureInvalidMessage);
+        // A byte order mark wins over the encoding chosen above.
+        using var reader = new StreamReader(new MemoryStream(data), encoding, true);
+        return reader.ReadToEnd();
     }
 
     private static bool StartUpdate(object result)
@@ -778,31 +804,5 @@ public static class AutoUpdater
         {
             Exit();
         }
-    }
-
-    internal static MyWebClient GetWebClient(Uri uri, IAuthentication basicAuthentication)
-    {
-        var webClient = new MyWebClient
-        {
-            CachePolicy = new RequestCachePolicy(RequestCacheLevel.NoCacheNoStore)
-        };
-
-        if (Proxy != null)
-        {
-            webClient.Proxy = Proxy;
-        }
-
-        if (uri.Scheme.Equals(Uri.UriSchemeFtp))
-        {
-            webClient.Credentials = FtpCredentials;
-        }
-        else
-        {
-            basicAuthentication?.Apply(ref webClient);
-
-            webClient.Headers[HttpRequestHeader.UserAgent] = HttpUserAgent;
-        }
-
-        return webClient;
     }
 }

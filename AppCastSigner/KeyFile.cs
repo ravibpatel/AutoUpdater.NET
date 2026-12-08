@@ -47,8 +47,7 @@ internal static class KeyFile
         catch (Exception exception) when (exception is CryptographicException or ArgumentException)
         {
             key.Dispose();
-            throw new InvalidDataException(
-                "The password is wrong, or the file isn't a private key created by AppCastSigner.", exception);
+            throw new InvalidDataException(Properties.Resources.WrongPasswordOrKeyMessage, exception);
         }
     }
 
@@ -92,6 +91,6 @@ internal static class KeyFile
             return signed;
         }
 
-        throw new CryptographicException("The new signature couldn't be verified.");
+        throw new CryptographicException(Properties.Resources.SignatureNotVerifiedMessage);
     }
 }

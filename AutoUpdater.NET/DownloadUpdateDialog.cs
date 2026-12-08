@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -10,6 +11,7 @@ using System.Net;
 using System.Net.Mime;
 using System.Security.Cryptography;
 using System.Security.Principal;
+using System.Threading;
 using System.Windows.Forms;
 using AutoUpdaterDotNET.Properties;
 
@@ -19,11 +21,13 @@ internal partial class DownloadUpdateDialog : Form
 {
     private readonly UpdateInfoEventArgs _args;
 
+    private readonly CancellationTokenSource _cancellation = new();
+
+    private Downloader _downloader;
+
     private DateTime _startedAt;
 
     private string _tempFile;
-
-    private MyWebClient _webClient;
 
     public DownloadUpdateDialog(UpdateInfoEventArgs args)
     {
@@ -43,10 +47,10 @@ internal partial class DownloadUpdateDialog : Form
         }
     }
 
-    private void DownloadUpdateDialogLoad(object sender, EventArgs e)
+    private async void DownloadUpdateDialogLoad(object sender, EventArgs e)
     {
-        // The signature covers the update file only through its checksum, so the download doesn't start without one.
-        // CheckUpdate allows a missing one for OpenDownloadPage, but CheckForUpdateEvent handlers can still get here.
+        // The download doesn't start without a checksum, because the signature covers the update file only through it.
+        // CheckUpdate allows no checksum for OpenDownloadPage, but a CheckForUpdateEvent handler can still download.
         if (!string.IsNullOrEmpty(AutoUpdater.PublicKey) && string.IsNullOrWhiteSpace(_args.CheckSum?.Value))
         {
             MessageBox.Show(this, Resources.ChecksumRequiredMessage, typeof(CryptographicException).ToString(),
@@ -58,8 +62,6 @@ internal partial class DownloadUpdateDialog : Form
         }
 
         var uri = new Uri(_args.DownloadURL);
-
-        _webClient = AutoUpdater.GetWebClient(uri, AutoUpdater.BasicAuthDownload);
 
         if (string.IsNullOrEmpty(AutoUpdater.DownloadPath))
         {
@@ -74,15 +76,50 @@ internal partial class DownloadUpdateDialog : Form
             }
         }
 
-        _webClient.DownloadProgressChanged += OnDownloadProgressChanged;
+        _downloader = new Downloader(AutoUpdater.BasicAuthDownload);
 
-        _webClient.DownloadFileCompleted += WebClientOnDownloadFileCompleted;
+        Exception error = null;
 
-        _webClient.DownloadFileAsync(uri, _tempFile);
+        try
+        {
+            var progress = new Progress<(long BytesReceived, long TotalBytes)>(OnDownloadProgressChanged);
+            await _downloader.DownloadFileAsync(uri, _tempFile, progress, _cancellation.Token);
+        }
+        catch (Exception exception)
+        {
+            error = exception;
+        }
+
+        // Closing the dialog cancels the download, which leaves nothing to install.
+        if (!_cancellation.IsCancellationRequested)
+        {
+            OnDownloadCompleted(error);
+        }
+
+        // OnDownloadCompleted moves the file it installs, so only a cancelled, failed or rejected download is left here.
+        DeleteFile(_tempFile);
     }
 
-    private void OnDownloadProgressChanged(object sender, DownloadProgressChangedEventArgs e)
+    private static void DeleteFile(string path)
     {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // The file stays behind if another program, such as a virus scanner, still has it open.
+        }
+    }
+
+    private void OnDownloadProgressChanged((long BytesReceived, long TotalBytes) progress)
+    {
+        // Reports posted before the user closed the dialog can still arrive after it.
+        if (_cancellation.IsCancellationRequested)
+        {
+            return;
+        }
+
         if (_startedAt == default)
         {
             _startedAt = DateTime.Now;
@@ -93,28 +130,36 @@ internal partial class DownloadUpdateDialog : Form
             var totalSeconds = (long)timeSpan.TotalSeconds;
             if (totalSeconds > 0)
             {
-                long bytesPerSecond = e.BytesReceived / totalSeconds;
+                long bytesPerSecond = progress.BytesReceived / totalSeconds;
                 labelInformation.Text =
                     string.Format(Resources.DownloadSpeedMessage, BytesToString(bytesPerSecond));
             }
         }
 
-        labelSize.Text = $@"{BytesToString(e.BytesReceived)} / {BytesToString(e.TotalBytesToReceive)}";
-        progressBar.Value = e.ProgressPercentage;
+        if (progress.TotalBytes > 0)
+        {
+            labelSize.Text = $@"{BytesToString(progress.BytesReceived)} / {BytesToString(progress.TotalBytes)}";
+            // A server that reports the wrong size could push the percentage past the progress bar's maximum.
+            progressBar.Value = (int)Math.Min(100, progress.BytesReceived * 100 / progress.TotalBytes);
+        }
+        else
+        {
+            // The size is unknown for a chunked HTTP response or an FTP server without SIZE support.
+            labelSize.Text = BytesToString(progress.BytesReceived);
+            progressBar.Style = ProgressBarStyle.Marquee;
+        }
     }
 
-    private void WebClientOnDownloadFileCompleted(object sender, AsyncCompletedEventArgs asyncCompletedEventArgs)
+    private void OnDownloadCompleted(Exception error)
     {
-        if (asyncCompletedEventArgs.Cancelled)
-        {
-            return;
-        }
+        var succeeded = false;
+        var filesToDelete = new List<string>();
 
         try
         {
-            if (asyncCompletedEventArgs.Error != null)
+            if (error != null)
             {
-                throw asyncCompletedEventArgs.Error;
+                throw error;
             }
 
             if (_args.CheckSum != null)
@@ -124,12 +169,11 @@ internal partial class DownloadUpdateDialog : Form
 
             // Try to parse the content disposition header if it exists.
             ContentDisposition contentDisposition = null;
-            if (!string.IsNullOrWhiteSpace(_webClient.ResponseHeaders?["Content-Disposition"]))
+            if (!string.IsNullOrWhiteSpace(_downloader.ContentDisposition))
             {
                 try
                 {
-                    contentDisposition =
-                        new ContentDisposition(_webClient.ResponseHeaders["Content-Disposition"]);
+                    contentDisposition = new ContentDisposition(_downloader.ContentDisposition);
                 }
                 catch (FormatException)
                 {
@@ -141,7 +185,7 @@ internal partial class DownloadUpdateDialog : Form
             // The checksum doesn't cover the Content-Disposition header, so a name like "../../x.exe" could replace any
             // file the user can write. Only the file name part is kept, and names such as ".." are rejected.
             string name = string.IsNullOrEmpty(contentDisposition?.FileName)
-                ? _webClient.ResponseUri.LocalPath
+                ? _downloader.ResponseUri.LocalPath
                 : contentDisposition.FileName;
 
             // .NET Framework's Path.GetFileName throws for characters like "<" or "|", so such names are rejected first.
@@ -166,6 +210,7 @@ internal partial class DownloadUpdateDialog : Form
             }
 
             File.Move(_tempFile, tempPath);
+            filesToDelete.Add(tempPath);
 
             string installerArgs = null;
             if (!string.IsNullOrEmpty(_args.InstallerArgs))
@@ -188,6 +233,7 @@ internal partial class DownloadUpdateDialog : Form
                     Path.Combine(Path.GetDirectoryName(tempPath) ?? throw new InvalidOperationException(),
                         "ZipExtractor.exe");
 
+                filesToDelete.Add(installerPath);
                 File.WriteAllBytes(installerPath, Resources.ZipExtractor);
 
                 string currentExe = Process.GetCurrentProcess().MainModule?.FileName;
@@ -274,27 +320,29 @@ internal partial class DownloadUpdateDialog : Form
             try
             {
                 Process.Start(processStartInfo);
+                succeeded = true;
             }
-            catch (Win32Exception exception)
+            catch (Win32Exception exception) when (exception.NativeErrorCode == 1223)
             {
-                if (exception.NativeErrorCode == 1223)
-                {
-                    _webClient = null;
-                }
-                else
-                {
-                    throw;
-                }
+                // The user declined the UAC prompt.
             }
         }
         catch (Exception e)
         {
             MessageBox.Show(this, e.Message, e.GetType().ToString(), MessageBoxButtons.OK, MessageBoxIcon.Error);
-            _webClient = null;
         }
         finally
         {
-            DialogResult = _webClient == null ? DialogResult.Cancel : DialogResult.OK;
+            if (succeeded)
+            {
+                DialogResult = DialogResult.OK;
+            }
+            else
+            {
+                // Nothing runs the update if the launch failed, for example because the user declined the UAC prompt.
+                filesToDelete.ForEach(DeleteFile);
+                DialogResult = DialogResult.Cancel;
+            }
             FormClosing -= DownloadUpdateDialog_FormClosing;
             Close();
         }
@@ -335,7 +383,7 @@ internal partial class DownloadUpdateDialog : Form
 
         // Each algorithm gives a checksum of a different length, so the length picks one when the XML names none.
         // Older MD5 checksums keep working that way, and any other length uses SHA256.
-        string algorithm = string.IsNullOrEmpty(checksum.HashingAlgorithm)
+        string algorithm = string.IsNullOrWhiteSpace(checksum.HashingAlgorithm)
             ? expectedChecksum.Length switch
             {
                 32 => "MD5",
@@ -344,7 +392,7 @@ internal partial class DownloadUpdateDialog : Form
                 128 => "SHA512",
                 _ => "SHA256"
             }
-            : checksum.HashingAlgorithm;
+            : checksum.HashingAlgorithm.Trim().ToUpperInvariant();
 
         using HashAlgorithm hashAlgorithm = algorithm switch
         {
@@ -371,18 +419,15 @@ internal partial class DownloadUpdateDialog : Form
 
     private void DownloadUpdateDialog_FormClosing(object sender, FormClosingEventArgs e)
     {
+        // The download is still running here, because the dialog stops handling FormClosing before it closes itself.
+        _cancellation.Cancel();
+
         if (AutoUpdater.Mandatory && AutoUpdater.UpdateMode == Mode.ForcedDownload)
         {
             AutoUpdater.Exit();
             return;
         }
 
-        if (_webClient is not { IsBusy: true })
-        {
-            return;
-        }
-
-        _webClient.CancelAsync();
         DialogResult = DialogResult.Cancel;
     }
 }

@@ -4,6 +4,8 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using System.Net.Http;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
@@ -31,12 +33,13 @@ internal sealed partial class UpdateForm : Form
         buttonSkip.Visible = AutoUpdater.ShowSkipButton;
         buttonRemindLater.Visible = AutoUpdater.ShowRemindLaterButton;
         var resources = new ComponentResourceManager(typeof(UpdateForm));
-        Text = string.Format(resources.GetString("$this.Text", CultureInfo.CurrentCulture)!,
+        // The key is an interpolated string because Rider reports the plain "$this.Text" literal as ambiguous.
+        Text = string.Format(resources.GetString($"$this.Text", CultureInfo.CurrentCulture)!,
             AutoUpdater.AppTitle, _args.CurrentVersion);
-        labelUpdate.Text = string.Format(resources.GetString("labelUpdate.Text", CultureInfo.CurrentCulture)!,
+        labelUpdate.Text = string.Format(resources.GetString($"{nameof(labelUpdate)}.Text", CultureInfo.CurrentCulture)!,
             AutoUpdater.AppTitle);
         labelDescription.Text =
-            string.Format(resources.GetString("labelDescription.Text", CultureInfo.CurrentCulture)!,
+            string.Format(resources.GetString($"{nameof(labelDescription)}.Text", CultureInfo.CurrentCulture)!,
                 AutoUpdater.AppTitle, _args.CurrentVersion, _args.InstalledVersion);
 
         if (AutoUpdater.Mandatory && AutoUpdater.UpdateMode == Mode.Forced)
@@ -93,15 +96,17 @@ internal sealed partial class UpdateForm : Form
                 }
                 else
                 {
-                    UseLatestIE();
-                    if (null != AutoUpdater.BasicAuthChangeLog)
+                    UseLatestInternetExplorer();
+
+                    // WebBrowser can only send headers, so NetworkAuthentication can't reach the changelog here.
+                    string headers = GetAuthenticationHeaders();
+                    if (string.IsNullOrEmpty(headers))
                     {
-                        webBrowser.Navigate(_args.ChangelogURL, "", null,
-                            $"Authorization: {AutoUpdater.BasicAuthChangeLog}");
+                        webBrowser.Navigate(_args.ChangelogURL);
                     }
                     else
                     {
-                        webBrowser.Navigate(_args.ChangelogURL);
+                        webBrowser.Navigate(_args.ChangelogURL, "", null, headers);
                     }
                 }
             }
@@ -166,10 +171,40 @@ internal sealed partial class UpdateForm : Form
             };
         }
 
-        webView2.CoreWebView2.Navigate(_args.ChangelogURL);
+        // BasicAuthentication is answered above. Other authentication, such as CustomAuthentication, only adds
+        // headers, so they're sent with the changelog request, as WebBrowser does.
+        string headers = AutoUpdater.BasicAuthChangeLog is BasicAuthentication ? null : GetAuthenticationHeaders();
+        if (string.IsNullOrEmpty(headers))
+        {
+            webView2.CoreWebView2.Navigate(_args.ChangelogURL);
+        }
+        else
+        {
+            webView2.CoreWebView2.NavigateWithWebResourceRequest(
+                webView2.CoreWebView2.Environment.CreateWebResourceRequest(_args.ChangelogURL, "GET", null, headers));
+        }
     }
 
-    private void UseLatestIE()
+    /// <summary>
+    ///     Returns the headers the changelog's authentication adds to a request, separated by CRLF.
+    /// </summary>
+    private string GetAuthenticationHeaders()
+    {
+        // On .NET Framework, HttpRequestMessage rejects file and FTP URLs, so those get no headers.
+        if (AutoUpdater.BasicAuthChangeLog != null
+            && Uri.TryCreate(_args.ChangelogURL, UriKind.Absolute, out Uri changelogUri)
+            && (changelogUri.Scheme == Uri.UriSchemeHttp || changelogUri.Scheme == Uri.UriSchemeHttps))
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, changelogUri);
+            AutoUpdater.BasicAuthChangeLog.ApplyToRequest(request);
+            return string.Join("\r\n",
+                request.Headers.Select(header => $"{header.Key}: {string.Join(", ", header.Value)}"));
+        }
+
+        return null;
+    }
+
+    private void UseLatestInternetExplorer()
     {
         int ieValue = webBrowser.Version.Major switch
         {
@@ -220,20 +255,30 @@ internal sealed partial class UpdateForm : Form
                 (!string.IsNullOrEmpty(AutoUpdater.PublicKey) ||
                  downloadUri.Scheme is "https" or "http" or "ms-windows-store"))
             {
-                Process.Start(new ProcessStartInfo(downloadUri.AbsoluteUri) { UseShellExecute = true });
-                DialogResult = DialogResult.OK;
+                try
+                {
+                    Process.Start(new ProcessStartInfo(downloadUri.AbsoluteUri) { UseShellExecute = true });
+                    DialogResult = DialogResult.OK;
+                    return;
+                }
+                catch (Win32Exception exception)
+                {
+                    // A signed URL can use any scheme, so no app may handle it, or its network path may be unreachable.
+                    MessageBox.Show(this, exception.Message, exception.GetType().ToString(), MessageBoxButtons.OK,
+                        MessageBoxIcon.Error);
+                }
             }
             else
             {
                 MessageBox.Show(this,
                     string.Format(Properties.Resources.InvalidDownloadPageMessage, _args.DownloadURL),
                     Properties.Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
-
-                // The URL is rejected again on every click, so the form closes. A forced update doesn't exit the app
-                // here, as the user would otherwise be locked out until the XML file is fixed.
-                FormClosing -= UpdateForm_FormClosing;
-                DialogResult = DialogResult.Cancel;
             }
+
+            // Another click would most likely fail the same way, so the form closes. A forced update doesn't exit the
+            // app here, as the user would otherwise be locked out until the XML file is fixed.
+            FormClosing -= UpdateForm_FormClosing;
+            DialogResult = DialogResult.Cancel;
         }
         else
         {

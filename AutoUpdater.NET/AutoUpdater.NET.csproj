@@ -3,7 +3,7 @@
     <PropertyGroup>
         <ProjectGuid>{FB9E7E6B-B19F-4F37-A708-2996190CEF13}</ProjectGuid>
         <OutputType>library</OutputType>
-        <TargetFrameworks>net472;netcoreapp3.1;net5.0-windows;net6.0-windows;net7.0-windows;net8.0-windows;net10.0-windows</TargetFrameworks>
+        <TargetFrameworks>net472;netcoreapp3.1;net5.0-windows;net6.0-windows;net7.0-windows;net8.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
         <UseWindowsForms>true</UseWindowsForms>
         <UseWpf>true</UseWpf>
         <RootNamespace>AutoUpdaterDotNET</RootNamespace>
@@ -52,8 +52,10 @@
         <Reference Include="PresentationFramework" />
         <Reference Include="System.Xaml" />
         <Reference Include="System.Runtime.Serialization" />
+        <Reference Include="System.Net.Http" />
     </ItemGroup>
     <ItemGroup>
+        <PackageReference Include="FluentFTP" Version="55.1.0" />
         <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
     </ItemGroup>
     <ItemGroup>

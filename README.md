@@ -174,6 +174,8 @@ AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.xml");
 Start method of AutoUpdater class takes the URL of the XML file you uploaded to the server as a parameter.
 
 > AutoUpdater.Start should be called from the UI thread.
+>
+> Set the options below before you call the Start method.
 
 ### Current version detection
 
@@ -212,7 +214,10 @@ AutoUpdater.Start("ftp://rbsoft.org/updates/AutoUpdaterTest.xml", new NetworkCre
 ````
 
 If you are using FTP download URL in the XML file, then credentials provided here will be used to authenticate the
-request.
+request. FTP connections don't use the [Proxy](#proxy-server) setting.
+
+For FTPS, use an `ftps://` URL for implicit TLS, which connects on port 990, or an `ftpes://` URL for explicit TLS,
+which connects on port 21 and then switches to TLS. The server's certificate must be valid for the host name in the URL.
 
 ### Check for updates synchronously
 
@@ -335,8 +340,9 @@ update after 2 days.
 ### Proxy Server
 
 If your XML and Update file can only be used from a certain Proxy Server, then you can use the following settings to
-tell AutoUpdater.NET to use that proxy. Currently, if your Changelog URL is also restricted to Proxy server, then you
-should omit the changelog tag from the XML file because it is not supported using Proxy Server.
+tell AutoUpdater.NET to use that proxy. The proxy is used for HTTP and HTTPS URLs, while FTP URLs connect directly.
+Currently, if your Changelog URL is also restricted to Proxy server, then you should omit the changelog tag from the XML
+file because it is not supported using Proxy Server.
 
 ````csharp
 var proxy = new WebProxy("ProxyIP:ProxyPort", true)
@@ -345,6 +351,21 @@ var proxy = new WebProxy("ProxyIP:ProxyPort", true)
 };
 AutoUpdater.Proxy = proxy;
 ````
+
+### Accept a custom server certificate
+
+If your HTTPS or FTPS server uses a certificate that Windows doesn't trust, such as a self-signed one, you can decide
+yourself whether to accept it. Set the callback before calling the Start method. It gets the URL being downloaded, the
+certificate, its chain and the errors Windows found, and returns true to accept the certificate.
+
+````csharp
+AutoUpdater.ServerCertificateValidationCallback = (uri, certificate, chain, errors) =>
+    errors == SslPolicyErrors.None || certificate?.Thumbprint == "YOUR_CERTIFICATE_THUMBPRINT";
+````
+
+Accept only the certificate you expect, as in the example above. Returning true for every certificate lets anyone
+between the user and your server pretend to be your server. The changelog shown in the update dialog still uses the
+browser's own certificate checks.
 
 ### Specify where to download the update file
 

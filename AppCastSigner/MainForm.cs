@@ -15,17 +15,11 @@ namespace AppCastSigner;
 /// </summary>
 public partial class MainForm : Form
 {
-    private const string AppName = "AppCast Signer";
+    private string _filePath;
 
-    private const string XmlFilter = "XML files (*.xml)|*.xml|All files (*.*)|*.*";
+    private string _privateKeyPath;
 
-    private const string AppCastFilter = "AppCast files (*.xml;*.json)|*.xml;*.json|All files (*.*)|*.*";
-
-    private string filePath;
-
-    private string privateKeyPath;
-
-    private string password;
+    private string _password;
 
     public MainForm()
     {
@@ -69,7 +63,8 @@ public partial class MainForm : Form
 
     private async void ButtonBrowseUpdateFileClick(object sender, EventArgs e)
     {
-        using var dialog = new OpenFileDialog { Title = "Select the update file" };
+        using var dialog = new OpenFileDialog();
+        dialog.Title = Properties.Resources.SelectUpdateFileTitle;
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             textBoxUpdateFile.Text = dialog.FileName;
@@ -100,7 +95,9 @@ public partial class MainForm : Form
 
     private void ToolStripButtonOpenClick(object sender, EventArgs e)
     {
-        using var dialog = new OpenFileDialog { Title = "Open an AppCast file", Filter = XmlFilter };
+        using var dialog = new OpenFileDialog();
+        dialog.Title = Properties.Resources.OpenAppCastTitle;
+        dialog.Filter = Properties.Resources.XmlFileFilter;
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
@@ -128,8 +125,8 @@ public partial class MainForm : Form
                 string path = confirmed ? GetSavePath() : null;
                 if (path != null && WriteFile(key, xml, path))
                 {
-                    filePath = path;
-                    Text = $"{path} - {AppName}";
+                    _filePath = path;
+                    Text = $@"{path} - {Properties.Resources.AppName}";
                 }
             }
         }
@@ -137,7 +134,9 @@ public partial class MainForm : Form
 
     private void ToolStripButtonSignClick(object sender, EventArgs e)
     {
-        using var dialog = new OpenFileDialog { Title = "Select the AppCast file to sign", Filter = AppCastFilter };
+        using var dialog = new OpenFileDialog();
+        dialog.Title = Properties.Resources.SelectAppCastToSignTitle;
+        dialog.Filter = Properties.Resources.AppCastFileFilter;
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
@@ -162,7 +161,7 @@ public partial class MainForm : Form
         }
         catch (DecoderFallbackException)
         {
-            ShowError("Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8.", null);
+            ShowError(Properties.Resources.NotUtf8Message, null);
             return;
         }
 
@@ -182,12 +181,14 @@ public partial class MainForm : Form
     // Returns false when the user closes the dialog. The key is null when the user skips signing.
     private bool AskToSign(out ECDsa key)
     {
-        using var form = new SignForm { PrivateKeyPath = privateKeyPath, Password = password };
+        using var form = new SignForm();
+        form.PrivateKeyPath = _privateKeyPath;
+        form.Password = _password;
         DialogResult result = form.ShowDialog(this);
 
         // The key fields are remembered, so the next file can be signed without entering them again.
-        privateKeyPath = form.PrivateKeyPath;
-        password = form.Password;
+        _privateKeyPath = form.PrivateKeyPath;
+        _password = form.Password;
         key = form.Key;
         return result is DialogResult.Yes or DialogResult.No;
     }
@@ -195,15 +196,15 @@ public partial class MainForm : Form
     // Returns the open file if the user agrees to overwrite it, otherwise a path from the save dialog, or null.
     private string GetSavePath()
     {
-        DialogResult overwrite = filePath == null
+        DialogResult overwrite = _filePath == null
             ? DialogResult.No
             : MessageBox.Show(this,
-                $"Do you want to overwrite {Path.GetFileName(filePath)}?\n\nChoose No to save it as a different file.",
-                AppName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+                string.Format(Properties.Resources.OverwriteFileMessage, Path.GetFileName(_filePath)),
+                Properties.Resources.AppName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
 
         if (overwrite == DialogResult.Yes)
         {
-            return filePath;
+            return _filePath;
         }
 
         if (overwrite == DialogResult.Cancel)
@@ -211,11 +212,12 @@ public partial class MainForm : Form
             return null;
         }
 
-        using var dialog = new SaveFileDialog
-        {
-            Title = "Save the AppCast file", Filter = XmlFilter, DefaultExt = "xml",
-            InitialDirectory = Path.GetDirectoryName(filePath), FileName = Path.GetFileName(filePath) ?? "AppCast.xml"
-        };
+        using var dialog = new SaveFileDialog();
+        dialog.Title = Properties.Resources.SaveAppCastTitle;
+        dialog.Filter = Properties.Resources.XmlFileFilter;
+        dialog.DefaultExt = "xml";
+        dialog.InitialDirectory = Path.GetDirectoryName(_filePath) ?? "";
+        dialog.FileName = Path.GetFileName(_filePath) ?? "AppCast.xml";
         return dialog.ShowDialog(this) == DialogResult.OK ? dialog.FileName : null;
     }
 
@@ -233,8 +235,8 @@ public partial class MainForm : Form
 
         if (key == null)
         {
-            MessageBox.Show(this, $"Saved {Path.GetFileName(path)} without a signature.", AppName,
-                MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, string.Format(Properties.Resources.SavedUnsignedMessage, Path.GetFileName(path)),
+                Properties.Resources.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         else
         {
@@ -278,7 +280,7 @@ public partial class MainForm : Form
 
         if (item?.Name != "item")
         {
-            throw new XmlException("The file isn't an AppCast file, as its root element isn't <item>.");
+            throw new XmlException(Properties.Resources.NotAppCastMessage);
         }
 
         textBoxVersion.Text = GetText(item, "version");
@@ -294,18 +296,18 @@ public partial class MainForm : Form
 
         XElement checksum = item.Element("checksum");
         var algorithm = (string)checksum?.Attribute("algorithm");
-        if (string.IsNullOrEmpty(algorithm))
-        {
-            // AutoUpdater.NET picks the algorithm of a checksum without one from its length, in the same way.
-            algorithm = (checksum?.Value.Trim().Length ?? 0) switch
+
+        // AutoUpdater.NET reads the algorithm in the same way, and picks it from the checksum's length if it's missing.
+        algorithm = string.IsNullOrWhiteSpace(algorithm)
+            ? (checksum?.Value.Trim().Length ?? 0) switch
             {
                 32 => "MD5",
                 40 => "SHA1",
                 96 => "SHA384",
                 128 => "SHA512",
                 _ => "SHA256"
-            };
-        }
+            }
+            : algorithm.Trim().ToUpperInvariant();
 
         bool supported = checksum != null && comboBoxHashAlgorithm.Items.Contains(algorithm);
         textBoxUpdateFile.Clear();
@@ -319,10 +321,10 @@ public partial class MainForm : Form
 
         errorProvider.SetError(textBoxChecksum, checksum == null || supported
             ? string.Empty
-            : "The file's checksum algorithm isn't supported. Select the update file to compute a new checksum.");
+            : Properties.Resources.UnsupportedChecksumAlgorithmMessage);
 
-        filePath = path;
-        Text = $"{path} - {AppName}";
+        _filePath = path;
+        Text = $@"{path} - {Properties.Resources.AppName}";
     }
 
     private byte[] BuildXml()
@@ -379,15 +381,14 @@ public partial class MainForm : Form
         (bool Valid, string Message, Control Control)[] checks =
         [
             (Version.TryParse(textBoxVersion.Text.Trim(), out _),
-                "Enter the version as numbers separated by dots, such as 2.0.0.0.", textBoxVersion),
-            (IsUrl(textBoxDownloadUrl.Text), "Enter the URL of the update file.", textBoxDownloadUrl),
+                Properties.Resources.InvalidVersionMessage, textBoxVersion),
+            (IsUrl(textBoxDownloadUrl.Text), Properties.Resources.InvalidDownloadUrlMessage, textBoxDownloadUrl),
             (textBoxChangelogUrl.Text.Trim().Length == 0 || IsUrl(textBoxChangelogUrl.Text),
-                "The changelog URL isn't valid.", textBoxChangelogUrl),
+                Properties.Resources.InvalidChangelogUrlMessage, textBoxChangelogUrl),
             (minimumVersion.Length == 0 || Version.TryParse(minimumVersion, out _),
-                "Enter the minimum version as numbers separated by dots, such as 1.2.0.0.", textBoxMinimumVersion),
+                Properties.Resources.InvalidMinimumVersionMessage, textBoxMinimumVersion),
             (IsInsideInstallationFolder(textBoxExecutable.Text.Trim()),
-                @"The executable must be a path inside the installation folder, such as bin\MyApp.exe.",
-                textBoxExecutable)
+                Properties.Resources.InvalidExecutableMessage, textBoxExecutable)
         ];
 
         Control firstInvalid = null;
@@ -409,8 +410,9 @@ public partial class MainForm : Form
     private bool ConfirmChecksumProblem(string problem)
     {
         return problem == null ||
-               MessageBox.Show(this, $"{problem}\n\nDo you want to save it anyway?", AppName, MessageBoxButtons.YesNo,
-                   MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+               MessageBox.Show(this, string.Format(Properties.Resources.SaveAnywayMessage, problem),
+                   Properties.Resources.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                   MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }
 
     private void UpdateMandatoryControls()
@@ -431,7 +433,7 @@ public partial class MainForm : Form
     {
         if (control == null)
         {
-            MessageBox.Show(this, message, AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, message, Properties.Resources.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -482,10 +484,8 @@ public partial class MainForm : Form
         XElement mandatory = item.Element("mandatory");
         bool forcedDownload = (mandatory?.Value.Trim() is "true" or "1") && (string)mandatory.Attribute("mode") == "2";
         return forcedDownload
-            ? "The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as " +
-              "the forced download mode always downloads the update."
-            : "The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the " +
-              "download page instead of downloading the update.";
+            ? Properties.Resources.MissingChecksumForcedDownloadMessage
+            : Properties.Resources.MissingChecksumMessage;
     }
 
     private static string GetText(XElement item, string name)

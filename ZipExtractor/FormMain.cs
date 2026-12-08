@@ -3,8 +3,10 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
@@ -34,21 +36,21 @@ public partial class FormMain : Form
         var relaunchUnelevated = false;
         string commandLineArgs = null;
 
-        _logBuilder.AppendLine(DateTime.Now.ToString("F"));
+        _logBuilder.AppendLine(DateTime.Now.ToString("F", CultureInfo.InvariantCulture));
         _logBuilder.AppendLine();
         _logBuilder.AppendLine("ZipExtractor started with following command line arguments.");
 
         string[] args = Environment.GetCommandLineArgs();
         for (var index = 0; index < args.Length; index++)
         {
-            _logBuilder.AppendLine($"[{index}] {args[index].ToLower()}");
+            _logBuilder.AppendLine($"[{index}] {args[index].ToLowerInvariant()}");
         }
 
         // Each option skips past its value, so a forwarded application argument such as "--clear" is never
         // read as one of ZipExtractor's own options.
         for (var index = 1; index < args.Length; index++)
         {
-            switch (args[index].ToLower())
+            switch (args[index].ToLowerInvariant())
             {
                 case "--input":
                     zipPath = ReadValue();
@@ -144,22 +146,11 @@ public partial class FormMain : Form
                 if (clearAppDirectory)
                 {
                     _logBuilder.AppendLine($"Removing all files and folders from \"{extractionPath}\".");
-                    var directoryInfo = new DirectoryInfo(extractionPath);
 
-                    foreach (FileInfo file in directoryInfo.GetFiles())
-                    {
-                        _logBuilder.AppendLine($"Removing a file located at \"{file.FullName}\".");
-                        _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, file.FullName));
-                        file.Delete();
-                    }
-
-                    foreach (DirectoryInfo directory in directoryInfo.GetDirectories())
-                    {
-                        _logBuilder.AppendLine(
-                            $"Removing a directory located at \"{directory.FullName}\" and all its contents.");
-                        _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, directory.FullName));
-                        directory.Delete(true);
-                    }
+                    // The update can be downloaded into the app folder, and the zip and ZipExtractor are in use,
+                    // so deleting them would stop the update halfway. GetFullPath expands short names like PROGRA~1.
+                    ClearDirectory(new DirectoryInfo(extractionPath),
+                        [Path.GetFullPath(zipPath), Path.GetFullPath(Application.ExecutablePath)]);
                 }
 
                 _logBuilder.AppendLine($"Found total of {entries.Count} files and folders inside the zip file.");
@@ -348,6 +339,43 @@ public partial class FormMain : Form
         };
 
         _backgroundWorker.RunWorkerAsync();
+    }
+
+    /// <summary>
+    ///     Deletes everything inside a directory except the given files and the folders that contain them.
+    /// </summary>
+    private void ClearDirectory(DirectoryInfo directory, string[] filesToKeep)
+    {
+        // Case is ignored, unlike in GetDestinationPath, because keeping an extra file is harmless.
+        foreach (FileInfo file in directory.GetFiles())
+        {
+            if (filesToKeep.Contains(file.FullName, StringComparer.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            _logBuilder.AppendLine($"Removing a file located at \"{file.FullName}\".");
+            _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, file.FullName));
+            file.Delete();
+        }
+
+        foreach (DirectoryInfo subdirectory in directory.GetDirectories())
+        {
+            // Recursing into a junction or symbolic link would delete files outside the app folder. Delete(true)
+            // removes only the link, and the files kept behind it stay in use.
+            string prefix = subdirectory.FullName + Path.DirectorySeparatorChar;
+            if ((subdirectory.Attributes & FileAttributes.ReparsePoint) == 0 &&
+                filesToKeep.Any(file => file.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
+            {
+                ClearDirectory(subdirectory, filesToKeep);
+                continue;
+            }
+
+            _logBuilder.AppendLine(
+                $"Removing a directory located at \"{subdirectory.FullName}\" and all its contents.");
+            _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, subdirectory.FullName));
+            subdirectory.Delete(true);
+        }
     }
 
     /// <summary>

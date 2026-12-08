@@ -1,5 +1,5 @@
 ﻿using System;
-using System.Net;
+using System.Net.Http;
 using System.Text;
 
 namespace AutoUpdaterDotNET;
@@ -25,9 +25,14 @@ public class BasicAuthentication : IAuthentication
     internal string Password { get; }
 
     /// <inheritdoc />
-    public void Apply(ref MyWebClient webClient)
+    public void ApplyToHandler(HttpClientHandler handler)
     {
-        webClient.Headers[HttpRequestHeader.Authorization] = ToString();
+    }
+
+    /// <inheritdoc />
+    public void ApplyToRequest(HttpRequestMessage request)
+    {
+        request.Headers.TryAddWithoutValidation("Authorization", ToString());
     }
 
     /// <inheritdoc />

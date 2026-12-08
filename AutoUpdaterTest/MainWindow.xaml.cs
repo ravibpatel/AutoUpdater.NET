@@ -1,5 +1,9 @@
 ﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Security;
 using System.Reflection;
+using System.Security.Cryptography.X509Certificates;
 using System.Security.Principal;
 using System.Windows;
 using AutoUpdaterDotNET;
@@ -210,6 +214,72 @@ public partial class MainWindow
 
         // Uncomment the following line to accept only XML files signed with your private key, using the public key from AppCastSigner.
         AutoUpdater.PublicKey = "BThdwiGUsKO/4O3mbhDzFUWtiasNSaqIJwFzYL2mIgR079DX/fb0GqCnOFtOFa6OQ20GBy6MrjqEn+o38Riepl9DHCG3/RoM3uYuD+ZOh3cRac3UmDxtIZXN/PH+OKaQ";
+
+        // Uncomment the following lines to ask the user whether to trust a server certificate that Windows doesn't trust, such as a self-signed one.
+        // The user's answer is remembered, so the update download doesn't ask again for the same certificate.
+        var trustedThumbprints = new HashSet<string>();
+        AutoUpdater.ServerCertificateValidationCallback = (uri, certificate, chain, errors) =>
+        {
+            if (errors == SslPolicyErrors.None)
+            {
+                return true;
+            }
+
+            if (certificate == null)
+            {
+                return false;
+            }
+
+            // The callback runs on a background thread, so the message box is shown on the UI thread, owned by this window.
+            // This would deadlock with AutoUpdater.Synchronous = true, because the UI thread then waits for the download.
+            return Dispatcher.Invoke(() =>
+            {
+                if (trustedThumbprints.Contains(certificate.Thumbprint))
+                {
+                    return true;
+                }
+
+                var problems = new List<string>();
+                if (errors.HasFlag(SslPolicyErrors.RemoteCertificateNameMismatch))
+                {
+                    problems.Add($"The certificate isn't issued for {uri.Host}.");
+                }
+
+                if (errors.HasFlag(SslPolicyErrors.RemoteCertificateChainErrors) && chain != null)
+                {
+                    problems.AddRange(chain.ChainStatus.Select(status => status.StatusInformation.Trim()));
+                }
+
+                string hostNames = string.Join(", ", certificate.Extensions
+                    .OfType<X509SubjectAlternativeNameExtension>()
+                    .SelectMany(extension => extension.EnumerateDnsNames()));
+
+                MessageBoxResult result = MessageBox.Show(this,
+                    $"""
+                     The server at {uri.Host} uses a certificate that Windows doesn't trust.
+
+                     {string.Join(Environment.NewLine, problems)}
+
+                     Issued to: {certificate.GetNameInfo(X509NameType.SimpleName, false)}
+                     Host names: {hostNames}
+                     Issued by: {certificate.GetNameInfo(X509NameType.SimpleName, true)}
+                     Valid: {certificate.NotBefore:d} to {certificate.NotAfter:d}
+                     Thumbprint: {certificate.Thumbprint}
+
+                     Do you want to trust this certificate?
+                     """,
+                    "Untrusted Server Certificate", MessageBoxButton.YesNo, MessageBoxImage.Warning,
+                    MessageBoxResult.No);
+
+                if (result == MessageBoxResult.Yes)
+                {
+                    trustedThumbprints.Add(certificate.Thumbprint);
+                    return true;
+                }
+
+                return false;
+            });
+        };
 
         AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.xml");
     }

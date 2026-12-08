@@ -11,8 +11,6 @@ namespace AppCastSigner;
 /// </summary>
 public partial class SignForm : Form
 {
-    private const string KeyFilter = "PEM files (*.pem)|*.pem|All files (*.*)|*.*";
-
     public SignForm()
     {
         InitializeComponent();
@@ -63,7 +61,9 @@ public partial class SignForm : Form
 
     private void ButtonBrowseKeyClick(object sender, EventArgs e)
     {
-        using var dialog = new OpenFileDialog { Title = "Select the private key", Filter = KeyFilter };
+        using var dialog = new OpenFileDialog();
+        dialog.Title = Properties.Resources.SelectPrivateKeyTitle;
+        dialog.Filter = Properties.Resources.PrivateKeyOpenFilter;
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             textBoxPrivateKey.Text = dialog.FileName;
@@ -94,7 +94,7 @@ public partial class SignForm : Form
         key = null;
         if (string.IsNullOrWhiteSpace(textBoxPrivateKey.Text))
         {
-            ShowError("Select a private key, or create one with New....", textBoxPrivateKey);
+            ShowError(Properties.Resources.NoPrivateKeyMessage, textBoxPrivateKey);
             return false;
         }
 
