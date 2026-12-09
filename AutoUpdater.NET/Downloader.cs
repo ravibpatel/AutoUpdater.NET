@@ -379,7 +379,7 @@ internal sealed class Downloader(IAuthentication authentication)
 
         // .NET Core's WebClient reported a failed DNS lookup with this status.
         // Apps may check for it to tell that the computer is offline.
-        var socketException = exception as SocketException ?? exception.InnerException as SocketException;
+        SocketException socketException = exception as SocketException ?? exception.InnerException as SocketException;
         if (socketException is { SocketErrorCode: SocketError.HostNotFound or SocketError.NoData })
         {
             return new WebException(exception.Message, exception, WebExceptionStatus.NameResolutionFailure, null);

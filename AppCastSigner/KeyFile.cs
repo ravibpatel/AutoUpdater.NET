@@ -3,6 +3,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.RegularExpressions;
+using AppCastSigner.Properties;
 using AutoUpdaterDotNET;
 
 namespace AppCastSigner;
@@ -26,14 +27,25 @@ internal static class KeyFile
 
     public static void Save(ECDsa key, string password, string privateKeyPath, string publicKeyPath)
     {
-        File.WriteAllText(privateKeyPath, key.ExportEncryptedPkcs8PrivateKeyPem(password, Encryption));
+        // The public key is saved first, so a failed save keeps the old private key, which can't be recreated. The
+        // private key is encrypted before that, so only writing its file can fail after the public key is replaced.
+        string privateKey = key.ExportEncryptedPkcs8PrivateKeyPem(password, Encryption);
         File.WriteAllText(publicKeyPath, GetPublicKey(key));
+        try
+        {
+            File.WriteAllText(privateKeyPath, privateKey);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            throw new IOException(string.Format(Resources.PrivateKeyNotSavedMessage, exception.Message,
+                Path.GetFileName(publicKeyPath)), exception);
+        }
     }
 
     public static ECDsa Load(string path, string password)
     {
         string pem = File.ReadAllText(path);
-        ECDsa key = ECDsa.Create();
+        var key = ECDsa.Create();
         try
         {
             key.ImportFromEncryptedPem(pem, password);
@@ -47,7 +59,7 @@ internal static class KeyFile
         catch (Exception exception) when (exception is CryptographicException or ArgumentException)
         {
             key.Dispose();
-            throw new InvalidDataException(Properties.Resources.WrongPasswordOrKeyMessage, exception);
+            throw new InvalidDataException(Resources.WrongPasswordOrKeyMessage, exception);
         }
     }
 
@@ -75,15 +87,16 @@ internal static class KeyFile
     /// </summary>
     public static byte[] Sign(byte[] data, ECDsa key)
     {
-        string newLine = Array.IndexOf(data, (byte)'\r') >= 0 ? "\r\n" : "\n";
+        string newLine = Array.IndexOf(data, (byte) '\r') >= 0 ? "\r\n" : "\n";
         byte[] content = RemoveSignature(data);
 
         // The signature goes on its own line, so the signed part must end with a line break.
-        content = content is [.., (byte)'\n'] ? content : [.. content, .. Encoding.ASCII.GetBytes(newLine)];
+        content = content is [.., (byte) '\n'] ? content : [.. content, .. Encoding.ASCII.GetBytes(newLine)];
 
         byte[] signedContent = AppCastSignature.RemoveCarriageReturns(content, content.Length);
         string signature = Convert.ToBase64String(key.SignData(signedContent, HashAlgorithmName.SHA384));
-        byte[] signed = [.. content, .. Encoding.ASCII.GetBytes($"<!-- AutoUpdater.NET signature: {signature} -->{newLine}")];
+        byte[] signed =
+            [.. content, .. Encoding.ASCII.GetBytes($"<!-- AutoUpdater.NET signature: {signature} -->{newLine}")];
 
         // The result is checked with the library's own code, so a file that AutoUpdater.NET would reject is never saved.
         if (AppCastSignature.Verify(signed, GetPublicKey(key), out _))
@@ -91,6 +104,6 @@ internal static class KeyFile
             return signed;
         }
 
-        throw new CryptographicException(Properties.Resources.SignatureNotVerifiedMessage);
+        throw new CryptographicException(Resources.SignatureNotVerifiedMessage);
     }
 }

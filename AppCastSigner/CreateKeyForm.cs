@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows.Forms;
+using AppCastSigner.Properties;
 
 namespace AppCastSigner;
 
@@ -33,10 +34,10 @@ public partial class CreateKeyForm : Form
         bool tooShort = textBoxPassword.TextLength < MinimumPasswordLength;
         bool mismatch = textBoxConfirmPassword.Text != textBoxPassword.Text;
         errorProvider.SetError(textBoxPassword, tooShort
-            ? string.Format(Properties.Resources.PasswordTooShortMessage, MinimumPasswordLength)
+            ? string.Format(Resources.PasswordTooShortMessage, MinimumPasswordLength)
             : string.Empty);
         errorProvider.SetError(textBoxConfirmPassword,
-            mismatch ? Properties.Resources.PasswordMismatchMessage : string.Empty);
+            mismatch ? Resources.PasswordMismatchMessage : string.Empty);
         if (tooShort || mismatch)
         {
             (tooShort ? textBoxPassword : textBoxConfirmPassword).Focus();
@@ -44,26 +45,40 @@ public partial class CreateKeyForm : Form
         }
 
         using var dialog = new SaveFileDialog();
-        dialog.Title = Properties.Resources.SavePrivateKeyTitle;
-        dialog.Filter = Properties.Resources.PrivateKeySaveFilter;
+        dialog.Title = Resources.SavePrivateKeyTitle;
+        dialog.Filter = Resources.PrivateKeySaveFilter;
         dialog.DefaultExt = "pem";
         dialog.FileName = "AppCast.private.pem";
+
+        // The warning below replaces the dialog's own prompt, as it also says what replacing a private key breaks.
+        dialog.OverwritePrompt = false;
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
         }
 
+        // A public key is saved next to its private key, so the private key's warning covers both files.
         string privateKeyPath = dialog.FileName;
         string publicKeyPath = GetPublicKeyPath(privateKeyPath);
-        if (File.Exists(publicKeyPath) &&
-            MessageBox.Show(this,
-                string.Format(Properties.Resources.ReplacePublicKeyMessage, Path.GetFileName(publicKeyPath)), Text,
-                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+
+        string warning = null;
+        if (File.Exists(privateKeyPath))
+        {
+            warning = string.Format(Resources.ReplacePrivateKeyMessage, Path.GetFileName(privateKeyPath));
+        }
+        else if (File.Exists(publicKeyPath))
+        {
+            warning = string.Format(Resources.ReplacePublicKeyMessage, Path.GetFileName(publicKeyPath));
+        }
+
+        if (warning != null &&
+            MessageBox.Show(this, warning, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
+                MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;
         }
 
-        UseWaitCursor = true;
+        Cursor.Current = Cursors.WaitCursor;
         try
         {
             using ECDsa key = KeyFile.Create();
@@ -71,13 +86,13 @@ public partial class CreateKeyForm : Form
             PrivateKeyPath = privateKeyPath;
             DialogResult = DialogResult.OK;
         }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        catch (Exception exception) when (MainForm.IsUserError(exception))
         {
             MessageBox.Show(this, exception.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
         finally
         {
-            UseWaitCursor = false;
+            Cursor.Current = Cursors.Default;
         }
     }
 

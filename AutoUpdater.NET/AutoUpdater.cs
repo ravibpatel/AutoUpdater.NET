@@ -61,8 +61,8 @@ public enum Mode
     [XmlEnum("1")] Forced,
 
     /// <summary>
-    ///     In this mode, it will start downloading and applying update without showing the standard update dialog in addition to
-    ///     Forced mode behavior.
+    ///     In this mode, it will start downloading and applying update without showing the standard update dialog in addition
+    ///     to Forced mode behavior.
     /// </summary>
     [XmlEnum("2")] ForcedDownload
 }
@@ -94,7 +94,7 @@ public static class AutoUpdater
 
     private static bool _isWinFormsApplication;
 
-    // The remind later timer checks again with the assembly the app gave to Start.
+    // The "remind later" timer checks again with the assembly the app gave to Start.
     private static Assembly _mainAssembly;
 
     private static IWin32Window _owner;
@@ -111,8 +111,8 @@ public static class AutoUpdater
     public static string AppCastURL;
 
     /// <summary>
-    ///     Set the Application Title shown in the Update dialog. Although AutoUpdater.NET will get it automatically, you can set
-    ///     this property if you like to give a custom Title.
+    ///     Set the Application Title shown in the Update dialog. Although AutoUpdater.NET will get it automatically, you can
+    ///     set this property if you like to give a custom Title.
     /// </summary>
     public static string AppTitle;
 
@@ -137,8 +137,9 @@ public static class AutoUpdater
     public static bool ClearAppDirectory = false;
 
     /// <summary>
-    ///     Set it to a folder path where you want to download the update file. If not provided, then it defaults to the Temp folder.
-    ///     Don't use a folder other users can write to, like one under C:\ProgramData, as the installer or ZipExtractor runs from it as administrator.
+    ///     Set it to a folder path where you want to download the update file. If not provided, then it defaults to the Temp
+    ///     folder. Don't use a folder other users can write to, like one under C:\ProgramData, as the installer or
+    ///     ZipExtractor runs from it as administrator.
     /// </summary>
     public static string DownloadPath;
 
@@ -164,8 +165,8 @@ public static class AutoUpdater
     public static Bitmap Icon;
 
     /// <summary>
-    ///     If you are using a zip file as an update file, then you can set this value to a path where your app is installed. This
-    ///     is only necessary when your installation directory differs from your executable path.
+    ///     If you are using a zip file as an update file, then you can set this value to a path where your app is installed.
+    ///     This is only necessary when your installation directory differs from your executable path.
     /// </summary>
     public static string InstallationPath;
 
@@ -304,7 +305,8 @@ public static class AutoUpdater
     }
 
     /// <summary>
-    ///     Start checking for a new version of the application via FTP and display a dialog to the user if an update is available.
+    ///     Start checking for a new version of the application via FTP and display a dialog to the user if an update is
+    ///     available.
     /// </summary>
     /// <param name="appCast">FTP URL of the XML file that contains information about the latest version of the application.</param>
     /// <param name="ftpCredentials">Credentials required to connect to FTP server.</param>
@@ -332,8 +334,8 @@ public static class AutoUpdater
             {
                 if (Environment.OSVersion.Version < new Version(6, 2))
                 {
-                    ServicePointManager.SecurityProtocol = (SecurityProtocolType)192 |
-                                                           (SecurityProtocolType)768 | (SecurityProtocolType)3072;
+                    ServicePointManager.SecurityProtocol = (SecurityProtocolType) 192 |
+                                                           (SecurityProtocolType) 768 | (SecurityProtocolType) 3072;
                 }
             }
             else
@@ -424,13 +426,13 @@ public static class AutoUpdater
     private static object CheckUpdate(Assembly mainAssembly)
     {
         var companyAttribute =
-            (AssemblyCompanyAttribute)GetAttribute(mainAssembly, typeof(AssemblyCompanyAttribute));
+            (AssemblyCompanyAttribute) GetAttribute(mainAssembly, typeof(AssemblyCompanyAttribute));
         string appCompany = companyAttribute != null ? companyAttribute.Company : "";
 
         if (string.IsNullOrEmpty(AppTitle))
         {
             var titleAttribute =
-                (AssemblyTitleAttribute)GetAttribute(mainAssembly, typeof(AssemblyTitleAttribute));
+                (AssemblyTitleAttribute) GetAttribute(mainAssembly, typeof(AssemblyTitleAttribute));
             AppTitle = titleAttribute != null ? titleAttribute.Title : mainAssembly.GetName().Name;
         }
 
@@ -463,7 +465,7 @@ public static class AutoUpdater
 
             var xmlSerializer = new XmlSerializer(typeof(UpdateInfoEventArgs));
             var xmlTextReader = new XmlTextReader(new StringReader(xml)) { XmlResolver = null };
-            args = (UpdateInfoEventArgs)xmlSerializer.Deserialize(xmlTextReader);
+            args = (UpdateInfoEventArgs) xmlSerializer.Deserialize(xmlTextReader);
         }
         else
         {
@@ -679,7 +681,7 @@ public static class AutoUpdater
 
                 if (process.CloseMainWindow())
                 {
-                    process.WaitForExit((int)TimeSpan.FromSeconds(10)
+                    process.WaitForExit((int) TimeSpan.FromSeconds(10)
                         .TotalMilliseconds); // Give some time to process message
                 }
 
@@ -727,7 +729,7 @@ public static class AutoUpdater
             return null;
         }
 
-        return (Attribute)attributes[0];
+        return (Attribute) attributes[0];
     }
 
     internal static string GetUserAgent()

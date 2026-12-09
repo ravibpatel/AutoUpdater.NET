@@ -1,6 +1,7 @@
 using System;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using AppCastSigner.Properties;
 
 namespace AppCastSigner;
 
@@ -24,12 +25,12 @@ public partial class PublicKeyForm : Form
         catch (ExternalException)
         {
             // SetText already retries for about a second, so another program is holding the clipboard.
-            MessageBox.Show(this, Properties.Resources.ClipboardInUseMessage, Text, MessageBoxButtons.OK,
+            MessageBox.Show(this, Resources.ClipboardInUseMessage, Text, MessageBoxButtons.OK,
                 MessageBoxIcon.Warning);
             return;
         }
 
-        buttonCopy.Image = Properties.Resources.Copied;
+        buttonCopy.Image = Resources.Copied;
 
         // Restarting the timer keeps the check mark for half a second after the last click.
         timerCopied.Stop();
@@ -39,6 +40,6 @@ public partial class PublicKeyForm : Form
     private void TimerCopiedTick(object sender, EventArgs e)
     {
         timerCopied.Stop();
-        buttonCopy.Image = Properties.Resources.Copy;
+        buttonCopy.Image = Resources.Copy;
     }
 }

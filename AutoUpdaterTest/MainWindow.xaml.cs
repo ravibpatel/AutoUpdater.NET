@@ -213,7 +213,8 @@ public partial class MainWindow
         AutoUpdater.Icon = Resource.Icon;
 
         // Uncomment the following line to accept only XML files signed with your private key, using the public key from AppCastSigner.
-        AutoUpdater.PublicKey = "BThdwiGUsKO/4O3mbhDzFUWtiasNSaqIJwFzYL2mIgR079DX/fb0GqCnOFtOFa6OQ20GBy6MrjqEn+o38Riepl9DHCG3/RoM3uYuD+ZOh3cRac3UmDxtIZXN/PH+OKaQ";
+        AutoUpdater.PublicKey =
+            "BThdwiGUsKO/4O3mbhDzFUWtiasNSaqIJwFzYL2mIgR079DX/fb0GqCnOFtOFa6OQ20GBy6MrjqEn+o38Riepl9DHCG3/RoM3uYuD+ZOh3cRac3UmDxtIZXN/PH+OKaQ";
 
         // Uncomment the following lines to ask the user whether to trust a server certificate that Windows doesn't trust, such as a self-signed one.
         // The user's answer is remembered, so the update download doesn't ask again for the same certificate.

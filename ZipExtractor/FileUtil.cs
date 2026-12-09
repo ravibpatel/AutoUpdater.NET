@@ -65,7 +65,7 @@ public static class FileUtil
 
             string[] resources = [path]; // Just checking on one resource.
 
-            res = RmRegisterResources(handle, (uint)resources.Length, resources, 0, null, 0, null);
+            res = RmRegisterResources(handle, (uint) resources.Length, resources, 0, null, 0, null);
 
             if (res != 0)
             {
@@ -88,10 +88,11 @@ public static class FileUtil
 
                 if (res == 0)
                 {
-                    processes = new List<Process>((int)pnProcInfo);
+                    processes = new List<Process>((int) pnProcInfo);
 
                     // Loop through all the results and add them to the list to be returned
                     for (var i = 0; i < pnProcInfo; i++)
+                    {
                         try
                         {
                             processes.Add(Process.GetProcessById(processInfo[i].Process.dwProcessId));
@@ -100,6 +101,7 @@ public static class FileUtil
                         catch (ArgumentException)
                         {
                         }
+                    }
                 }
                 else
                 {

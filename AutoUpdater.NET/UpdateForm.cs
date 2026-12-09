@@ -9,6 +9,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Windows.Forms;
+using AutoUpdaterDotNET.Properties;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
 using static System.Reflection.Assembly;
@@ -38,8 +39,10 @@ internal sealed partial class UpdateForm : Form
         // The key is an interpolated string because Rider reports the plain "$this.Text" literal as ambiguous.
         Text = string.Format(resources.GetString($"$this.Text", CultureInfo.CurrentCulture)!,
             AutoUpdater.AppTitle, _args.CurrentVersion);
-        labelUpdate.Text = string.Format(resources.GetString($"{nameof(labelUpdate)}.Text", CultureInfo.CurrentCulture)!,
-            AutoUpdater.AppTitle);
+        labelUpdate.Text = string.Format(
+            resources.GetString($"{nameof(labelUpdate)}.Text", CultureInfo.CurrentCulture)!,
+            AutoUpdater.AppTitle
+        );
         labelDescription.Text =
             string.Format(resources.GetString($"{nameof(labelDescription)}.Text", CultureInfo.CurrentCulture)!,
                 AutoUpdater.AppTitle, _args.CurrentVersion, _args.InstalledVersion);
@@ -87,7 +90,7 @@ internal sealed partial class UpdateForm : Form
                     webView2.CoreWebView2InitializationCompleted += WebView_CoreWebView2InitializationCompleted;
                     // https://github.com/MicrosoftEdge/WebView2Feedback/issues/3327
                     var options = new CoreWebView2EnvironmentOptions();
-                    if (Uri.TryCreate(_args.ChangelogURL, UriKind.Absolute, out var uri))
+                    if (Uri.TryCreate(_args.ChangelogURL, UriKind.Absolute, out Uri uri))
                     {
                         options.AdditionalBrowserArguments = $"--auth-server-allowlist={uri.Host}";
                     }
@@ -285,8 +288,8 @@ internal sealed partial class UpdateForm : Form
             else
             {
                 MessageBox.Show(this,
-                    string.Format(Properties.Resources.InvalidDownloadPageMessage, _args.DownloadURL),
-                    Properties.Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    string.Format(Resources.InvalidDownloadPageMessage, _args.DownloadURL),
+                    Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
             // Another click would most likely fail the same way, so the form closes. Abort tells ShowUpdateForm not to

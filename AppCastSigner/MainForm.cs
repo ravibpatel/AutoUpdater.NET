@@ -1,12 +1,10 @@
 using System;
-using System.Globalization;
 using System.IO;
 using System.Security.Cryptography;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Xml;
-using System.Xml.Linq;
+using AppCastSigner.Properties;
 
 namespace AppCastSigner;
 
@@ -17,16 +15,16 @@ public partial class MainForm : Form
 {
     private string _filePath;
 
-    private string _privateKeyPath;
-
     private string _password;
+
+    private string _privateKeyPath;
 
     public MainForm()
     {
         InitializeComponent();
 
         // Set here rather than in the designer, which would copy the icon into MainForm.resx.
-        Icon = Properties.Resources.AppIcon;
+        Icon = Resources.AppIcon;
         comboBoxMode.SelectedIndex = 0;
         comboBoxHashAlgorithm.SelectedItem = "SHA256";
         UpdateMandatoryControls();
@@ -52,10 +50,11 @@ public partial class MainForm : Form
 
     private void FieldTextChanged(object sender, EventArgs e)
     {
-        errorProvider.SetError((Control)sender, string.Empty);
+        errorProvider.SetError((Control) sender, string.Empty);
 
-        // A checksum loaded from a file belongs to that file's release, so it doesn't fit a new version or URL.
-        if ((sender == textBoxVersion || sender == textBoxDownloadUrl) && textBoxUpdateFile.TextLength == 0)
+        // A checksum loaded from a file belongs to that file's release, so it doesn't fit a new version. A new URL
+        // often serves the same file, such as after switching to https, so the checksum stays.
+        if (sender == textBoxVersion && textBoxUpdateFile.TextLength == 0)
         {
             textBoxChecksum.Clear();
         }
@@ -64,7 +63,7 @@ public partial class MainForm : Form
     private async void ButtonBrowseUpdateFileClick(object sender, EventArgs e)
     {
         using var dialog = new OpenFileDialog();
-        dialog.Title = Properties.Resources.SelectUpdateFileTitle;
+        dialog.Title = Resources.SelectUpdateFileTitle;
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             textBoxUpdateFile.Text = dialog.FileName;
@@ -96,8 +95,8 @@ public partial class MainForm : Form
     private void ToolStripButtonOpenClick(object sender, EventArgs e)
     {
         using var dialog = new OpenFileDialog();
-        dialog.Title = Properties.Resources.OpenAppCastTitle;
-        dialog.Filter = Properties.Resources.XmlFileFilter;
+        dialog.Title = Resources.OpenAppCastTitle;
+        dialog.Filter = Resources.XmlFileFilter;
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
@@ -115,18 +114,33 @@ public partial class MainForm : Form
 
     private void ToolStripButtonSaveClick(object sender, EventArgs e)
     {
-        if (ValidateFields() && AskToSign(out ECDsa key))
+        if (ValidateFields())
         {
-            using (key)
+            AppCastFile appCastFile = ReadFields();
+            byte[] xml;
+            try
             {
-                // Only apps that set AutoUpdater.PublicKey require a checksum, and they only accept signed files.
-                byte[] xml = BuildXml();
-                bool confirmed = key == null || ConfirmChecksumProblem(GetChecksumProblem(xml));
-                string path = confirmed ? GetSavePath() : null;
-                if (path != null && WriteFile(key, xml, path))
+                xml = appCastFile.ToXml();
+            }
+            catch (ArgumentException exception)
+            {
+                // XmlWriter rejects control characters, which a pasted value can contain.
+                ShowError(exception.Message, null);
+                return;
+            }
+
+            if (AskToSign(out ECDsa key))
+            {
+                using (key)
                 {
-                    _filePath = path;
-                    Text = $@"{path} - {Properties.Resources.AppName}";
+                    // Only apps that check signatures require a checksum, so an unsigned file can leave it out.
+                    bool confirmed = key == null || appCastFile.HasChecksum() || AskToSignWithoutChecksum(appCastFile);
+                    string path = confirmed ? GetSavePath() : null;
+                    if (path != null && WriteFile(key, xml, path))
+                    {
+                        _filePath = path;
+                        Text = $@"{path} - {Resources.AppName}";
+                    }
                 }
             }
         }
@@ -135,17 +149,23 @@ public partial class MainForm : Form
     private void ToolStripButtonSignClick(object sender, EventArgs e)
     {
         using var dialog = new OpenFileDialog();
-        dialog.Title = Properties.Resources.SelectAppCastToSignTitle;
-        dialog.Filter = Properties.Resources.AppCastFileFilter;
+        dialog.Title = Resources.SelectAppCastToSignTitle;
+        dialog.Filter = Resources.AppCastFileFilter;
         if (dialog.ShowDialog(this) != DialogResult.OK)
         {
             return;
         }
 
         byte[] data;
+        AppCastFile appCastFile;
+        bool isXml;
         try
         {
             data = File.ReadAllBytes(dialog.FileName);
+            appCastFile = AppCastFile.Parse(data, out isXml);
+
+            // The form refuses to save these values, so a file signed as it is gets the same checks.
+            appCastFile?.Validate();
         }
         catch (Exception exception) when (IsUserError(exception))
         {
@@ -153,15 +173,11 @@ public partial class MainForm : Form
             return;
         }
 
-        // AutoUpdater.NET reads signed files as UTF-8 and ignores the XML encoding declaration. It wouldn't find the
-        // signature in a UTF-16 file, and would garble the non-ASCII text of a file in another encoding.
-        try
+        // Apps without AutoUpdater.PublicKey pass the signature line to their own parser, and only XML allows it.
+        if (!isXml &&
+            MessageBox.Show(this, Resources.SignNotXmlMessage, Resources.AppName,
+                MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
-            _ = new UTF8Encoding(false, true).GetCharCount(data);
-        }
-        catch (DecoderFallbackException)
-        {
-            ShowError(Properties.Resources.NotUtf8Message, null);
             return;
         }
 
@@ -170,7 +186,8 @@ public partial class MainForm : Form
         {
             using (key)
             {
-                if (ConfirmChecksumProblem(GetChecksumProblem(data)))
+                // Only an AppCast file's checksum can be read here. JSON and other XML go to the app's own parser.
+                if (appCastFile == null || appCastFile.HasChecksum() || AskToSignWithoutChecksum(appCastFile))
                 {
                     WriteFile(key, data, dialog.FileName);
                 }
@@ -199,8 +216,8 @@ public partial class MainForm : Form
         DialogResult overwrite = _filePath == null
             ? DialogResult.No
             : MessageBox.Show(this,
-                string.Format(Properties.Resources.OverwriteFileMessage, Path.GetFileName(_filePath)),
-                Properties.Resources.AppName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
+                string.Format(Resources.OverwriteFileMessage, Path.GetFileName(_filePath)),
+                Resources.AppName, MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning);
 
         if (overwrite == DialogResult.Yes)
         {
@@ -213,8 +230,8 @@ public partial class MainForm : Form
         }
 
         using var dialog = new SaveFileDialog();
-        dialog.Title = Properties.Resources.SaveAppCastTitle;
-        dialog.Filter = Properties.Resources.XmlFileFilter;
+        dialog.Title = Resources.SaveAppCastTitle;
+        dialog.Filter = Resources.XmlFileFilter;
         dialog.DefaultExt = "xml";
         dialog.InitialDirectory = Path.GetDirectoryName(_filePath) ?? "";
         dialog.FileName = Path.GetFileName(_filePath) ?? "AppCast.xml";
@@ -235,8 +252,8 @@ public partial class MainForm : Form
 
         if (key == null)
         {
-            MessageBox.Show(this, string.Format(Properties.Resources.SavedUnsignedMessage, Path.GetFileName(path)),
-                Properties.Resources.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show(this, string.Format(Resources.SavedUnsignedMessage, Path.GetFileName(path)),
+                Resources.AppName, MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         else
         {
@@ -250,7 +267,7 @@ public partial class MainForm : Form
     private async Task UpdateChecksumAsync()
     {
         string path = textBoxUpdateFile.Text;
-        var algorithm = (string)comboBoxHashAlgorithm.SelectedItem;
+        var algorithm = (string) comboBoxHashAlgorithm.SelectedItem;
         textBoxChecksum.Clear();
         EnableFileButtons(false);
         try
@@ -270,125 +287,104 @@ public partial class MainForm : Form
 
     private void LoadXml(string path)
     {
-        // The signature line is removed first, as it isn't part of the update information.
-        byte[] content = KeyFile.RemoveSignature(File.ReadAllBytes(path));
-        XElement item;
-        using (var stream = new MemoryStream(content))
-        {
-            item = XDocument.Load(stream).Root;
-        }
+        // Load throws before any field changes, so a file the form can't show leaves the form as it was.
+        AppCastFile appCastFile = AppCastFile.Load(path);
 
-        if (item?.Name != "item")
-        {
-            throw new XmlException(Properties.Resources.NotAppCastMessage);
-        }
+        textBoxVersion.Text = appCastFile.CurrentVersion?.Trim() ?? "";
+        textBoxDownloadUrl.Text = appCastFile.DownloadUrl?.Trim() ?? "";
+        textBoxChangelogUrl.Text = appCastFile.ChangelogUrl?.Trim() ?? "";
+        textBoxExecutable.Text = appCastFile.ExecutablePath?.Trim() ?? "";
+        textBoxInstallerArgs.Text = appCastFile.InstallerArgs?.Trim() ?? "";
 
-        textBoxVersion.Text = GetText(item, "version");
-        textBoxDownloadUrl.Text = GetText(item, "url");
-        textBoxChangelogUrl.Text = GetText(item, "changelog");
-        textBoxExecutable.Text = GetText(item, "executable");
-        textBoxInstallerArgs.Text = GetText(item, "args");
+        checkBoxMandatory.Checked = appCastFile.Mandatory.Value;
+        comboBoxMode.SelectedIndex = (int) appCastFile.Mandatory.UpdateMode;
+        textBoxMinimumVersion.Text = appCastFile.Mandatory.MinimumVersion;
 
-        XElement mandatory = item.Element("mandatory");
-        checkBoxMandatory.Checked = mandatory?.Value.Trim() is "true" or "1";
-        comboBoxMode.SelectedIndex = (string)mandatory?.Attribute("mode") switch { "1" => 1, "2" => 2, _ => 0 };
-        textBoxMinimumVersion.Text = (string)mandatory?.Attribute("minVersion") ?? string.Empty;
-
-        XElement checksum = item.Element("checksum");
-        var algorithm = (string)checksum?.Attribute("algorithm");
-
-        // AutoUpdater.NET reads the algorithm in the same way, and picks it from the checksum's length if it's missing.
-        algorithm = string.IsNullOrWhiteSpace(algorithm)
-            ? (checksum?.Value.Trim().Length ?? 0) switch
-            {
-                32 => "MD5",
-                40 => "SHA1",
-                96 => "SHA384",
-                128 => "SHA512",
-                _ => "SHA256"
-            }
-            : algorithm.Trim().ToUpperInvariant();
-
-        bool supported = checksum != null && comboBoxHashAlgorithm.Items.Contains(algorithm);
+        string algorithm = appCastFile.CheckSum?.GetAlgorithm();
+        bool supported = algorithm != null && comboBoxHashAlgorithm.Items.Contains(algorithm);
         textBoxUpdateFile.Clear();
         textBoxChecksum.Clear();
         if (supported)
         {
             // Selecting the algorithm clears the checksum box, so the checksum is set after it.
             comboBoxHashAlgorithm.SelectedItem = algorithm;
-            textBoxChecksum.Text = checksum.Value.Trim();
+            textBoxChecksum.Text = appCastFile.CheckSum.Value?.Trim() ?? "";
         }
 
-        errorProvider.SetError(textBoxChecksum, checksum == null || supported
+        errorProvider.SetError(textBoxChecksum, algorithm == null || supported
             ? string.Empty
-            : Properties.Resources.UnsupportedChecksumAlgorithmMessage);
+            : Resources.UnsupportedChecksumAlgorithmMessage);
 
         _filePath = path;
-        Text = $@"{path} - {Properties.Resources.AppName}";
+        Text = $@"{path} - {Resources.AppName}";
     }
 
-    private byte[] BuildXml()
+    private AppCastFile ReadFields()
     {
-        var settings = new XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = true };
-        using var stream = new MemoryStream();
-        using (XmlWriter writer = XmlWriter.Create(stream, settings))
+        // The mode and minimum version only apply to a required update.
+        bool mandatory = checkBoxMandatory.Checked;
+        return new AppCastFile
         {
-            writer.WriteStartDocument();
-            writer.WriteStartElement("item");
-            writer.WriteElementString("version", textBoxVersion.Text.Trim());
-            writer.WriteElementString("url", textBoxDownloadUrl.Text.Trim());
-            WriteOptionalElement(writer, "changelog", textBoxChangelogUrl.Text);
-
-            writer.WriteStartElement("mandatory");
-            if (checkBoxMandatory.Checked)
+            CurrentVersion = textBoxVersion.Text.Trim(),
+            DownloadUrl = textBoxDownloadUrl.Text.Trim(),
+            ChangelogUrl = GetOptionalText(textBoxChangelogUrl),
+            Mandatory = new Mandatory
             {
-                if (comboBoxMode.SelectedIndex > 0)
+                Value = mandatory,
+                UpdateMode = mandatory ? (Mode) comboBoxMode.SelectedIndex : Mode.Normal,
+                MinimumVersion = mandatory ? GetOptionalText(textBoxMinimumVersion) : null
+            },
+            ExecutablePath = GetOptionalText(textBoxExecutable),
+            InstallerArgs = GetOptionalText(textBoxInstallerArgs),
+            CheckSum = textBoxChecksum.TextLength > 0
+                ? new CheckSum
                 {
-                    writer.WriteAttributeString("mode", comboBoxMode.SelectedIndex.ToString(CultureInfo.InvariantCulture));
+                    Value = textBoxChecksum.Text,
+                    HashingAlgorithm = (string) comboBoxHashAlgorithm.SelectedItem
                 }
-
-                if (textBoxMinimumVersion.Text.Trim().Length > 0)
-                {
-                    writer.WriteAttributeString("minVersion", textBoxMinimumVersion.Text.Trim());
-                }
-            }
-
-            writer.WriteString(checkBoxMandatory.Checked ? "true" : "false");
-            writer.WriteEndElement();
-
-            WriteOptionalElement(writer, "executable", textBoxExecutable.Text);
-            WriteOptionalElement(writer, "args", textBoxInstallerArgs.Text);
-
-            if (textBoxChecksum.TextLength > 0)
-            {
-                writer.WriteStartElement("checksum");
-                writer.WriteAttributeString("algorithm", (string)comboBoxHashAlgorithm.SelectedItem);
-                writer.WriteString(textBoxChecksum.Text);
-                writer.WriteEndElement();
-            }
-
-            writer.WriteEndElement();
-            writer.WriteEndDocument();
-        }
-
-        return stream.ToArray();
+                : null
+        };
     }
 
     private bool ValidateFields()
     {
-        // BuildXml ignores the minimum version unless the update is required.
+        // ReadFields leaves out the minimum version unless the update is required.
         string minimumVersion = checkBoxMandatory.Checked ? textBoxMinimumVersion.Text.Trim() : string.Empty;
         (bool Valid, string Message, Control Control)[] checks =
         [
-            (Version.TryParse(textBoxVersion.Text.Trim(), out _),
-                Properties.Resources.InvalidVersionMessage, textBoxVersion),
-            (IsUrl(textBoxDownloadUrl.Text), Properties.Resources.InvalidDownloadUrlMessage, textBoxDownloadUrl),
-            (textBoxChangelogUrl.Text.Trim().Length == 0 || IsUrl(textBoxChangelogUrl.Text),
-                Properties.Resources.InvalidChangelogUrlMessage, textBoxChangelogUrl),
-            (minimumVersion.Length == 0 || Version.TryParse(minimumVersion, out _),
-                Properties.Resources.InvalidMinimumVersionMessage, textBoxMinimumVersion),
-            (IsInsideInstallationFolder(textBoxExecutable.Text.Trim()),
-                Properties.Resources.InvalidExecutableMessage, textBoxExecutable)
+            (
+                Version.TryParse(textBoxVersion.Text.Trim(), out _),
+                Resources.InvalidVersionMessage,
+                textBoxVersion
+            ),
+            (
+                AppCastFile.IsUrl(textBoxDownloadUrl.Text),
+                Resources.InvalidDownloadUrlMessage,
+                textBoxDownloadUrl
+            ),
+            (
+                textBoxChangelogUrl.Text.Trim().Length == 0 || AppCastFile.IsUrl(textBoxChangelogUrl.Text),
+                Resources.InvalidChangelogUrlMessage,
+                textBoxChangelogUrl
+            ),
+            (
+                minimumVersion.Length == 0 || Version.TryParse(minimumVersion, out _),
+                Resources.InvalidMinimumVersionMessage,
+                textBoxMinimumVersion
+            ),
+            (
+                AppCastFile.IsInsideInstallationFolder(textBoxExecutable.Text),
+                Resources.InvalidExecutableMessage,
+                textBoxExecutable
+            ),
+
+            // The box is read-only, so only a checksum loaded from a file can be invalid.
+            (
+                textBoxChecksum.TextLength == 0 ||
+                AppCastFile.IsChecksum(textBoxChecksum.Text, (string) comboBoxHashAlgorithm.SelectedItem),
+                string.Format(Resources.InvalidChecksumMessage, comboBoxHashAlgorithm.SelectedItem),
+                textBoxChecksum
+            )
         ];
 
         Control firstInvalid = null;
@@ -407,12 +403,14 @@ public partial class MainForm : Form
         return false;
     }
 
-    private bool ConfirmChecksumProblem(string problem)
+    // Signed apps that open the download page accept a file without a checksum, so the user may still save it.
+    private bool AskToSignWithoutChecksum(AppCastFile appCastFile)
     {
-        return problem == null ||
-               MessageBox.Show(this, string.Format(Properties.Resources.SaveAnywayMessage, problem),
-                   Properties.Resources.AppName, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                   MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        string message = appCastFile.Mandatory.Value && appCastFile.Mandatory.UpdateMode == Mode.ForcedDownload
+            ? Resources.MissingChecksumForcedDownloadMessage
+            : Resources.MissingChecksumMessage;
+        return MessageBox.Show(this, string.Format(Resources.SaveAnywayMessage, message), Resources.AppName,
+            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }
 
     private void UpdateMandatoryControls()
@@ -433,7 +431,7 @@ public partial class MainForm : Form
     {
         if (control == null)
         {
-            MessageBox.Show(this, message, Properties.Resources.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            MessageBox.Show(this, message, Resources.AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
             return;
         }
 
@@ -456,74 +454,11 @@ public partial class MainForm : Form
         return Convert.ToHexStringLower(hash);
     }
 
-    // Returns why apps that set AutoUpdater.PublicKey would reject the file for its missing checksum, or null. A JSON
-    // file is read by the app's own ParseUpdateInfoEvent handler, so only an AppCast XML file can be checked.
-    private static string GetChecksumProblem(byte[] data)
+    // XmlSerializer leaves out null values, so an empty box leaves out its element.
+    private static string GetOptionalText(TextBox textBox)
     {
-        XElement item;
-        try
-        {
-            using var stream = new MemoryStream(KeyFile.RemoveSignature(data));
-            item = XDocument.Load(stream).Root;
-        }
-        catch (XmlException)
-        {
-            return null;
-        }
-
-        if (item?.Name != "item")
-        {
-            return null;
-        }
-
-        if (GetText(item, "checksum").Length > 0)
-        {
-            return null;
-        }
-
-        XElement mandatory = item.Element("mandatory");
-        bool forcedDownload = (mandatory?.Value.Trim() is "true" or "1") && (string)mandatory.Attribute("mode") == "2";
-        return forcedDownload
-            ? Properties.Resources.MissingChecksumForcedDownloadMessage
-            : Properties.Resources.MissingChecksumMessage;
-    }
-
-    private static string GetText(XElement item, string name)
-    {
-        return item.Element(name)?.Value.Trim() ?? string.Empty;
-    }
-
-    private static void WriteOptionalElement(XmlWriter writer, string name, string value)
-    {
-        if (value.Trim().Length > 0)
-        {
-            writer.WriteElementString(name, value.Trim());
-        }
-    }
-
-    // Matches how AutoUpdater.NET reads URLs: absolute, or relative to the AppCast file's URL.
-    private static bool IsUrl(string text)
-    {
-        string url = text.Trim();
-        return Uri.TryCreate(url, UriKind.Absolute, out _) ||
-               (url.Length > 0 && Uri.IsWellFormedUriString(url, UriKind.Relative));
-    }
-
-    // ZipExtractor only launches executables inside the installation folder, using the same check.
-    private static bool IsInsideInstallationFolder(string path)
-    {
-        if (path.Length == 0)
-        {
-            return true;
-        }
-
-        if (Path.IsPathRooted(path))
-        {
-            return false;
-        }
-
-        string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) + Path.DirectorySeparatorChar;
-        return Path.GetFullPath(Path.Combine(root, path)).StartsWith(root, StringComparison.Ordinal);
+        string text = textBox.Text.Trim();
+        return text.Length > 0 ? text : null;
     }
 
     internal static bool IsUserError(Exception exception)

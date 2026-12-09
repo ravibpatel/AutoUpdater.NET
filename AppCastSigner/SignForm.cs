@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Security.Cryptography;
 using System.Windows.Forms;
+using AppCastSigner.Properties;
 
 namespace AppCastSigner;
 
@@ -49,7 +50,7 @@ public partial class SignForm : Form
 
     private void FieldTextChanged(object sender, EventArgs e)
     {
-        errorProvider.SetError((Control)sender, string.Empty);
+        errorProvider.SetError((Control) sender, string.Empty);
     }
 
     private void TextBoxPrivateKeyTextChanged(object sender, EventArgs e)
@@ -62,8 +63,8 @@ public partial class SignForm : Form
     private void ButtonBrowseKeyClick(object sender, EventArgs e)
     {
         using var dialog = new OpenFileDialog();
-        dialog.Title = Properties.Resources.SelectPrivateKeyTitle;
-        dialog.Filter = Properties.Resources.PrivateKeyOpenFilter;
+        dialog.Title = Resources.SelectPrivateKeyTitle;
+        dialog.Filter = Resources.PrivateKeyOpenFilter;
         if (dialog.ShowDialog(this) == DialogResult.OK)
         {
             textBoxPrivateKey.Text = dialog.FileName;
@@ -94,10 +95,12 @@ public partial class SignForm : Form
         key = null;
         if (string.IsNullOrWhiteSpace(textBoxPrivateKey.Text))
         {
-            ShowError(Properties.Resources.NoPrivateKeyMessage, textBoxPrivateKey);
+            ShowError(Resources.NoPrivateKeyMessage, textBoxPrivateKey);
             return false;
         }
 
+        // Decrypting the key takes a moment, as the password goes through 600,000 PBKDF2 iterations.
+        Cursor.Current = Cursors.WaitCursor;
         try
         {
             key = KeyFile.Load(textBoxPrivateKey.Text.Trim(), textBoxPassword.Text);
@@ -110,6 +113,10 @@ public partial class SignForm : Form
             // KeyFile.Load throws InvalidDataException for a wrong password, and other exceptions if the file can't be read.
             ShowError(exception.Message, exception is InvalidDataException ? textBoxPassword : textBoxPrivateKey);
             return false;
+        }
+        finally
+        {
+            Cursor.Current = Cursors.Default;
         }
     }
 

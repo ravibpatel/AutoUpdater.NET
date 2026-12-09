@@ -91,7 +91,7 @@ public class JsonFilePersistenceProvider : IPersistenceProvider
             using var stream = new MemoryStream(Encoding.UTF8.GetBytes(File.ReadAllText(FileName)));
             var serializer =
                 new DataContractJsonSerializer(typeof(PersistedValues));
-            jsonFile = (PersistedValues)serializer.ReadObject(stream);
+            jsonFile = (PersistedValues) serializer.ReadObject(stream);
         }
 
         PersistedValues = jsonFile ?? new PersistedValues();

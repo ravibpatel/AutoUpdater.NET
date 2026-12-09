@@ -87,6 +87,8 @@ public class UpdateInfoEventArgs : EventArgs
 
     internal static string GetUrl(Uri baseUri, string url)
     {
+        // An indented XML file can put the URL on its own line.
+        url = url?.Trim();
         if (!string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
         {
             var uri = new Uri(baseUri, url);
@@ -113,8 +115,8 @@ public class Mandatory
     public bool Value { get; set; }
 
     /// <summary>
-    ///     If this is set and the 'Value' property is set to true, then it will trigger the mandatory update only when the current
-    ///     installed version is less than the value of this property.
+    ///     If this is set and the 'Value' property is set to true, then it will trigger the mandatory update only when the
+    ///     current installed version is less than the value of this property.
     /// </summary>
     [XmlAttribute("minVersion")]
     public string MinimumVersion { get; set; }

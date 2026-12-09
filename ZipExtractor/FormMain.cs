@@ -76,7 +76,10 @@ public partial class FormMain : Form
             }
 
             // An option at the end of the command line has no value, so null is returned instead of reading past it.
-            string ReadValue() => ++index < args.Length ? args[index] : null;
+            string ReadValue()
+            {
+                return ++index < args.Length ? args[index] : null;
+            }
         }
 
         _logBuilder.AppendLine();
@@ -137,8 +140,9 @@ public partial class FormMain : Form
                 for (var index = 0; index < entries.Count; index++)
                 {
                     string entryName = entries[index].FullName;
-                    destinationPaths[index] = GetDestinationPath(extractionPath, entryName) ?? throw new InvalidDataException(
-                        $"The zip entry \"{entryName}\" would be extracted outside of \"{extractionPath}\", so the update was aborted.");
+                    destinationPaths[index] = GetDestinationPath(extractionPath, entryName) ??
+                                              throw new InvalidDataException(
+                                                  $"The zip entry \"{entryName}\" would be extracted outside of \"{extractionPath}\", so the update was aborted.");
                 }
 
                 var progress = 0;
@@ -386,8 +390,7 @@ public partial class FormMain : Form
 
             _logBuilder.AppendLine($"Removing a file located at \"{file.FullName}\".");
             _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, file.FullName));
-            MakeWritable(file);
-            file.Delete();
+            TryDelete(file);
         }
 
         foreach (DirectoryInfo subdirectory in directory.GetDirectories())
@@ -413,14 +416,13 @@ public partial class FormMain : Form
     ///     Deletes a directory and everything inside it, including read-only files. A junction or symbolic link is
     ///     deleted without touching what it points to.
     /// </summary>
-    private static void DeleteDirectory(DirectoryInfo directory)
+    private void DeleteDirectory(DirectoryInfo directory)
     {
         if ((directory.Attributes & FileAttributes.ReparsePoint) == 0)
         {
             foreach (FileInfo file in directory.GetFiles())
             {
-                MakeWritable(file);
-                file.Delete();
+                TryDelete(file);
             }
 
             foreach (DirectoryInfo subdirectory in directory.GetDirectories())
@@ -429,8 +431,25 @@ public partial class FormMain : Form
             }
         }
 
-        MakeWritable(directory);
-        directory.Delete();
+        // A folder that still holds a file in use isn't empty, so it stays behind too.
+        TryDelete(directory);
+    }
+
+    /// <summary>
+    ///     Deletes a file or an empty folder. A file that another program still holds stays behind, and extraction
+    ///     replaces it if the update has it.
+    /// </summary>
+    private void TryDelete(FileSystemInfo entry)
+    {
+        try
+        {
+            MakeWritable(entry);
+            entry.Delete();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _logBuilder.AppendLine($"Couldn't remove \"{entry.FullName}\": {exception.Message}");
+        }
     }
 
     /// <summary>

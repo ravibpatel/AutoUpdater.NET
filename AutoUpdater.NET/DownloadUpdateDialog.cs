@@ -131,7 +131,7 @@ internal partial class DownloadUpdateDialog : Form
         else
         {
             TimeSpan timeSpan = DateTime.Now - _startedAt;
-            var totalSeconds = (long)timeSpan.TotalSeconds;
+            var totalSeconds = (long) timeSpan.TotalSeconds;
             if (totalSeconds > 0)
             {
                 long bytesPerSecond = progress.BytesReceived / totalSeconds;
@@ -144,7 +144,7 @@ internal partial class DownloadUpdateDialog : Form
         {
             labelSize.Text = $@"{BytesToString(progress.BytesReceived)} / {BytesToString(progress.TotalBytes)}";
             // A server that reports the wrong size could push the percentage past the progress bar's maximum.
-            progressBar.Value = (int)Math.Min(100, progress.BytesReceived * 100 / progress.TotalBytes);
+            progressBar.Value = (int) Math.Min(100, progress.BytesReceived * 100 / progress.TotalBytes);
         }
         else
         {
@@ -166,7 +166,8 @@ internal partial class DownloadUpdateDialog : Form
                 throw error;
             }
 
-            if (_args.CheckSum != null)
+            // An empty checksum counts as none, as it does in CheckUpdate.
+            if (!string.IsNullOrWhiteSpace(_args.CheckSum?.Value))
             {
                 CompareChecksum(_tempFile, _args.CheckSum);
             }
@@ -216,10 +217,11 @@ internal partial class DownloadUpdateDialog : Form
             File.Move(_tempFile, tempPath);
             filesToDelete.Add(tempPath);
 
-            string installerArgs = null;
-            if (!string.IsNullOrEmpty(_args.InstallerArgs))
+            // An indented XML file can put the arguments on their own line.
+            string installerArgs = _args.InstallerArgs?.Trim();
+            if (!string.IsNullOrEmpty(installerArgs))
             {
-                installerArgs = _args.InstallerArgs.Replace("%path%",
+                installerArgs = installerArgs.Replace("%path%",
                     Path.GetDirectoryName(Process.GetCurrentProcess().MainModule?.FileName));
             }
 
@@ -241,7 +243,8 @@ internal partial class DownloadUpdateDialog : Form
                 File.WriteAllBytes(installerPath, Resources.ZipExtractor);
 
                 string currentExe = Process.GetCurrentProcess().MainModule?.FileName;
-                string updatedExe = _args.ExecutablePath;
+                // An indented XML file can put the executable on its own line.
+                string updatedExe = _args.ExecutablePath?.Trim();
                 string extractionPath = Path.GetDirectoryName(currentExe);
 
                 if (string.IsNullOrWhiteSpace(updatedExe) &&
@@ -305,7 +308,7 @@ internal partial class DownloadUpdateDialog : Form
             else if (extension.Equals(".msi", StringComparison.OrdinalIgnoreCase))
             {
                 // .NET Core defaults UseShellExecute to false, which ignores the runas verb below. The full path keeps
-                // the shell from running an msiexec.exe in the current folder as administrator.
+                // the shell from running a msiexec.exe in the current folder as administrator.
                 processStartInfo = new ProcessStartInfo
                 {
                     FileName = Path.Combine(Environment.SystemDirectory, "msiexec.exe"),
@@ -350,6 +353,7 @@ internal partial class DownloadUpdateDialog : Form
                 filesToDelete.ForEach(DeleteFile);
                 DialogResult = DialogResult.Cancel;
             }
+
             FormClosing -= DownloadUpdateDialog_FormClosing;
             Close();
         }
@@ -359,7 +363,7 @@ internal partial class DownloadUpdateDialog : Form
     {
         try
         {
-            using var identity = WindowsIdentity.GetCurrent();
+            using WindowsIdentity identity = WindowsIdentity.GetCurrent();
             var principal = new WindowsPrincipal(identity);
             return principal.IsInRole(WindowsBuiltInRole.Administrator);
         }

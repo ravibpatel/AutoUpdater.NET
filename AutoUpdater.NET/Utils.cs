@@ -17,7 +17,11 @@ internal static class Utils
             return string.Empty;
         }
 
-        foreach (string argument in argumentList) PasteArguments.AppendArgument(ref arguments, argument);
+        foreach (string argument in argumentList)
+        {
+            PasteArguments.AppendArgument(ref arguments, argument);
+        }
+
         return arguments.ToString();
     }
 
@@ -31,7 +35,7 @@ internal static class Utils
         try
         {
             using Icon icon = Icon.FromHandle(handle);
-            return (Icon)icon.Clone();
+            return (Icon) icon.Clone();
         }
         finally
         {
