@@ -174,7 +174,12 @@ public partial class FormMain : Form
                         string filePath = destinationPaths[index];
                         try
                         {
-                            if (!entry.IsDirectory())
+                            if (entry.IsDirectory())
+                            {
+                                // An empty folder is only in the zip as a directory entry.
+                                Directory.CreateDirectory(filePath);
+                            }
+                            else
                             {
                                 string parentDirectory = Path.GetDirectoryName(filePath);
                                 if (parentDirectory != null)
@@ -188,6 +193,8 @@ public partial class FormMain : Form
                                 {
                                     throw new ArgumentNullException($"parentDirectory is null for \"{filePath}\"!");
                                 }
+
+                                MakeWritable(new FileInfo(filePath));
 
                                 using (Stream destination = File.Open(filePath, FileMode.OpenOrCreate, FileAccess.Write,
                                            FileShare.None))
@@ -212,27 +219,35 @@ public partial class FormMain : Form
                                 throw;
                             }
 
-                            retries++;
-                            if (retries > MaxRetries)
+                            // A program that is closing can still hold the file for a moment, so the first failure
+                            // only waits.
+                            if (retries == 0)
                             {
-                                throw;
+                                retries++;
+                                Thread.Sleep(5000);
+                                continue;
                             }
 
                             List<Process> lockingProcesses = null;
-                            if (Environment.OSVersion.Version.Major >= 6 && retries >= 2)
+                            try
                             {
-                                try
-                                {
-                                    lockingProcesses = FileUtil.WhoIsLocking(filePath);
-                                }
-                                catch (Exception)
-                                {
-                                    // ignored
-                                }
+                                lockingProcesses = FileUtil.WhoIsLocking(filePath);
+                            }
+                            catch (Exception)
+                            {
+                                // ignored
                             }
 
-                            if (lockingProcesses == null)
+                            // With no program to name, the user isn't asked. The file is often released a moment
+                            // later, so the copy is tried again after a pause.
+                            if (lockingProcesses == null || lockingProcesses.Count == 0)
                             {
+                                if (retries == MaxRetries)
+                                {
+                                    throw;
+                                }
+
+                                retries++;
                                 Thread.Sleep(5000);
                                 continue;
                             }
@@ -255,6 +270,10 @@ public partial class FormMain : Form
                                     throw;
                                 }
                             }
+
+                            // The program the user just closed may still be releasing the file, so Retry gets the
+                            // same pauses again, and the user is asked again as long as the file stays in use.
+                            retries = 0;
                         }
                     }
 
@@ -298,6 +317,17 @@ public partial class FormMain : Form
                 }
 
                 textBoxInformation.Text = @"Finished";
+
+                // Each update downloads a new zip, so this one isn't needed once it's extracted.
+                try
+                {
+                    File.Delete(zipPath);
+                }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    _logBuilder.AppendLine($"Couldn't remove the zip file: {exception.Message}");
+                }
+
                 try
                 {
                     // The updated executable can come from the update XML, so like the zip entries, it must be
@@ -356,13 +386,14 @@ public partial class FormMain : Form
 
             _logBuilder.AppendLine($"Removing a file located at \"{file.FullName}\".");
             _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, file.FullName));
+            MakeWritable(file);
             file.Delete();
         }
 
         foreach (DirectoryInfo subdirectory in directory.GetDirectories())
         {
-            // Recursing into a junction or symbolic link would delete files outside the app folder. Delete(true)
-            // removes only the link, and the files kept behind it stay in use.
+            // Recursing into a junction or symbolic link would delete files outside the app folder.
+            // DeleteDirectory removes only the link, and the files kept behind it stay in use.
             string prefix = subdirectory.FullName + Path.DirectorySeparatorChar;
             if ((subdirectory.Attributes & FileAttributes.ReparsePoint) == 0 &&
                 filesToKeep.Any(file => file.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
@@ -374,7 +405,43 @@ public partial class FormMain : Form
             _logBuilder.AppendLine(
                 $"Removing a directory located at \"{subdirectory.FullName}\" and all its contents.");
             _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, subdirectory.FullName));
-            subdirectory.Delete(true);
+            DeleteDirectory(subdirectory);
+        }
+    }
+
+    /// <summary>
+    ///     Deletes a directory and everything inside it, including read-only files. A junction or symbolic link is
+    ///     deleted without touching what it points to.
+    /// </summary>
+    private static void DeleteDirectory(DirectoryInfo directory)
+    {
+        if ((directory.Attributes & FileAttributes.ReparsePoint) == 0)
+        {
+            foreach (FileInfo file in directory.GetFiles())
+            {
+                MakeWritable(file);
+                file.Delete();
+            }
+
+            foreach (DirectoryInfo subdirectory in directory.GetDirectories())
+            {
+                DeleteDirectory(subdirectory);
+            }
+        }
+
+        MakeWritable(directory);
+        directory.Delete();
+    }
+
+    /// <summary>
+    ///     Clears the read-only attribute, which stops Windows from replacing or deleting a file or folder. On a
+    ///     junction or symbolic link, Windows changes the link itself, not what it points to.
+    /// </summary>
+    private static void MakeWritable(FileSystemInfo entry)
+    {
+        if (entry.Exists && (entry.Attributes & FileAttributes.ReadOnly) != 0)
+        {
+            entry.Attributes &= ~FileAttributes.ReadOnly;
         }
     }
 

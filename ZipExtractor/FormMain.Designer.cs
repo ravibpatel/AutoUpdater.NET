@@ -38,10 +38,10 @@
             // 
             this.progressBar.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.progressBar.Location = new System.Drawing.Point(96, 51);
+            this.progressBar.Location = new System.Drawing.Point(72, 37);
             this.progressBar.Margin = new System.Windows.Forms.Padding(5);
             this.progressBar.Name = "progressBar";
-            this.progressBar.Size = new System.Drawing.Size(514, 35);
+            this.progressBar.Size = new System.Drawing.Size(540, 23);
             this.progressBar.TabIndex = 0;
             // 
             // pictureBoxIcon
@@ -49,11 +49,11 @@
             this.pictureBoxIcon.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
             | System.Windows.Forms.AnchorStyles.Left)));
             this.pictureBoxIcon.Image = global::ZipExtractor.Properties.Resources.ZipExtractor;
-            this.pictureBoxIcon.Location = new System.Drawing.Point(14, 14);
+            this.pictureBoxIcon.Location = new System.Drawing.Point(12, 12);
             this.pictureBoxIcon.Margin = new System.Windows.Forms.Padding(5);
             this.pictureBoxIcon.Name = "pictureBoxIcon";
-            this.pictureBoxIcon.Size = new System.Drawing.Size(72, 72);
-            this.pictureBoxIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            this.pictureBoxIcon.Size = new System.Drawing.Size(48, 48);
+            this.pictureBoxIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBoxIcon.TabIndex = 2;
             this.pictureBoxIcon.TabStop = false;
             // 
@@ -61,19 +61,19 @@
             // 
             this.textBoxInformation.BackColor = System.Drawing.SystemColors.Control;
             this.textBoxInformation.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.textBoxInformation.Location = new System.Drawing.Point(96, 14);
+            this.textBoxInformation.Location = new System.Drawing.Point(72, 12);
             this.textBoxInformation.Name = "textBoxInformation";
             this.textBoxInformation.ReadOnly = true;
-            this.textBoxInformation.Size = new System.Drawing.Size(514, 16);
+            this.textBoxInformation.Size = new System.Drawing.Size(540, 16);
             this.textBoxInformation.TabIndex = 4;
             this.textBoxInformation.Text = "Extracting...";
             // 
             // FormMain
             // 
-            this.AutoScaleDimensions = new System.Drawing.SizeF(7F, 15F);
-            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
+            this.AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
+            this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             this.AutoSize = true;
-            this.ClientSize = new System.Drawing.Size(624, 100);
+            this.ClientSize = new System.Drawing.Size(624, 72);
             this.Controls.Add(this.textBoxInformation);
             this.Controls.Add(this.pictureBoxIcon);
             this.Controls.Add(this.progressBar);

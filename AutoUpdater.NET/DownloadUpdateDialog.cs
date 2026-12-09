@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -36,7 +35,7 @@ internal partial class DownloadUpdateDialog : Form
 
         if (AutoUpdater.Icon != null)
         {
-            Icon = Icon.FromHandle(AutoUpdater.Icon.GetHicon());
+            Icon = Utils.CreateIcon(AutoUpdater.Icon);
         }
 
         _args = args;
@@ -61,27 +60,28 @@ internal partial class DownloadUpdateDialog : Form
             return;
         }
 
-        var uri = new Uri(_args.DownloadURL);
-
-        if (string.IsNullOrEmpty(AutoUpdater.DownloadPath))
-        {
-            _tempFile = Path.GetTempFileName();
-        }
-        else
-        {
-            _tempFile = Path.Combine(AutoUpdater.DownloadPath, $"{Guid.NewGuid().ToString()}.tmp");
-            if (!Directory.Exists(AutoUpdater.DownloadPath))
-            {
-                Directory.CreateDirectory(AutoUpdater.DownloadPath);
-            }
-        }
-
-        _downloader = new Downloader(AutoUpdater.BasicAuthDownload);
-
         Exception error = null;
 
+        // A bad URL or a full temp folder is reported like a failed download, which also closes the dialog.
         try
         {
+            var uri = new Uri(_args.DownloadURL);
+
+            if (string.IsNullOrEmpty(AutoUpdater.DownloadPath))
+            {
+                _tempFile = Path.GetTempFileName();
+            }
+            else
+            {
+                _tempFile = Path.Combine(AutoUpdater.DownloadPath, $"{Guid.NewGuid().ToString()}.tmp");
+                if (!Directory.Exists(AutoUpdater.DownloadPath))
+                {
+                    Directory.CreateDirectory(AutoUpdater.DownloadPath);
+                }
+            }
+
+            _downloader = new Downloader(AutoUpdater.BasicAuthDownload);
+
             var progress = new Progress<(long BytesReceived, long TotalBytes)>(OnDownloadProgressChanged);
             await _downloader.DownloadFileAsync(uri, _tempFile, progress, _cancellation.Token);
         }
@@ -97,7 +97,11 @@ internal partial class DownloadUpdateDialog : Form
         }
 
         // OnDownloadCompleted moves the file it installs, so only a cancelled, failed or rejected download is left here.
-        DeleteFile(_tempFile);
+        // The temp file is null when creating it failed.
+        if (_tempFile != null)
+        {
+            DeleteFile(_tempFile);
+        }
     }
 
     private static void DeleteFile(string path)
@@ -300,10 +304,13 @@ internal partial class DownloadUpdateDialog : Form
             }
             else if (extension.Equals(".msi", StringComparison.OrdinalIgnoreCase))
             {
+                // .NET Core defaults UseShellExecute to false, which ignores the runas verb below. The full path keeps
+                // the shell from running an msiexec.exe in the current folder as administrator.
                 processStartInfo = new ProcessStartInfo
                 {
-                    FileName = "msiexec",
-                    Arguments = $"/i \"{tempPath}\""
+                    FileName = Path.Combine(Environment.SystemDirectory, "msiexec.exe"),
+                    Arguments = $"/i \"{tempPath}\"",
+                    UseShellExecute = true
                 };
 
                 if (!string.IsNullOrEmpty(installerArgs))
@@ -421,13 +428,6 @@ internal partial class DownloadUpdateDialog : Form
     {
         // The download is still running here, because the dialog stops handling FormClosing before it closes itself.
         _cancellation.Cancel();
-
-        if (AutoUpdater.Mandatory && AutoUpdater.UpdateMode == Mode.ForcedDownload)
-        {
-            AutoUpdater.Exit();
-            return;
-        }
-
         DialogResult = DialogResult.Cancel;
     }
 }

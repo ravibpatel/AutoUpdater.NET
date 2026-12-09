@@ -20,8 +20,8 @@ PM> Install-Package Autoupdater.NET.Official
 ## Supported Windows versions
 
 * Windows 8 or above
-* Windows version lower than 8 requires .NET Framework 4.5 or above installed for ZipExtractor to work. You can use the
-  installer instead of a zip file as an update file to avoid this issue.
+* Windows versions before Windows 10 version 1607 need .NET Framework 4.6.2 or above installed for ZipExtractor to work.
+  You can use the installer instead of a zip file as an update file to avoid this issue.
 
 This library only works for WinForms or WPF application projects.
 
@@ -97,7 +97,7 @@ There are two things you need to provide in an XML file, as you can see above.
   used to generate the checksum of the downloaded file. Currently, MD5, SHA1, SHA256, SHA384, and SHA512 are supported.
   Without the attribute, AutoUpdater.NET picks the algorithm from the checksum's length. Versions before 1.10.0 use MD5
   instead, so set the attribute if older versions of your app read the file. Use SHA256 or stronger, as MD5 and SHA1
-  are no longer safe.
+  are no longer safe. On Windows with FIPS mode on, .NET Framework apps can't check MD5 checksums at all.
 
 ````xml
 <checksum algorithm="SHA256">Update file Checksum</checksum>
@@ -259,7 +259,7 @@ AutoUpdater.Mandatory = true;
 You can enable forced updates by setting Mandatory property to true and setting UpdateMode to value of `Mode.Forced` or
 `Mode.ForcedDownload`. `Mode.Forced` option will hide Remind Later, Skip, and Close buttons on the standard update
 dialog. `Mode.ForcedDownload` option will skip the standard update dialog and start downloading and updating the
-application without user interaction. `Mode.ForceDownload` option will also ignore the value of the OpenDownloadPage
+application without user interaction. `Mode.ForcedDownload` option will also ignore the value of the OpenDownloadPage
 flag.
 
 ````csharp

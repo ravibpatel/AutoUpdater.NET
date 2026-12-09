@@ -6,6 +6,8 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows.Forms;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Win32;
@@ -27,7 +29,7 @@ internal sealed partial class UpdateForm : Form
         if (AutoUpdater.Icon != null)
         {
             pictureBoxIcon.Image = AutoUpdater.Icon;
-            Icon = Icon.FromHandle(AutoUpdater.Icon.GetHicon());
+            Icon = Utils.CreateIcon(AutoUpdater.Icon);
         }
 
         buttonSkip.Visible = AutoUpdater.ShowSkipButton;
@@ -90,8 +92,20 @@ internal sealed partial class UpdateForm : Form
                         options.AdditionalBrowserArguments = $"--auth-server-allowlist={uri.Host}";
                     }
 
+                    // Each app gets its own folder. WebView2 refuses a folder that a running app opened with different
+                    // browser arguments, and clearing the browsing data would also clear the other app's data.
+                    string exePath = Application.ExecutablePath;
+
+                    // Apps can share an exe name, so a hash of the exe's path tells them apart. The hash ignores case,
+                    // as Windows paths do.
+                    using var sha256 = SHA256.Create();
+                    byte[] hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(exePath.ToUpperInvariant()));
+                    string pathHash = BitConverter.ToString(hash, 0, 8).Replace("-", string.Empty);
+                    string userDataFolder = Path.Combine(Path.GetTempPath(), "AutoUpdater.NET",
+                        $"{Path.GetFileNameWithoutExtension(exePath)}-{pathHash}");
+
                     await webView2.EnsureCoreWebView2Async(
-                        await CoreWebView2Environment.CreateAsync(null, Path.GetTempPath(), options)
+                        await CoreWebView2Environment.CreateAsync(null, userDataFolder, options)
                     );
                 }
                 else
@@ -275,10 +289,9 @@ internal sealed partial class UpdateForm : Form
                     Properties.Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
-            // Another click would most likely fail the same way, so the form closes. A forced update doesn't exit the
-            // app here, as the user would otherwise be locked out until the XML file is fixed.
-            FormClosing -= UpdateForm_FormClosing;
-            DialogResult = DialogResult.Cancel;
+            // Another click would most likely fail the same way, so the form closes. Abort tells ShowUpdateForm not to
+            // exit a forced update, because the user would otherwise be locked out until the XML file is fixed.
+            DialogResult = DialogResult.Abort;
         }
         else
         {
@@ -334,13 +347,5 @@ internal sealed partial class UpdateForm : Form
     private void UpdateForm_FormClosed(object sender, FormClosedEventArgs e)
     {
         AutoUpdater.Running = false;
-    }
-
-    private void UpdateForm_FormClosing(object sender, FormClosingEventArgs e)
-    {
-        if (AutoUpdater.Mandatory && AutoUpdater.UpdateMode == Mode.Forced)
-        {
-            AutoUpdater.Exit();
-        }
     }
 }

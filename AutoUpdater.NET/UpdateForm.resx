@@ -334,13 +334,13 @@
     <value>6</value>
   </data>
     <data name="pictureBoxIcon.Location" type="System.Drawing.Point, System.Drawing">
-        <value>12, 14</value>
+        <value>15, 15</value>
     </data>
     <data name="pictureBoxIcon.Size" type="System.Drawing.Size, System.Drawing">
-        <value>70, 66</value>
+        <value>64, 64</value>
     </data>
     <data name="pictureBoxIcon.SizeMode" type="System.Windows.Forms.PictureBoxSizeMode, System.Windows.Forms">
-        <value>CenterImage</value>
+        <value>Zoom</value>
     </data>
     <data name="pictureBoxIcon.TabIndex" type="System.Int32, mscorlib">
         <value>8</value>
@@ -434,7 +434,7 @@
         <value>True</value>
     </metadata>
     <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
-        <value>7, 15</value>
+        <value>96, 96</value>
     </data>
     <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
         <value>643, 612</value>

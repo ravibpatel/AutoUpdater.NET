@@ -1,5 +1,8 @@
-﻿using System.Collections.ObjectModel;
+﻿using System;
+using System.Collections.ObjectModel;
+using System.Drawing;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Text;
 
 namespace AutoUpdaterDotNET;
@@ -17,6 +20,27 @@ internal static class Utils
         foreach (string argument in argumentList) PasteArguments.AppendArgument(ref arguments, argument);
         return arguments.ToString();
     }
+
+    /// <summary>
+    ///     Creates an icon from the bitmap. Icon.FromHandle never frees the handle that GetHicon returns, so the icon
+    ///     gets its own copy, which it frees itself.
+    /// </summary>
+    public static Icon CreateIcon(Bitmap bitmap)
+    {
+        IntPtr handle = bitmap.GetHicon();
+        try
+        {
+            using Icon icon = Icon.FromHandle(handle);
+            return (Icon)icon.Clone();
+        }
+        finally
+        {
+            DestroyIcon(handle);
+        }
+    }
+
+    [DllImport("user32.dll")]
+    private static extern bool DestroyIcon(IntPtr handle);
 }
 
 internal static class PasteArguments

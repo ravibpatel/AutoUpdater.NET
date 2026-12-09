@@ -126,7 +126,7 @@
     <assembly alias="System.Drawing"
               name="System.Drawing, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a"/>
     <data name="pictureBoxIcon.Location" type="System.Drawing.Point, System.Drawing">
-        <value>14, 14</value>
+        <value>12, 12</value>
     </data>
     <assembly alias="System.Windows.Forms"
               name="System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"/>
@@ -134,10 +134,10 @@
         <value>4, 4, 4, 4</value>
     </data>
     <data name="pictureBoxIcon.Size" type="System.Drawing.Size, System.Drawing">
-        <value>59, 62</value>
+        <value>48, 48</value>
     </data>
     <data name="pictureBoxIcon.SizeMode" type="System.Windows.Forms.PictureBoxSizeMode, System.Windows.Forms">
-        <value>CenterImage</value>
+        <value>Zoom</value>
     </data>
     <assembly alias="mscorlib" name="mscorlib, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089"/>
     <data name="pictureBoxIcon.TabIndex" type="System.Int32, mscorlib">
@@ -156,13 +156,13 @@
     <value>3</value>
   </data>
     <data name="progressBar.Location" type="System.Drawing.Point, System.Drawing">
-        <value>81, 45</value>
+        <value>72, 37</value>
     </data>
     <data name="progressBar.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
         <value>4, 4, 4, 4</value>
     </data>
     <data name="progressBar.Size" type="System.Drawing.Size, System.Drawing">
-        <value>319, 26</value>
+        <value>335, 23</value>
     </data>
     <data name="progressBar.TabIndex" type="System.Int32, mscorlib">
         <value>1</value>
@@ -186,7 +186,7 @@
         <value>Segoe UI, 9pt</value>
     </data>
     <data name="labelInformation.Location" type="System.Drawing.Point, System.Drawing">
-        <value>78, 14</value>
+        <value>72, 12</value>
     </data>
     <data name="labelInformation.Margin" type="System.Windows.Forms.Padding, System.Windows.Forms">
         <value>4, 0, 4, 0</value>
@@ -216,7 +216,7 @@
         <value>Left, Right</value>
     </data>
     <data name="labelSize.Location" type="System.Drawing.Point, System.Drawing">
-        <value>265, 14</value>
+        <value>272, 12</value>
     </data>
     <data name="labelSize.Size" type="System.Drawing.Size, System.Drawing">
         <value>135, 15</value>
@@ -244,10 +244,10 @@
         <value>True</value>
     </metadata>
     <data name="$this.AutoScaleDimensions" type="System.Drawing.SizeF, System.Drawing">
-        <value>7, 15</value>
+        <value>96, 96</value>
     </data>
     <data name="$this.ClientSize" type="System.Drawing.Size, System.Drawing">
-        <value>413, 90</value>
+        <value>419, 72</value>
     </data>
     <data name="$this.Font" type="System.Drawing.Font, System.Drawing">
         <value>Segoe UI, 9pt</value>

@@ -94,6 +94,9 @@ public static class AutoUpdater
 
     private static bool _isWinFormsApplication;
 
+    // The remind later timer checks again with the assembly the app gave to Start.
+    private static Assembly _mainAssembly;
+
     private static IWin32Window _owner;
 
     private static Timer _remindLaterTimer;
@@ -227,10 +230,8 @@ public static class AutoUpdater
     public static bool RunUpdateAsAdmin = true;
 
     /// <summary>
-    ///     Decides whether to trust the certificate of an HTTPS or FTPS server, such as a self-signed one. It gets the URL
-    ///     being downloaded and returns true to accept the certificate. Without it, only a certificate that passes the
-    ///     system's checks is accepted. It runs on a background thread, and HTTPS only picks it up if you set it before
-    ///     calling Start.
+    ///     Decides whether to trust an HTTPS or FTPS certificate, such as a self-signed one. Return true to accept it.
+    ///     The callback runs on a background thread, and HTTPS reads it only once, so set it before calling Start.
     /// </summary>
     public static Func<Uri, X509Certificate2, X509Chain, SslPolicyErrors, bool> ServerCertificateValidationCallback;
 
@@ -368,13 +369,13 @@ public static class AutoUpdater
             Application.EnableVisualStyles();
         }
 
-        Assembly assembly = myAssembly ?? Assembly.GetEntryAssembly();
+        _mainAssembly = myAssembly ?? Assembly.GetEntryAssembly();
 
         if (Synchronous)
         {
             try
             {
-                object result = CheckUpdate(assembly);
+                object result = CheckUpdate(_mainAssembly);
 
                 if (StartUpdate(result))
                 {
@@ -416,7 +417,7 @@ public static class AutoUpdater
                 }
             };
 
-            backgroundWorker.RunWorkerAsync(assembly);
+            backgroundWorker.RunWorkerAsync(_mainAssembly);
         }
     }
 
@@ -740,9 +741,10 @@ public static class AutoUpdater
 
         SynchronizationContext context = SynchronizationContext.Current;
 
+        // The timer can't wait longer than about 24.8 days, so a later reminder waits in several rounds.
         _remindLaterTimer = new Timer
         {
-            Interval = Math.Max(1, timeSpan.TotalMilliseconds),
+            Interval = Math.Min(int.MaxValue, Math.Max(1, timeSpan.TotalMilliseconds)),
             AutoReset = false
         };
 
@@ -753,20 +755,32 @@ public static class AutoUpdater
             {
                 try
                 {
-                    context.Send(_ => Start(), null);
+                    context.Send(_ => StartWhenDue(), null);
                 }
                 catch (InvalidAsynchronousStateException)
                 {
-                    Start();
+                    StartWhenDue();
                 }
             }
             else
             {
-                Start();
+                StartWhenDue();
             }
         };
 
         _remindLaterTimer.Start();
+
+        void StartWhenDue()
+        {
+            if (remindLater > DateTime.Now)
+            {
+                SetTimer(remindLater);
+            }
+            else
+            {
+                Start(_mainAssembly);
+            }
+        }
     }
 
     /// <summary>
@@ -800,7 +814,10 @@ public static class AutoUpdater
             updateForm.Size = UpdateFormSize.Value;
         }
 
-        if (updateForm.ShowDialog(_owner).Equals(DialogResult.OK))
+        DialogResult result = updateForm.ShowDialog(_owner);
+
+        // A forced update exits when the user closes the form, but not when the download page failed to open.
+        if (result == DialogResult.OK || (Mandatory && UpdateMode == Mode.Forced && result == DialogResult.Cancel))
         {
             Exit();
         }
