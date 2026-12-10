@@ -483,6 +483,14 @@ public partial class FormMain : Form
 
     private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
     {
+        // Alt+F4 still closes a form that has no control box. Closing ZipExtractor during extraction
+        // would leave the app half updated.
+        if (e.CloseReason == CloseReason.UserClosing && !ControlBox)
+        {
+            e.Cancel = true;
+            return;
+        }
+
         _backgroundWorker?.CancelAsync();
 
         _logBuilder.AppendLine();

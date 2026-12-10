@@ -290,6 +290,9 @@ public partial class MainForm : Form
         // Load throws before any field changes, so a file the form can't show leaves the form as it was.
         AppCastFile appCastFile = AppCastFile.Load(path);
 
+        // Errors from the previous file, such as an update file that couldn't be read, don't apply to this one.
+        errorProvider.Clear();
+
         textBoxVersion.Text = appCastFile.CurrentVersion?.Trim() ?? "";
         textBoxDownloadUrl.Text = appCastFile.DownloadUrl?.Trim() ?? "";
         textBoxChangelogUrl.Text = appCastFile.ChangelogUrl?.Trim() ?? "";
@@ -377,7 +380,6 @@ public partial class MainForm : Form
                 Resources.InvalidExecutableMessage,
                 textBoxExecutable
             ),
-
             // The box is read-only, so only a checksum loaded from a file can be invalid.
             (
                 textBoxChecksum.TextLength == 0 ||
@@ -409,6 +411,7 @@ public partial class MainForm : Form
         string message = appCastFile.Mandatory.Value && appCastFile.Mandatory.UpdateMode == Mode.ForcedDownload
             ? Resources.MissingChecksumForcedDownloadMessage
             : Resources.MissingChecksumMessage;
+
         return MessageBox.Show(this, string.Format(Resources.SaveAnywayMessage, message), Resources.AppName,
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }

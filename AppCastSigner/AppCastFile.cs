@@ -84,7 +84,8 @@ public class AppCastFile
     /// </summary>
     public byte[] ToXml()
     {
-        var settings = new XmlWriterSettings { Encoding = new UTF8Encoding(false), Indent = true };
+        // The byte order mark makes apps without PublicKey read the file as UTF-8 even when the server sends no charset.
+        var settings = new XmlWriterSettings { Encoding = new UTF8Encoding(true), Indent = true };
         using var stream = new MemoryStream();
         using (var writer = XmlWriter.Create(stream, settings))
         {
