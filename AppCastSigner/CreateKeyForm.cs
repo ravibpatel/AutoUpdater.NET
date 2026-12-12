@@ -1,5 +1,4 @@
 using System;
-using System.IO;
 using System.Security.Cryptography;
 using System.Windows.Forms;
 using AppCastSigner.Properties;
@@ -11,8 +10,6 @@ namespace AppCastSigner;
 /// </summary>
 public partial class CreateKeyForm : Form
 {
-    private const int MinimumPasswordLength = 8;
-
     public CreateKeyForm()
     {
         InitializeComponent();
@@ -31,10 +28,10 @@ public partial class CreateKeyForm : Form
 
     private void ButtonCreateClick(object sender, EventArgs e)
     {
-        bool tooShort = textBoxPassword.TextLength < MinimumPasswordLength;
+        bool tooShort = textBoxPassword.TextLength < KeyFile.MinimumPasswordLength;
         bool mismatch = textBoxConfirmPassword.Text != textBoxPassword.Text;
         errorProvider.SetError(textBoxPassword, tooShort
-            ? string.Format(Resources.PasswordTooShortMessage, MinimumPasswordLength)
+            ? string.Format(Messages.PasswordTooShortMessage, KeyFile.MinimumPasswordLength)
             : string.Empty);
         errorProvider.SetError(textBoxConfirmPassword,
             mismatch ? Resources.PasswordMismatchMessage : string.Empty);
@@ -57,20 +54,9 @@ public partial class CreateKeyForm : Form
             return;
         }
 
-        // A public key is saved next to its private key, so the private key's warning covers both files.
         string privateKeyPath = dialog.FileName;
-        string publicKeyPath = GetPublicKeyPath(privateKeyPath);
-
-        string warning = null;
-        if (File.Exists(privateKeyPath))
-        {
-            warning = string.Format(Resources.ReplacePrivateKeyMessage, Path.GetFileName(privateKeyPath));
-        }
-        else if (File.Exists(publicKeyPath))
-        {
-            warning = string.Format(Resources.ReplacePublicKeyMessage, Path.GetFileName(publicKeyPath));
-        }
-
+        string publicKeyPath = KeyFile.GetPublicKeyPath(privateKeyPath);
+        string warning = UserInterface.GetReplaceWarning(privateKeyPath, publicKeyPath);
         if (warning != null &&
             MessageBox.Show(this, warning, Text, MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2) != DialogResult.Yes)
@@ -86,7 +72,7 @@ public partial class CreateKeyForm : Form
             PrivateKeyPath = privateKeyPath;
             DialogResult = DialogResult.OK;
         }
-        catch (Exception exception) when (MainForm.IsUserError(exception))
+        catch (Exception exception) when (UserInterface.IsUserError(exception))
         {
             MessageBox.Show(this, exception.Message, Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
@@ -94,18 +80,5 @@ public partial class CreateKeyForm : Form
         {
             Cursor.Current = Cursors.Default;
         }
-    }
-
-    // The public key is saved next to the private key, as "name.public.txt" for "name.private.pem".
-    private static string GetPublicKeyPath(string privateKeyPath)
-    {
-        const string privateSuffix = ".private";
-        string name = Path.GetFileNameWithoutExtension(privateKeyPath);
-        if (name.EndsWith(privateSuffix, StringComparison.OrdinalIgnoreCase))
-        {
-            name = name[..^privateSuffix.Length];
-        }
-
-        return Path.Combine(Path.GetDirectoryName(privateKeyPath) ?? string.Empty, $"{name}.public.txt");
     }
 }

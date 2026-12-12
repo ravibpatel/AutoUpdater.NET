@@ -41,7 +41,7 @@ public class AppCastFile
         using var stream = new MemoryStream(KeyFile.RemoveSignature(File.ReadAllBytes(path)));
         using var reader = new XmlTextReader(stream);
         reader.XmlResolver = null;
-        return Read(reader) ?? throw new XmlException(Resources.NotAppCastMessage);
+        return Read(reader) ?? throw new XmlException(Messages.NotAppCastMessage);
     }
 
     /// <summary>
@@ -58,7 +58,7 @@ public class AppCastFile
         }
         catch (DecoderFallbackException exception)
         {
-            throw new InvalidDataException(Resources.NotUtf8Message, exception);
+            throw new InvalidDataException(Messages.NotUtf8Message, exception);
         }
 
         string text;
@@ -112,29 +112,29 @@ public class AppCastFile
     {
         if (!Version.TryParse(CurrentVersion, out _))
         {
-            throw new InvalidDataException(Resources.InvalidFileVersionMessage);
+            throw new InvalidDataException(Messages.InvalidFileVersionMessage);
         }
 
         if (!IsUrl(DownloadUrl))
         {
-            throw new InvalidDataException(Resources.InvalidFileUrlMessage);
+            throw new InvalidDataException(Messages.InvalidFileUrlMessage);
         }
 
         if (!string.IsNullOrWhiteSpace(ChangelogUrl) && !IsUrl(ChangelogUrl))
         {
-            throw new InvalidDataException(Resources.InvalidFileChangelogUrlMessage);
+            throw new InvalidDataException(Messages.InvalidFileChangelogUrlMessage);
         }
 
         // AutoUpdater.NET reads minVersion even when the update isn't required.
         string minimumVersion = Mandatory.MinimumVersion;
         if (!string.IsNullOrEmpty(minimumVersion) && !Version.TryParse(minimumVersion, out _))
         {
-            throw new InvalidDataException(Resources.InvalidFileMinimumVersionMessage);
+            throw new InvalidDataException(Messages.InvalidFileMinimumVersionMessage);
         }
 
         if (!IsInsideInstallationFolder(ExecutablePath))
         {
-            throw new InvalidDataException(Resources.InvalidFileExecutableMessage);
+            throw new InvalidDataException(Messages.InvalidFileExecutableMessage);
         }
 
         if (HasChecksum())
@@ -142,12 +142,12 @@ public class AppCastFile
             string algorithm = CheckSum.GetAlgorithm();
             if (GetChecksumLength(algorithm) == null)
             {
-                throw new InvalidDataException(Resources.ChecksumAlgorithmNotSupportedMessage);
+                throw new InvalidDataException(Messages.ChecksumAlgorithmNotSupportedMessage);
             }
 
             if (!IsChecksum(CheckSum.Value, algorithm))
             {
-                throw new InvalidDataException(string.Format(Resources.InvalidFileChecksumMessage, algorithm));
+                throw new InvalidDataException(string.Format(Messages.InvalidFileChecksumMessage, algorithm));
             }
         }
     }
@@ -156,6 +156,12 @@ public class AppCastFile
     public bool HasChecksum()
     {
         return !string.IsNullOrWhiteSpace(CheckSum?.Value);
+    }
+
+    // The mode only applies to a required update.
+    public bool IsForcedDownload()
+    {
+        return Mandatory.Value && Mandatory.UpdateMode == Mode.ForcedDownload;
     }
 
     // Apps compare the checksum as text, so a checksum of the wrong length for its algorithm never matches.
@@ -223,7 +229,7 @@ public class AppCastFile
         catch (InvalidOperationException exception)
         {
             // <mandatory> holds the only values that XmlSerializer converts, so the other errors are about it.
-            throw new XmlException(Resources.InvalidMandatoryMessage, exception);
+            throw new XmlException(Messages.InvalidMandatoryMessage, exception);
         }
     }
 }

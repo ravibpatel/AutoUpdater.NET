@@ -3,7 +3,6 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Threading.Tasks;
 using System.Windows.Forms;
-using System.Xml;
 using AppCastSigner.Properties;
 
 namespace AppCastSigner;
@@ -26,7 +25,7 @@ public partial class MainForm : Form
         // Set here rather than in the designer, which would copy the icon into MainForm.resx.
         Icon = Resources.AppIcon;
         comboBoxMode.SelectedIndex = 0;
-        comboBoxHashAlgorithm.SelectedItem = "SHA256";
+        comboBoxHashAlgorithm.SelectedItem = "SHA512";
         UpdateMandatoryControls();
     }
 
@@ -106,7 +105,7 @@ public partial class MainForm : Form
         {
             LoadXml(dialog.FileName);
         }
-        catch (Exception exception) when (IsUserError(exception))
+        catch (Exception exception) when (UserInterface.IsUserError(exception))
         {
             ShowError(exception.Message, null);
         }
@@ -167,7 +166,7 @@ public partial class MainForm : Form
             // The form refuses to save these values, so a file signed as it is gets the same checks.
             appCastFile?.Validate();
         }
-        catch (Exception exception) when (IsUserError(exception))
+        catch (Exception exception) when (UserInterface.IsUserError(exception))
         {
             ShowError(exception.Message, null);
             return;
@@ -175,7 +174,7 @@ public partial class MainForm : Form
 
         // Apps without AutoUpdater.PublicKey pass the signature line to their own parser, and only XML allows it.
         if (!isXml &&
-            MessageBox.Show(this, Resources.SignNotXmlMessage, Resources.AppName,
+            MessageBox.Show(this, Messages.SignNotXmlMessage, Resources.AppName,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
         {
             return;
@@ -244,7 +243,7 @@ public partial class MainForm : Form
         {
             File.WriteAllBytes(path, key == null ? data : KeyFile.Sign(data, key));
         }
-        catch (Exception exception) when (IsUserError(exception))
+        catch (Exception exception) when (UserInterface.IsUserError(exception))
         {
             ShowError(exception.Message, null);
             return false;
@@ -274,7 +273,7 @@ public partial class MainForm : Form
         {
             textBoxChecksum.Text = await Task.Run(() => ComputeChecksum(path, algorithm));
         }
-        catch (Exception exception) when (IsUserError(exception))
+        catch (Exception exception) when (UserInterface.IsUserError(exception))
         {
             textBoxUpdateFile.Clear();
             ShowError(exception.Message, textBoxUpdateFile);
@@ -408,11 +407,7 @@ public partial class MainForm : Form
     // Signed apps that open the download page accept a file without a checksum, so the user may still save it.
     private bool AskToSignWithoutChecksum(AppCastFile appCastFile)
     {
-        string message = appCastFile.Mandatory.Value && appCastFile.Mandatory.UpdateMode == Mode.ForcedDownload
-            ? Resources.MissingChecksumForcedDownloadMessage
-            : Resources.MissingChecksumMessage;
-
-        return MessageBox.Show(this, string.Format(Resources.SaveAnywayMessage, message), Resources.AppName,
+        return MessageBox.Show(this, UserInterface.GetMissingChecksumMessage(appCastFile), Resources.AppName,
             MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
     }
 
@@ -462,11 +457,5 @@ public partial class MainForm : Form
     {
         string text = textBox.Text.Trim();
         return text.Length > 0 ? text : null;
-    }
-
-    internal static bool IsUserError(Exception exception)
-    {
-        return exception is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException
-            or InvalidDataException or XmlException or CryptographicException;
     }
 }

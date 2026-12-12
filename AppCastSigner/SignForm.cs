@@ -108,7 +108,7 @@ public partial class SignForm : Form
             errorProvider.SetError(textBoxPassword, string.Empty);
             return true;
         }
-        catch (Exception exception) when (MainForm.IsUserError(exception))
+        catch (Exception exception) when (UserInterface.IsUserError(exception))
         {
             // KeyFile.Load throws InvalidDataException for a wrong password, and other exceptions if the file can't be read.
             ShowError(exception.Message, exception is InvalidDataException ? textBoxPassword : textBoxPrivateKey);

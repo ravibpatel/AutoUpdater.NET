@@ -163,14 +163,6 @@
   <data name="SaveAppCastTitle" xml:space="preserve">
     <value>Save the AppCast file</value>
   </data>
-  <data name="NotUtf8Message" xml:space="preserve">
-    <value>Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8.</value>
-  </data>
-  <data name="SignNotXmlMessage" xml:space="preserve">
-    <value>The file isn't XML, so only apps that set AutoUpdater.PublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
-
-Do you want to sign it anyway?</value>
-  </data>
   <data name="OverwriteFileMessage" xml:space="preserve">
     <value>Do you want to overwrite {0}?
 
@@ -178,27 +170,6 @@ Choose No to save it as a different file.</value>
   </data>
   <data name="SavedUnsignedMessage" xml:space="preserve">
     <value>Saved {0} without a signature.</value>
-  </data>
-  <data name="NotAppCastMessage" xml:space="preserve">
-    <value>The file isn't an AppCast file, as its root element isn't &lt;item&gt;.</value>
-  </data>
-  <data name="InvalidMandatoryMessage" xml:space="preserve">
-    <value>AutoUpdater.NET can't read the file's &lt;mandatory&gt; element. Its value must be true or false, and its mode 0, 1 or 2.</value>
-  </data>
-  <data name="InvalidFileVersionMessage" xml:space="preserve">
-    <value>AutoUpdater.NET can't read the file's &lt;version&gt; element. It must be numbers separated by dots, such as 2.0.0.0.</value>
-  </data>
-  <data name="InvalidFileUrlMessage" xml:space="preserve">
-    <value>AutoUpdater.NET can't read the file's &lt;url&gt; element. It must be the URL of the update file, either absolute or relative to the AppCast file.</value>
-  </data>
-  <data name="InvalidFileChangelogUrlMessage" xml:space="preserve">
-    <value>AutoUpdater.NET can't read the file's &lt;changelog&gt; element. It must be the URL of the changelog page, either absolute or relative to the AppCast file.</value>
-  </data>
-  <data name="InvalidFileMinimumVersionMessage" xml:space="preserve">
-    <value>AutoUpdater.NET can't read the minVersion of the file's &lt;mandatory&gt; element. It must be numbers separated by dots, such as 1.2.0.0.</value>
-  </data>
-  <data name="InvalidFileExecutableMessage" xml:space="preserve">
-    <value>The file's &lt;executable&gt; must be a path inside the installation folder, such as bin\MyApp.exe. Apps install the update but don't start an executable outside it.</value>
   </data>
   <data name="UnsupportedChecksumAlgorithmMessage" xml:space="preserve">
     <value>The file's checksum algorithm isn't supported. Select the update file to compute a new checksum.</value>
@@ -221,26 +192,6 @@ Choose No to save it as a different file.</value>
   <data name="InvalidChecksumMessage" xml:space="preserve">
     <value>The checksum isn't a valid {0} checksum. Select the update file to compute a new checksum.</value>
   </data>
-  <data name="SaveAnywayMessage" xml:space="preserve">
-    <value>{0}
-
-Do you want to save it anyway?</value>
-  </data>
-  <data name="MissingChecksumMessage" xml:space="preserve">
-    <value>The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the download page instead of downloading the update.</value>
-  </data>
-  <data name="MissingChecksumForcedDownloadMessage" xml:space="preserve">
-    <value>The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as the forced download mode always downloads the update.</value>
-  </data>
-  <data name="ChecksumAlgorithmNotSupportedMessage" xml:space="preserve">
-    <value>The XML file's checksum algorithm isn't supported, so apps stop the update after downloading it. Use MD5, SHA1, SHA256, SHA384 or SHA512.</value>
-  </data>
-  <data name="InvalidFileChecksumMessage" xml:space="preserve">
-    <value>The XML file's checksum isn't a valid {0} checksum, so apps stop the update after downloading it.</value>
-  </data>
-  <data name="PasswordTooShortMessage" xml:space="preserve">
-    <value>The password must have at least {0} characters.</value>
-  </data>
   <data name="PasswordMismatchMessage" xml:space="preserve">
     <value>The passwords don't match.</value>
   </data>
@@ -249,19 +200,6 @@ Do you want to save it anyway?</value>
   </data>
   <data name="PrivateKeySaveFilter" xml:space="preserve">
     <value>PEM files (*.pem)|*.pem</value>
-  </data>
-  <data name="ReplacePrivateKeyMessage" xml:space="preserve">
-    <value>{0} already exists. Apps that have its public key only accept files signed with it, so if you replace it, they can't verify new updates.
-
-Do you want to replace it?</value>
-  </data>
-  <data name="ReplacePublicKeyMessage" xml:space="preserve">
-    <value>{0} already exists. Do you want to replace it?</value>
-  </data>
-  <data name="PrivateKeyNotSavedMessage" xml:space="preserve">
-    <value>{0}
-
-{1} already holds the new public key, so it doesn't match the private key you have. AppCastSigner shows the matching public key each time you sign a file.</value>
   </data>
   <data name="SelectPrivateKeyTitle" xml:space="preserve">
     <value>Select the private key</value>
@@ -274,11 +212,5 @@ Do you want to replace it?</value>
   </data>
   <data name="ClipboardInUseMessage" xml:space="preserve">
     <value>Another program is using the clipboard. Select the key and press Ctrl+C to copy it.</value>
-  </data>
-  <data name="WrongPasswordOrKeyMessage" xml:space="preserve">
-    <value>The password is wrong, or the file isn't a private key created by AppCastSigner.</value>
-  </data>
-  <data name="SignatureNotVerifiedMessage" xml:space="preserve">
-    <value>The new signature couldn't be verified.</value>
   </data>
 </root>

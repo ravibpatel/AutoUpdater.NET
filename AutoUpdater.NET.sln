@@ -26,6 +26,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AutoUpdaterTest", "AutoUpda
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppCastSigner", "AppCastSigner\AppCastSigner.csproj", "{2DC4B32F-0356-49D1-89BC-1AA5BD377C32}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "AppCastSigner.Cli", "AppCastSigner.Cli\AppCastSigner.Cli.csproj", "{6000FE67-FBCF-4CD6-A586-5E54D2F6F0BA}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -48,6 +50,10 @@ Global
 		{2DC4B32F-0356-49D1-89BC-1AA5BD377C32}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2DC4B32F-0356-49D1-89BC-1AA5BD377C32}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2DC4B32F-0356-49D1-89BC-1AA5BD377C32}.Release|Any CPU.Build.0 = Release|Any CPU
+		{6000FE67-FBCF-4CD6-A586-5E54D2F6F0BA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{6000FE67-FBCF-4CD6-A586-5E54D2F6F0BA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{6000FE67-FBCF-4CD6-A586-5E54D2F6F0BA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{6000FE67-FBCF-4CD6-A586-5E54D2F6F0BA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

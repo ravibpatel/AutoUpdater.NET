@@ -1,0 +1,182 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <!--
+    Microsoft ResX Schema
+
+    Version 2.0
+
+    The primary goals of this format is to allow a simple XML format
+    that is mostly human readable. The generation and parsing of the
+    various data types are done through the TypeConverter classes
+    associated with the data types.
+
+    Example:
+
+    ... ado.net/XML headers & schema ...
+    <resheader name="resmimetype">text/microsoft-resx</resheader>
+    <resheader name="version">2.0</resheader>
+    <resheader name="reader">System.Resources.ResXResourceReader, System.Windows.Forms, ...</resheader>
+    <resheader name="writer">System.Resources.ResXResourceWriter, System.Windows.Forms, ...</resheader>
+    <data name="Name1"><value>this is my long string</value><comment>this is a comment</comment></data>
+    <data name="Color1" type="System.Drawing.Color, System.Drawing">Blue</data>
+    <data name="Bitmap1" mimetype="application/x-microsoft.net.object.binary.base64">
+        <value>[base64 mime encoded serialized .NET Framework object]</value>
+    </data>
+    <data name="Icon1" type="System.Drawing.Icon, System.Drawing" mimetype="application/x-microsoft.net.object.bytearray.base64">
+        <value>[base64 mime encoded string representing a byte array form of the .NET Framework object]</value>
+        <comment>This is a comment</comment>
+    </data>
+
+    There are any number of "resheader" rows that contain simple
+    name/value pairs.
+
+    Each data row contains a name, and value. The row also contains a
+    type or mimetype. Type corresponds to a .NET class that support
+    text/value conversion through the TypeConverter architecture.
+    Classes that don't support this are serialized and stored with the
+    mimetype set.
+
+    The mimetype is used for serialized objects, and tells the
+    ResXResourceReader how to depersist the object. This is currently not
+    extensible. For a given mimetype the value must be set accordingly:
+
+    Note - application/x-microsoft.net.object.binary.base64 is the format
+    that the ResXResourceWriter will generate, however the reader can
+    read any of the formats listed below.
+
+    mimetype: application/x-microsoft.net.object.binary.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Binary.BinaryFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.soap.base64
+    value   : The object must be serialized with
+            : System.Runtime.Serialization.Formatters.Soap.SoapFormatter
+            : and then encoded with base64 encoding.
+
+    mimetype: application/x-microsoft.net.object.bytearray.base64
+    value   : The object must be serialized into a byte array
+            : using a System.ComponentModel.TypeConverter
+            : and then encoded with base64 encoding.
+    -->
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="metadata">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" />
+              <xsd:attribute name="type" type="xsd:string" />
+              <xsd:attribute name="mimetype" type="xsd:string" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="assembly">
+            <xsd:complexType>
+              <xsd:attribute name="alias" type="xsd:string" />
+              <xsd:attribute name="name" type="xsd:string" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Usage" xml:space="preserve">
+    <value>AppCastSigner.Cli creates signing keys and signs AppCast files for AutoUpdater.NET. It never opens a window.
+
+Usage:
+  AppCastSigner.Cli --create-key &lt;private key&gt; [--password &lt;password&gt;] [--force]
+  AppCastSigner.Cli --sign &lt;file&gt; --key &lt;private key&gt; [--password &lt;password&gt;] [--force]
+  AppCastSigner.Cli --help
+
+Options:
+  --create-key &lt;private key&gt;  Create a key pair. The private key is saved at the given path, such as
+                              AppCast.private.pem, encrypted with the password. The public key is saved
+                              next to it, as AppCast.public.txt.
+  --sign &lt;file&gt;               Sign an AppCast file in place, replacing its old signature. The file must be
+                              UTF-8. An AppCast XML file is checked the way AutoUpdater.NET reads it. If a
+                              check fails, the file isn't changed.
+  --key &lt;private key&gt;         The private key to sign with.
+  --password &lt;password&gt;       The private key's password. A new key needs at least {0} characters. Without
+                              this option, the APPCASTSIGNER_PASSWORD environment variable is used,
+                              which keeps the password out of command lines and logs.
+  --force                     Answer yes to every question: replacing an existing key with --create-key, and
+                              signing a file that has no checksum or isn't XML with --sign.
+  --help                      Show this help.
+
+Questions are asked at a terminal and answered with y or n. Without a terminal, such as in CI or under an
+AI agent, the answer is no unless --force is given.
+
+On success, the public key is printed. Apps need it in AutoUpdater.PublicKey to check the signature.
+The exit code is 0 on success and 1 otherwise. Questions and errors go to standard error.</value>
+  </data>
+  <data name="UnknownArgumentMessage" xml:space="preserve">
+    <value>Unknown argument "{0}". Run AppCastSigner.Cli --help to see the options.</value>
+  </data>
+  <data name="MissingValueMessage" xml:space="preserve">
+    <value>{0} needs a value. Run AppCastSigner.Cli --help to see the options.</value>
+  </data>
+  <data name="MissingOptionsMessage" xml:space="preserve">
+    <value>Pass --create-key &lt;private key&gt;, or --sign &lt;file&gt; with --key &lt;private key&gt;. Run AppCastSigner.Cli --help for details.</value>
+  </data>
+  <data name="NoPasswordMessage" xml:space="preserve">
+    <value>Pass the private key's password with --password, or set the {0} environment variable.</value>
+  </data>
+  <data name="KeyNotCreatedMessage" xml:space="preserve">
+    <value>The key wasn't created. Choose another path for a new key.</value>
+  </data>
+  <data name="KeyPathIsFolderMessage" xml:space="preserve">
+    <value>{0} is a folder. Pass the path of the private key file, such as AppCast.private.pem.</value>
+  </data>
+  <data name="KeyCreatedMessage" xml:space="preserve">
+    <value>Created {0} and {1}.</value>
+  </data>
+  <data name="NotSignedMessage" xml:space="preserve">
+    <value>The file wasn't signed.</value>
+  </data>
+  <data name="SignedMessage" xml:space="preserve">
+    <value>Signed {0}.</value>
+  </data>
+  <data name="PublicKeyMessage" xml:space="preserve">
+    <value>Public key: {0}</value>
+  </data>
+  <data name="NoTerminalAnswer" xml:space="preserve">
+    <value>n (no terminal to answer)</value>
+  </data>
+</root>

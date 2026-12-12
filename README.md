@@ -79,10 +79,10 @@ There are two things you need to provide in an XML file, as you can see above.
    <mandatory minVersion="1.2.0.0">true</mandatory>
    ````
 
-* executable (Optional): You can provide the path of the executable if it was changed in the update. It must be
-  relative to the installation directory of the application and stay inside it, absolute paths and paths that lead
-  outside of it are not launched. For example, if the new executable is located inside the bin folder of the
-  installation directory, then you should provide it as shown below.
+* executable (Optional): You can provide the path of the executable if it was changed in the update. It must be relative
+  to the installation directory of the application and stay inside it, absolute paths and paths that lead outside of it
+  are not launched. For example, if the new executable is located inside the bin folder of the installation directory,
+  then you should provide it as shown below.
 
 ````xml
 <executable>bin\AutoUpdaterTest.exe</executable>
@@ -96,11 +96,11 @@ There are two things you need to provide in an XML file, as you can see above.
   integrity of the file. You can provide an algorithm attribute in the checksum tag to specify which algorithm should be
   used to generate the checksum of the downloaded file. Currently, MD5, SHA1, SHA256, SHA384, and SHA512 are supported.
   Without the attribute, AutoUpdater.NET picks the algorithm from the checksum's length. Versions before 1.10.0 use MD5
-  instead, so set the attribute if older versions of your app read the file. Use SHA256 or stronger, as MD5 and SHA1
-  are no longer safe. On Windows with FIPS mode on, .NET Framework apps can't check MD5 checksums at all.
+  instead, so set the attribute if older versions of your app read the file. Use SHA256 or stronger, as MD5 and SHA1 are
+  no longer safe. On Windows with FIPS mode on, .NET Framework apps can't check MD5 checksums at all.
 
 ````xml
-<checksum algorithm="SHA256">Update file Checksum</checksum>
+<checksum algorithm="SHA512">Update file Checksum</checksum>
 ````
 
 You can use AppCastSigner, described below, to create and sign the XML file.
@@ -111,10 +111,10 @@ Anyone who can change your XML file, for example on a hacked server or over plai
 run a different file. To prevent this, sign the XML file with AppCastSigner and give your app the public key.
 AutoUpdater.NET then rejects any XML file that isn't signed with your private key.
 
-1. Download AppCastSigner from the [releases](https://github.com/ravibpatel/AutoUpdater.NET/releases). It's a single
-   exe for 64-bit Windows and doesn't need .NET installed.
+1. Download AppCastSigner from the [releases](https://github.com/ravibpatel/AutoUpdater.NET/releases). It's a single exe
+   for 64-bit Windows and doesn't need .NET installed.
 2. Fill in the update information and select the update file, so AppCastSigner can compute its checksum. Keep the
-   checksum algorithm at SHA256 or choose SHA384 or SHA512.
+   checksum algorithm at SHA512, or choose SHA256 or SHA384.
 3. Click **Save** on the toolbar. AppCastSigner asks whether to sign the file. The first time, click **New...** next to
    the private key, choose a password and save the private key. AppCastSigner saves the public key next to it. Keep the
    private key and its password safe and backed up. Anyone who has both can sign updates for your app, and if you lose
@@ -126,9 +126,9 @@ AutoUpdater.NET then rejects any XML file that isn't signed with your private ke
    AutoUpdater.PublicKey = "UF+8HpO8K3anta/C84DKSpZFRV47UnkbhD8yXDLH7p61yBcfQQXSWNjToM4j1Wtb6gWcfvZ013LHEWzfUX6vT/2Qi0AXZIHJfe0MMQO7HMbD1hcSZk+jhxpO62HgA1zO";
    ````
 
-5. Upload the file without changing it, as any edit breaks the signature. Only line endings may change, for example
-   when Git converts them. For the next release, click **Open** to load it, change what's new, select the new update
-   file and click **Save** to overwrite it.
+5. Upload the file without changing it, as any edit breaks the signature. Only line endings may change, for example when
+   Git converts them. For the next release, click **Open** to load it, change what's new, select the new update file and
+   click **Save** to overwrite it.
 
 The signature is an ECDSA P-384 signature on the last line of the file.
 
@@ -144,13 +144,53 @@ The signature is an ECDSA P-384 signature on the last line of the file.
   and SHA1, but anyone who can create a file with the same MD5 or SHA1 checksum can replace your update file without
   breaking the signature.
 * Use a separate key for each app, so the XML file of one app can't be served to another.
-* A signature doesn't expire, so anyone who can change your XML file can still serve an older signed one to hide a
-  newer update. Serve the XML file over HTTPS to prevent this on the network.
-* Apps that don't set PublicKey read a signed XML file as before, as the signature line is an XML comment. You can
-  sign your XML file before every installed copy of your app checks the signature.
-* If you parse a JSON file with ParseUpdateInfoEvent, sign it with **Sign existing**. AutoUpdater.NET checks
-  the signature and removes the signature line before it passes the file to your handler. Unlike XML, a signed JSON
-  file can only be read by apps that set PublicKey.
+* A signature doesn't expire, so anyone who can change your XML file can still serve an older signed one to hide a newer
+  update. Serve the XML file over HTTPS to prevent this on the network.
+* Apps that don't set PublicKey read a signed XML file as before, as the signature line is an XML comment. You can sign
+  your XML file before every installed copy of your app checks the signature.
+* If you parse a JSON file with ParseUpdateInfoEvent, sign it with **Sign existing**. AutoUpdater.NET checks the
+  signature and removes the signature line before it passes the file to your handler. Unlike XML, a signed JSON file can
+  only be read by apps that set PublicKey.
+
+### Sign the XML file from the command line
+
+AppCastSigner.Cli creates keys and signs files like AppCastSigner, but from the command line and without any window, so build scripts, CI and AI agents can use it. It's in the same zip as AppCastSigner and doesn't need .NET installed either. Run it from its folder as `.\AppCastSigner.Cli`, or add the folder to PATH. Run `AppCastSigner.Cli --help` to see all its options.
+
+````powershell
+# Set the password once, so it stays out of the command lines below.
+$env:APPCASTSIGNER_PASSWORD = "your password"
+
+# Once: create the key pair. Keep the private key and its password safe, as described above.
+.\AppCastSigner.Cli --create-key AppCast.private.pem
+
+# For each release: update the XML file, then sign it.
+.\AppCastSigner.Cli --sign AppCast.xml --key AppCast.private.pem
+````
+
+* `--create-key <private key>` creates a key pair. It saves the private key at the given path, encrypted with the
+  password, and the public key next to it, as `AppCast.public.txt` for `AppCast.private.pem`.
+* `--sign <file> --key <private key>` signs the file in place, replacing its old signature, and runs the same checks as
+  **Sign existing**. It signs the file as it is, so the XML file must already have the checksum of the update file,
+  which you can get with `(Get-FileHash <update file> -Algorithm SHA512).Hash`.
+* The password comes from `--password`, or from the `APPCASTSIGNER_PASSWORD` environment variable when `--password` isn't given. Use the environment variable where you can, as a password on the command line can show up in process lists, CI logs and an AI agent's conversation.
+* Where AppCastSigner shows a Yes/No dialog, AppCastSigner.Cli asks at the terminal. Without a terminal, as in CI and AI agents, the answer is no. A scheduled task can have a hidden console, where the question waits for an answer, so redirect its input from NUL, for example `cmd /c "AppCastSigner.Cli --sign AppCast.xml --key AppCast.private.pem < NUL"`. `--force` answers yes to every question: replacing an existing key with `--create-key`, and signing a file that has no checksum or isn't XML with `--sign`.
+* On success, AppCastSigner.Cli prints the public key and exits with 0. Otherwise, it exits with 1 and leaves the file
+  as it was. Questions and errors go to standard error.
+
+To let an AI agent sign your releases, set `APPCASTSIGNER_PASSWORD` in the environment the agent starts in, so the password stays out of its command lines and conversation. The agent can still read the variable and the private key, so only do this with an agent you'd trust to sign your updates. Add instructions like these to your project's `AGENTS.md` or `CLAUDE.md`:
+
+````markdown
+## Releasing an update
+
+- In AppCast.xml, set `<version>` and `<url>` for the new release, and set `<checksum algorithm="SHA512">` to the
+  SHA512 of the update file, from `(Get-FileHash <update file> -Algorithm SHA512).Hash`.
+- Sign AppCast.xml with `<folder>\AppCastSigner.Cli --sign AppCast.xml --key <path>\AppCast.private.pem`. The password
+  is in the APPCASTSIGNER_PASSWORD environment variable. Don't ask for it or put it on the command line.
+- Don't add --force. If AppCastSigner.Cli refuses to sign, fix AppCast.xml or ask me.
+- Never create a new key, and never replace or delete AppCast.private.pem. Installed copies of the app only
+  accept files signed with it.
+- Upload AppCast.xml without changing it after signing, as any edit breaks the signature.
+````
 
 ### Adding one line to make it work
 
@@ -319,8 +359,8 @@ AutoUpdater.OpenDownloadPage = true;
 This kind of scenario is useful if you want to show some information to users before they download the latest version of
 the application.
 
-Without PublicKey, AutoUpdater.NET only opens http, https and Microsoft Store (`ms-windows-store:`) URLs. When you
-[sign the XML file](#sign-the-xml-file), it opens any URL, such as a path on a network share. If it doesn't open the
+Without PublicKey, AutoUpdater.NET only opens http, https and Microsoft Store (`ms-windows-store:`) URLs. When
+you [sign the XML file](#sign-the-xml-file), it opens any URL, such as a path on a network share. If it doesn't open the
 URL, it shows an error and closes the update dialog without exiting your app, even for a `Mode.Forced` update.
 
 ### Remind Later
@@ -641,8 +681,8 @@ private void AutoUpdaterOnParseUpdateInfoEvent(ParseUpdateInfoEventArgs args)
       "mode":1
    },
    "checksum":{
-      "value":"9F86D081884C7D659A2FEAA0C55AD015A3BF4F1B2B0B822CD15D6C15B0F00A08",
-      "hashingAlgorithm":"SHA256"
+      "value":"EE26B0DD4AF7E749AA1A8EE3C10AE9923F618980772E473F8819A5D4940E0DB27AC185F8A0E1D5F84F88BC887FD67B143732C304CC5FA9AD8E6F57F50028A8FF",
+      "hashingAlgorithm":"SHA512"
    }
 }
 ````

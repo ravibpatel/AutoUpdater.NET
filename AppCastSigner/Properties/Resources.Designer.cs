@@ -202,26 +202,6 @@ namespace AppCastSigner.Properties {
                 return ResourceManager.GetString("SaveAppCastTitle", resourceCulture);
             }
         }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8..
-        /// </summary>
-        internal static string NotUtf8Message {
-            get {
-                return ResourceManager.GetString("NotUtf8Message", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The file isn't XML, so only apps that set AutoUpdater.PublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
-        ///
-        ///Do you want to sign it anyway?.
-        /// </summary>
-        internal static string SignNotXmlMessage {
-            get {
-                return ResourceManager.GetString("SignNotXmlMessage", resourceCulture);
-            }
-        }
 
         /// <summary>
         ///   Looks up a localized string similar to Do you want to overwrite {0}?
@@ -240,69 +220,6 @@ namespace AppCastSigner.Properties {
         internal static string SavedUnsignedMessage {
             get {
                 return ResourceManager.GetString("SavedUnsignedMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The file isn't an AppCast file, as its root element isn't &lt;item&gt;..
-        /// </summary>
-        internal static string NotAppCastMessage {
-            get {
-                return ResourceManager.GetString("NotAppCastMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to AutoUpdater.NET can't read the file's &lt;mandatory&gt; element. Its value must be true or false, and its mode 0, 1 or 2..
-        /// </summary>
-        internal static string InvalidMandatoryMessage {
-            get {
-                return ResourceManager.GetString("InvalidMandatoryMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to AutoUpdater.NET can't read the file's &lt;version&gt; element. It must be numbers separated by dots, such as 2.0.0.0..
-        /// </summary>
-        internal static string InvalidFileVersionMessage {
-            get {
-                return ResourceManager.GetString("InvalidFileVersionMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to AutoUpdater.NET can't read the file's &lt;url&gt; element. It must be the URL of the update file, either absolute or relative to the AppCast file..
-        /// </summary>
-        internal static string InvalidFileUrlMessage {
-            get {
-                return ResourceManager.GetString("InvalidFileUrlMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to AutoUpdater.NET can't read the file's &lt;changelog&gt; element. It must be the URL of the changelog page, either absolute or relative to the AppCast file..
-        /// </summary>
-        internal static string InvalidFileChangelogUrlMessage {
-            get {
-                return ResourceManager.GetString("InvalidFileChangelogUrlMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to AutoUpdater.NET can't read the minVersion of the file's &lt;mandatory&gt; element. It must be numbers separated by dots, such as 1.2.0.0..
-        /// </summary>
-        internal static string InvalidFileMinimumVersionMessage {
-            get {
-                return ResourceManager.GetString("InvalidFileMinimumVersionMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The file's &lt;executable&gt; must be a path inside the installation folder, such as bin\MyApp.exe. Apps install the update but don't start an executable outside it..
-        /// </summary>
-        internal static string InvalidFileExecutableMessage {
-            get {
-                return ResourceManager.GetString("InvalidFileExecutableMessage", resourceCulture);
             }
         }
 
@@ -368,62 +285,6 @@ namespace AppCastSigner.Properties {
                 return ResourceManager.GetString("InvalidChecksumMessage", resourceCulture);
             }
         }
-
-        /// <summary>
-        ///   Looks up a localized string similar to {0}
-        ///
-        ///Do you want to save it anyway?.
-        /// </summary>
-        internal static string SaveAnywayMessage {
-            get {
-                return ResourceManager.GetString("SaveAnywayMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the download page instead of downloading the update..
-        /// </summary>
-        internal static string MissingChecksumMessage {
-            get {
-                return ResourceManager.GetString("MissingChecksumMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as the forced download mode always downloads the update..
-        /// </summary>
-        internal static string MissingChecksumForcedDownloadMessage {
-            get {
-                return ResourceManager.GetString("MissingChecksumForcedDownloadMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The XML file&apos;s checksum algorithm isn&apos;t supported, so apps stop the update after downloading it. Use MD5, SHA1, SHA256, SHA384 or SHA512..
-        /// </summary>
-        internal static string ChecksumAlgorithmNotSupportedMessage {
-            get {
-                return ResourceManager.GetString("ChecksumAlgorithmNotSupportedMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The XML file&apos;s checksum isn&apos;t a valid {0} checksum, so apps stop the update after downloading it..
-        /// </summary>
-        internal static string InvalidFileChecksumMessage {
-            get {
-                return ResourceManager.GetString("InvalidFileChecksumMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to The password must have at least {0} characters..
-        /// </summary>
-        internal static string PasswordTooShortMessage {
-            get {
-                return ResourceManager.GetString("PasswordTooShortMessage", resourceCulture);
-            }
-        }
         
         /// <summary>
         ///   Looks up a localized string similar to The passwords don't match..
@@ -449,37 +310,6 @@ namespace AppCastSigner.Properties {
         internal static string PrivateKeySaveFilter {
             get {
                 return ResourceManager.GetString("PrivateKeySaveFilter", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to {0} already exists. Apps that have its public key only accept files signed with it, so if you replace it, they can't verify new updates.
-        ///
-        ///Do you want to replace it?.
-        /// </summary>
-        internal static string ReplacePrivateKeyMessage {
-            get {
-                return ResourceManager.GetString("ReplacePrivateKeyMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to {0} already exists. Do you want to replace it?.
-        /// </summary>
-        internal static string ReplacePublicKeyMessage {
-            get {
-                return ResourceManager.GetString("ReplacePublicKeyMessage", resourceCulture);
-            }
-        }
-
-        /// <summary>
-        ///   Looks up a localized string similar to {0}
-        ///
-        ///{1} already holds the new public key, so it doesn&apos;t match the private key you have. AppCastSigner shows the matching public key each time you sign a file..
-        /// </summary>
-        internal static string PrivateKeyNotSavedMessage {
-            get {
-                return ResourceManager.GetString("PrivateKeyNotSavedMessage", resourceCulture);
             }
         }
         
@@ -516,24 +346,6 @@ namespace AppCastSigner.Properties {
         internal static string ClipboardInUseMessage {
             get {
                 return ResourceManager.GetString("ClipboardInUseMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The password is wrong, or the file isn't a private key created by AppCastSigner..
-        /// </summary>
-        internal static string WrongPasswordOrKeyMessage {
-            get {
-                return ResourceManager.GetString("WrongPasswordOrKeyMessage", resourceCulture);
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized string similar to The new signature couldn't be verified..
-        /// </summary>
-        internal static string SignatureNotVerifiedMessage {
-            get {
-                return ResourceManager.GetString("SignatureNotVerifiedMessage", resourceCulture);
             }
         }
     }

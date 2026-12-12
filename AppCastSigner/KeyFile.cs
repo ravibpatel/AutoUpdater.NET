@@ -13,6 +13,8 @@ namespace AppCastSigner;
 /// </summary>
 internal static class KeyFile
 {
+    public const int MinimumPasswordLength = 8;
+
     // 600,000 iterations is what OWASP recommends for PBKDF2-HMAC-SHA256.
     private static readonly PbeParameters Encryption =
         new(PbeEncryptionAlgorithm.Aes256Cbc, HashAlgorithmName.SHA256, 600_000);
@@ -23,6 +25,19 @@ internal static class KeyFile
     public static ECDsa Create()
     {
         return ECDsa.Create(ECCurve.NamedCurves.nistP384);
+    }
+
+    // The public key is saved next to the private key, as "name.public.txt" for "name.private.pem".
+    public static string GetPublicKeyPath(string privateKeyPath)
+    {
+        const string privateSuffix = ".private";
+        string name = Path.GetFileNameWithoutExtension(privateKeyPath);
+        if (name.EndsWith(privateSuffix, StringComparison.OrdinalIgnoreCase))
+        {
+            name = name[..^privateSuffix.Length];
+        }
+
+        return Path.Combine(Path.GetDirectoryName(privateKeyPath) ?? string.Empty, $"{name}.public.txt");
     }
 
     public static void Save(ECDsa key, string password, string privateKeyPath, string publicKeyPath)
@@ -37,7 +52,7 @@ internal static class KeyFile
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new IOException(string.Format(Resources.PrivateKeyNotSavedMessage, exception.Message,
+            throw new IOException(string.Format(Messages.PrivateKeyNotSavedMessage, exception.Message,
                 Path.GetFileName(publicKeyPath)), exception);
         }
     }
@@ -59,7 +74,7 @@ internal static class KeyFile
         catch (Exception exception) when (exception is CryptographicException or ArgumentException)
         {
             key.Dispose();
-            throw new InvalidDataException(Resources.WrongPasswordOrKeyMessage, exception);
+            throw new InvalidDataException(Messages.WrongPasswordOrKeyMessage, exception);
         }
     }
 
@@ -104,6 +119,6 @@ internal static class KeyFile
             return signed;
         }
 
-        throw new CryptographicException(Resources.SignatureNotVerifiedMessage);
+        throw new CryptographicException(Messages.SignatureNotVerifiedMessage);
     }
 }

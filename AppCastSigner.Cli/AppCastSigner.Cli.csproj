@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <TargetFramework>net11.0</TargetFramework>
+        <ApplicationIcon>..\AppCastSigner\Resources\AppIcon.ico</ApplicationIcon>
+        <RootNamespace>AppCastSigner.Cli</RootNamespace>
+        <AssemblyTitle>AppCastSigner.Cli</AssemblyTitle>
+        <Company>RBSoft</Company>
+        <Product>AppCastSigner.Cli</Product>
+        <Copyright>Copyright © 2026 RBSoft</Copyright>
+        <!-- The CLI ships with every AutoUpdater.NET release, like AppCastSigner, so it takes the library's version. -->
+        <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)..\AutoUpdater.NET\AutoUpdater.NET.csproj')), '(?&lt;=&lt;Version&gt;)[^&lt;]+').Value)</Version>
+        <LangVersion>latest</LangVersion>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+
+    <!-- Published as one self-contained exe, so it runs without installing .NET. It stays Windows only, as
+         AppCastFile checks the executable path with Windows path rules, the way ZipExtractor does. -->
+    <PropertyGroup>
+        <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+        <SelfContained>true</SelfContained>
+        <PublishSingleFile>true</PublishSingleFile>
+        <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+        <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+    </PropertyGroup>
+
+    <!-- AppCastSigner's code for key files, AppCast files and questions, so both tools check and sign files alike.
+         Messages.resx holds their strings, as AppCastSigner's Resources.resx also has images that need WinForms. -->
+    <ItemGroup>
+        <Compile Include="..\AutoUpdater.NET\AppCastSignature.cs" Link="AppCastSignature.cs"/>
+        <Compile Include="..\AppCastSigner\AppCastFile.cs" Link="AppCastFile.cs"/>
+        <Compile Include="..\AppCastSigner\KeyFile.cs" Link="KeyFile.cs"/>
+        <Compile Include="..\AppCastSigner\UserInterface.cs" Link="UserInterface.cs"/>
+        <Compile Include="..\AppCastSigner\Properties\Messages.Designer.cs" Link="Properties\Messages.Designer.cs"/>
+        <EmbeddedResource Include="..\AppCastSigner\Properties\Messages.resx" Link="Properties\Messages.resx"
+                          LogicalName="AppCastSigner.Properties.Messages.resources"/>
+    </ItemGroup>
+
+</Project>

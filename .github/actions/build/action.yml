@@ -1,5 +1,5 @@
 name: Build and pack
-description: Builds ZipExtractor, AutoUpdater.NET and AppCastSigner, then uploads the NuGet package and release zips as the "packages" artifact.
+description: Builds ZipExtractor, AutoUpdater.NET, AppCastSigner and AppCastSigner.Cli, then uploads the NuGet package and release zips as the "packages" artifact.
 
 inputs:
   sign:
@@ -55,9 +55,10 @@ runs:
       run: |
         $PSNativeCommandUseErrorActionPreference = $true
         $version = (Get-Item artifacts/*.nupkg).BaseName -replace '^Autoupdater\.NET\.Official\.'
-        # The project file makes this one self-contained exe, so it runs without installing .NET.
+        # The project files make each tool one self-contained exe, so they run without installing .NET.
         msbuild AppCastSigner/AppCastSigner.csproj -restore -t:Publish -p:Configuration=Release "-p:PublishDir=$PWD/signer/" -v:minimal
-        Compress-Archive -Path signer/AppCastSigner.exe -DestinationPath "artifacts/AppCastSigner-$version.zip"
+        msbuild AppCastSigner.Cli/AppCastSigner.Cli.csproj -restore -t:Publish -p:Configuration=Release "-p:PublishDir=$PWD/signer/" -v:minimal
+        Compress-Archive -Path signer/AppCastSigner.exe, signer/AppCastSigner.Cli.exe -DestinationPath "artifacts/AppCastSigner-$version.zip"
 
     - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:

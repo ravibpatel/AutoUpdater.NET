@@ -99,7 +99,7 @@ jobs:
             gh release create "$GITHUB_REF_NAME" artifacts/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
           fi
 
-  # Sends AppCastSigner.exe to Avast for whitelisting, so Avast doesn't flag the released exe.
+  # Sends AppCastSigner.exe and AppCastSigner.Cli.exe to Avast for whitelisting, so Avast doesn't flag the released exes.
   avast-whitelisting:
     needs: sign
     runs-on: ubuntu-latest
@@ -113,7 +113,8 @@ jobs:
       - name: Install lftp
         run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
 
-      # The AppCastSigner zip holds only AppCastSigner.exe, so it is uploaded as is under the name Avast expects.
+      # The AppCastSigner zip holds only AppCastSigner.exe and AppCastSigner.Cli.exe, so it is uploaded as is under the
+      # name Avast expects.
       - name: Upload AppCastSigner to Avast whitelisting via SFTP
         env:
           AVAST_SFTP_USERNAME: ${{ secrets.AVAST_SFTP_USERNAME }}

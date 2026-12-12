@@ -6,9 +6,14 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # Waits a week after each release, so a compromised release is usually caught before Dependabot proposes it.
+    cooldown:
+      default-days: 7
 
   # Keeps NuGet packages, such as Microsoft.Web.WebView2, up to date.
   - package-ecosystem: nuget
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
