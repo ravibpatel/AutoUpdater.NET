@@ -12,6 +12,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using AutoUpdaterDotNET.Properties;
 using FluentFTP;
 #if !NETFRAMEWORK
 using System.Security.Authentication;
@@ -62,7 +63,7 @@ internal sealed class Downloader(IAuthentication authentication)
             }
             catch (Exception exception) when (exception is not WebException && timeout.IsCancellationRequested)
             {
-                throw new WebException("The operation has timed out.", exception, WebExceptionStatus.Timeout, null);
+                throw new WebException(Resources.OperationTimedOutMessage, exception, WebExceptionStatus.Timeout, null);
             }
 
             return stream.ToArray();
@@ -72,7 +73,8 @@ internal sealed class Downloader(IAuthentication authentication)
     public async Task DownloadFileAsync(Uri uri, string path, IProgress<(long BytesReceived, long TotalBytes)> progress,
         CancellationToken token)
     {
-        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None, 4096, true);
+        // FileShare.Delete lets the dialog delete the file while a cancelled download is still stopping.
+        using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Delete, 4096, true);
 
         // Streaming the body shows progress as it arrives and keeps a large update out of memory.
         await DownloadAsync(uri, stream, progress, HttpCompletionOption.ResponseHeadersRead, token)
@@ -104,7 +106,7 @@ internal sealed class Downloader(IAuthentication authentication)
             }
             else
             {
-                throw new NotSupportedException($"The {uri.Scheme} URL scheme isn't supported.");
+                throw new NotSupportedException(string.Format(Resources.UrlSchemeNotSupportedMessage, uri.Scheme));
             }
         }
         catch (Exception exception) when (exception is not WebException && !token.IsCancellationRequested)
@@ -133,15 +135,20 @@ internal sealed class Downloader(IAuthentication authentication)
 
         authentication?.ApplyToRequest(request);
 
+        // HttpClient waits for the headers forever, while WebClient on .NET Core gave up after 100 seconds. HttpClient
+        // stops watching this token when SendAsync returns, so a long download keeps only the read limit in CopyAsync.
+        using var headersTimeout = CancellationTokenSource.CreateLinkedTokenSource(token);
+        headersTimeout.CancelAfter(TimeSpan.FromSeconds(100));
+
         using HttpResponseMessage response = await client
-            .SendAsync(request, completionOption, token)
+            .SendAsync(request, completionOption, headersTimeout.Token)
             .ConfigureAwait(false);
 
         // WebClient reported HTTP errors with this status and message, and apps may check the status.
         if (!response.IsSuccessStatusCode)
         {
             throw new WebException(
-                $"The remote server returned an error: ({(int) response.StatusCode}) {response.ReasonPhrase}.",
+                string.Format(Resources.ServerErrorMessage, (int) response.StatusCode, response.ReasonPhrase),
                 null, WebExceptionStatus.ProtocolError, null);
         }
 
@@ -282,7 +289,7 @@ internal sealed class Downloader(IAuthentication authentication)
             return;
         }
 
-        throw new WebException($"The FTP server didn't send {path}.");
+        throw new WebException(string.Format(Resources.FtpFileNotSentMessage, path));
     }
 
     private static NetworkCredential GetFtpCredentials(Uri uri)
@@ -337,7 +344,7 @@ internal sealed class Downloader(IAuthentication authentication)
                 // The read fails when the caller disposes the source, and nothing else would observe its exception.
                 _ = read.ContinueWith(task => task.Exception, TaskContinuationOptions.OnlyOnFaulted);
                 token.ThrowIfCancellationRequested();
-                throw new WebException("The operation has timed out.", WebExceptionStatus.Timeout);
+                throw new WebException(Resources.OperationTimedOutMessage, WebExceptionStatus.Timeout);
             }
 
             int bytesRead = await read.ConfigureAwait(false);
@@ -371,6 +378,12 @@ internal sealed class Downloader(IAuthentication authentication)
 
     private static WebException ToWebException(Exception exception)
     {
+        // The caller didn't cancel the download, so the server took too long to send the headers.
+        if (exception is OperationCanceledException)
+        {
+            return new WebException(Resources.OperationTimedOutMessage, exception, WebExceptionStatus.Timeout, null);
+        }
+
         // .NET Framework's HttpClient wraps the WebException that says what went wrong in an HttpRequestException.
         if (exception.InnerException is WebException webException)
         {

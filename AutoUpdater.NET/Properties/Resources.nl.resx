@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Ondertekende update-informatie moet een controlesom van het updatebestand bevatten.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>Er is een time-out opgetreden voor de bewerking.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>De externe server heeft een fout geretourneerd: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>De FTP-server heeft {0} niet verzonden.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>Het URL-schema {0} wordt niet ondersteund.</value>
+  </data>
 </root>

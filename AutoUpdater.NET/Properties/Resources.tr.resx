@@ -57,4 +57,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>İmzalı güncelleme bilgileri, güncelleme dosyasının sağlama toplamını içermelidir.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>İşlem zaman aşımına uğradı.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>Uzak sunucu bir hata döndürdü: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>FTP sunucusu {0} dosyasını göndermedi.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>{0} URL şeması desteklenmiyor.</value>
+  </data>
 </root>

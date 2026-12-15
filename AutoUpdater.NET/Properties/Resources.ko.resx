@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>서명된 업데이트 정보에는 업데이트 파일의 체크섬이 포함되어야 합니다.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>작업 시간이 초과되었습니다.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>원격 서버에서 오류를 반환했습니다: ({0}) {1}</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>FTP 서버가 {0}을(를) 보내지 않았습니다.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>URL 체계 {0}은(는) 지원되지 않습니다.</value>
+  </data>
 </root>

@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Signerede opdateringsoplysninger skal indeholde en kontrolsum for opdateringsfilen.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>Tidsgrænsen for handlingen blev overskredet.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>Fjernserveren returnerede en fejl: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>FTP-serveren sendte ikke {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>URL-skemaet {0} understøttes ikke.</value>
+  </data>
 </root>

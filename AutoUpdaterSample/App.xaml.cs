@@ -1,6 +1,6 @@
 ﻿using System.Windows;
 
-namespace AutoUpdaterTest;
+namespace AutoUpdaterSample;
 
 /// <summary>
 ///     Interaction logic for App.xaml

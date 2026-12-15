@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>يجب أن تتضمن معلومات التحديث الموقعة مجموع اختبار لملف التحديث.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>انتهت مهلة العملية.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>أعاد الخادم البعيد خطأ: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>لم يرسل خادم FTP الملف {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>مخطط URL {0} غير مدعوم.</value>
+  </data>
 </root>

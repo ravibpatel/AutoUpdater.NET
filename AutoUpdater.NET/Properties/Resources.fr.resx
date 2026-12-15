@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Les informations de mise à jour signées doivent inclure une somme de contrôle du fichier de mise à jour.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>L'opération a expiré.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>Le serveur distant a retourné une erreur : ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>Le serveur FTP n'a pas envoyé {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>Le schéma d'URL {0} n'est pas supporté.</value>
+  </data>
 </root>

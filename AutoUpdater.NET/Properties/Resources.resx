@@ -207,4 +207,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Signed update information must include a checksum of the update file.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>The operation has timed out.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>The remote server returned an error: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>The FTP server didn't send {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>The {0} URL scheme isn't supported.</value>
+  </data>
 </root>

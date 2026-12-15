@@ -8,7 +8,7 @@ using System.Security.Principal;
 using System.Windows;
 using AutoUpdaterDotNET;
 
-namespace AutoUpdaterTest;
+namespace AutoUpdaterSample;
 
 /// <summary>
 ///     Interaction logic for MainWindow.xaml
@@ -201,7 +201,7 @@ public partial class MainWindow
         AutoUpdater.HttpUserAgent = "AutoUpdater.NET";
 
         // Uncomment the following line if you want to execute a different executable after the update. This only works when you use a zip file as an update file.
-        // AutoUpdater.ExecutablePath = "bin/AutoUpdaterTest.exe";
+        // AutoUpdater.ExecutablePath = "bin/AutoUpdaterSample.exe";
 
         // Uncomment following line to set this window as owner of the all dialogs initiated by AutoUpdater.
         AutoUpdater.SetOwner(this);

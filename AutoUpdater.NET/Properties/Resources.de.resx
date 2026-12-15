@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Signierte Update-Informationen müssen eine Prüfsumme der Update-Datei enthalten.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>Der Vorgang hat das Zeitlimit überschritten.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>Der Remoteserver hat einen Fehler zurückgegeben: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>Der FTP-Server hat {0} nicht gesendet.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>Das URL-Schema {0} wird nicht unterstützt.</value>
+  </data>
 </root>

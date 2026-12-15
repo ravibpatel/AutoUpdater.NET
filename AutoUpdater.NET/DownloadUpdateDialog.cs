@@ -172,42 +172,12 @@ internal partial class DownloadUpdateDialog : Form
                 CompareChecksum(_tempFile, _args.CheckSum);
             }
 
-            // Try to parse the content disposition header if it exists.
-            ContentDisposition contentDisposition = null;
-            if (!string.IsNullOrWhiteSpace(_downloader.ContentDisposition))
-            {
-                try
-                {
-                    contentDisposition = new ContentDisposition(_downloader.ContentDisposition);
-                }
-                catch (FormatException)
-                {
-                    // Ignore content disposition header if it is wrongly formatted.
-                    contentDisposition = null;
-                }
-            }
-
-            // The checksum doesn't cover the Content-Disposition header, so a name like "../../x.exe" could replace any
-            // file the user can write. Only the file name part is kept, and names such as ".." are rejected.
-            string name = string.IsNullOrEmpty(contentDisposition?.FileName)
-                ? _downloader.ResponseUri.LocalPath
-                : contentDisposition.FileName;
-
-            // .NET Framework's Path.GetFileName throws for characters like "<" or "|", so such names are rejected first.
-            string fileName = name.IndexOfAny(Path.GetInvalidPathChars()) < 0 ? Path.GetFileName(name) : null;
-
-            if (string.IsNullOrEmpty(fileName?.Trim('.', ' ')) ||
-                fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
-            {
-                throw new WebException(Resources.UnableToDetermineFilenameMessage);
-            }
-
             string tempPath =
                 Path.Combine(
                     string.IsNullOrEmpty(AutoUpdater.DownloadPath)
                         ? Path.GetTempPath()
                         : AutoUpdater.DownloadPath,
-                    fileName);
+                    GetFileName(_downloader.ContentDisposition, _downloader.ResponseUri));
 
             if (File.Exists(tempPath))
             {
@@ -359,6 +329,47 @@ internal partial class DownloadUpdateDialog : Form
         }
     }
 
+    /// <summary>
+    ///     Returns the file name of the update from the Content-Disposition header, or from the URL when the header
+    ///     doesn't give one.
+    /// </summary>
+    internal static string GetFileName(string contentDispositionHeader, Uri responseUri)
+    {
+        // Try to parse the content disposition header if it exists.
+        ContentDisposition contentDisposition = null;
+        if (!string.IsNullOrWhiteSpace(contentDispositionHeader))
+        {
+            try
+            {
+                contentDisposition = new ContentDisposition(contentDispositionHeader);
+            }
+            catch (Exception exception) when (exception is FormatException or IndexOutOfRangeException
+                                                  or ArgumentException)
+            {
+                // Ignore a wrongly formatted header. .NET throws IndexOutOfRangeException for a parameter without
+                // a value, such as "attachment; filename", and ArgumentException for a repeated parameter.
+                contentDisposition = null;
+            }
+        }
+
+        // The checksum doesn't cover the Content-Disposition header, so a name like "../../x.exe" could replace any
+        // file the user can write. Only the file name part is kept, and names such as ".." are rejected.
+        string name = string.IsNullOrEmpty(contentDisposition?.FileName)
+            ? responseUri.LocalPath
+            : contentDisposition.FileName;
+
+        // .NET Framework's Path.GetFileName throws for characters like "<" or "|", so such names are rejected first.
+        string fileName = name.IndexOfAny(Path.GetInvalidPathChars()) < 0 ? Path.GetFileName(name) : null;
+
+        if (string.IsNullOrEmpty(fileName?.Trim('.', ' ')) ||
+            fileName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            throw new WebException(Resources.UnableToDetermineFilenameMessage);
+        }
+
+        return fileName;
+    }
+
     private static bool IsRunningElevated()
     {
         try
@@ -387,7 +398,7 @@ internal partial class DownloadUpdateDialog : Form
         return $"{(Math.Sign(byteCount) * num).ToString(CultureInfo.InvariantCulture)} {suf[place]}";
     }
 
-    private static void CompareChecksum(string fileName, CheckSum checksum)
+    internal static void CompareChecksum(string fileName, CheckSum checksum)
     {
         // An indented XML file can put the checksum on its own line.
         string expectedChecksum = checksum.Value?.Trim() ?? string.Empty;
@@ -433,5 +444,12 @@ internal partial class DownloadUpdateDialog : Form
         // The download is still running here, because the dialog stops handling FormClosing before it closes itself.
         _cancellation.Cancel();
         DialogResult = DialogResult.Cancel;
+
+        // The app can exit before the cancelled download stops, so the partial file is deleted here. Windows removes
+        // the file once the download closes it. The temp file is null when creating it failed.
+        if (_tempFile != null)
+        {
+            DeleteFile(_tempFile);
+        }
     }
 }

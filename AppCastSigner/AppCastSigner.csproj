@@ -27,7 +27,12 @@
 
     <ItemGroup>
         <!-- The library's own signature code, so the tool checks every file it signs the way AutoUpdater.NET does. -->
-        <Compile Include="..\AutoUpdater.NET\AppCastSignature.cs" Link="AppCastSignature.cs"/>
+        <Compile Include="..\AutoUpdater.NET\AppCastSignature.cs" Link="AppCastSignature.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="AppCastSigner.Tests" />
+        <InternalsVisibleTo Include="AutoUpdater.NET.IntegrationTests" />
     </ItemGroup>
 
 </Project>

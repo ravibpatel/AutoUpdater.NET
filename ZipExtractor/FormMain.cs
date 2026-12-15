@@ -1,13 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.IO.Compression;
-using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using System.Windows.Forms;
@@ -17,7 +12,7 @@ namespace ZipExtractor;
 
 public partial class FormMain : Form
 {
-    private const int MaxRetries = 2;
+    private readonly CancellationTokenSource _cancellation = new();
     private readonly StringBuilder _logBuilder = new();
     private BackgroundWorker _backgroundWorker;
 
@@ -90,10 +85,11 @@ public partial class FormMain : Form
         }
 
         // Extract all the files.
+        UpdateExtractor extractor = null;
+
         _backgroundWorker = new BackgroundWorker
         {
-            WorkerReportsProgress = true,
-            WorkerSupportsCancellation = true
+            WorkerReportsProgress = true
         };
 
         _backgroundWorker.DoWork += (_, eventArgs) =>
@@ -120,177 +116,14 @@ public partial class FormMain : Form
 
             Invoke(() => { ControlBox = false; });
 
-            // GetDestinationPath needs the full path with a trailing separator. Without the separator, a path
-            // like "C:\App.Evil\x" would pass as being inside "C:\App".
-            extractionPath = Path.GetFullPath(extractionPath);
-            if (!extractionPath.EndsWith(Path.DirectorySeparatorChar.ToString(), StringComparison.Ordinal))
+            extractor = new UpdateExtractor(zipPath, extractionPath)
             {
-                extractionPath += Path.DirectorySeparatorChar;
-            }
-
-            ZipArchive archive = ZipFile.OpenRead(zipPath);
-
-            ReadOnlyCollection<ZipArchiveEntry> entries = archive.Entries;
-
-            try
-            {
-                // Resolve every destination before touching the disk, so an archive with an entry that
-                // escapes the extraction path is rejected without clearing or partially updating the app.
-                var destinationPaths = new string[entries.Count];
-                for (var index = 0; index < entries.Count; index++)
-                {
-                    string entryName = entries[index].FullName;
-                    destinationPaths[index] = GetDestinationPath(extractionPath, entryName) ??
-                                              throw new InvalidDataException(
-                                                  $"The zip entry \"{entryName}\" would be extracted outside of \"{extractionPath}\", so the update was aborted.");
-                }
-
-                var progress = 0;
-
-                if (clearAppDirectory)
-                {
-                    _logBuilder.AppendLine($"Removing all files and folders from \"{extractionPath}\".");
-
-                    // The update can be downloaded into the app folder, and the zip and ZipExtractor are in use,
-                    // so deleting them would stop the update halfway. GetFullPath expands short names like PROGRA~1.
-                    ClearDirectory(new DirectoryInfo(extractionPath),
-                        [Path.GetFullPath(zipPath), Path.GetFullPath(Application.ExecutablePath)]);
-                }
-
-                _logBuilder.AppendLine($"Found total of {entries.Count} files and folders inside the zip file.");
-
-                for (var index = 0; index < entries.Count; index++)
-                {
-                    if (_backgroundWorker.CancellationPending)
-                    {
-                        eventArgs.Cancel = true;
-                        break;
-                    }
-
-                    ZipArchiveEntry entry = entries[index];
-
-                    string currentFile = string.Format(Resources.CurrentFileExtracting, entry.FullName);
-                    _backgroundWorker.ReportProgress(progress, currentFile);
-                    var retries = 0;
-                    var notCopied = true;
-                    while (notCopied)
-                    {
-                        string filePath = destinationPaths[index];
-                        try
-                        {
-                            if (entry.IsDirectory())
-                            {
-                                // An empty folder is only in the zip as a directory entry.
-                                Directory.CreateDirectory(filePath);
-                            }
-                            else
-                            {
-                                string parentDirectory = Path.GetDirectoryName(filePath);
-                                if (parentDirectory != null)
-                                {
-                                    if (!Directory.Exists(parentDirectory))
-                                    {
-                                        Directory.CreateDirectory(parentDirectory);
-                                    }
-                                }
-                                else
-                                {
-                                    throw new ArgumentNullException($"parentDirectory is null for \"{filePath}\"!");
-                                }
-
-                                MakeWritable(new FileInfo(filePath));
-
-                                using (Stream destination = File.Open(filePath, FileMode.OpenOrCreate, FileAccess.Write,
-                                           FileShare.None))
-                                {
-                                    using Stream stream = entry.Open();
-                                    stream.CopyTo(destination);
-                                    destination.SetLength(destination.Position);
-                                }
-
-                                File.SetLastWriteTime(filePath, entry.LastWriteTime.DateTime);
-                            }
-
-                            notCopied = false;
-                        }
-                        catch (IOException exception)
-                        {
-                            const int errorSharingViolation = 0x20;
-                            const int errorLockViolation = 0x21;
-                            int errorCode = Marshal.GetHRForException(exception) & 0x0000FFFF;
-                            if (errorCode is not (errorSharingViolation or errorLockViolation))
-                            {
-                                throw;
-                            }
-
-                            // A program that is closing can still hold the file for a moment, so the first failure
-                            // only waits.
-                            if (retries == 0)
-                            {
-                                retries++;
-                                Thread.Sleep(5000);
-                                continue;
-                            }
-
-                            List<Process> lockingProcesses = null;
-                            try
-                            {
-                                lockingProcesses = FileUtil.WhoIsLocking(filePath);
-                            }
-                            catch (Exception)
-                            {
-                                // ignored
-                            }
-
-                            // With no program to name, the user isn't asked. The file is often released a moment
-                            // later, so the copy is tried again after a pause.
-                            if (lockingProcesses == null || lockingProcesses.Count == 0)
-                            {
-                                if (retries == MaxRetries)
-                                {
-                                    throw;
-                                }
-
-                                retries++;
-                                Thread.Sleep(5000);
-                                continue;
-                            }
-
-                            foreach (Process lockingProcess in lockingProcesses)
-                            {
-                                var dialogResult = DialogResult.None;
-
-                                Invoke(() =>
-                                {
-                                    dialogResult = MessageBox.Show(this,
-                                        string.Format(Resources.FileStillInUseMessage,
-                                            lockingProcess.ProcessName, filePath),
-                                        Resources.FileStillInUseCaption,
-                                        MessageBoxButtons.RetryCancel, MessageBoxIcon.Error);
-                                });
-
-                                if (dialogResult == DialogResult.Cancel)
-                                {
-                                    throw;
-                                }
-                            }
-
-                            // The program the user just closed may still be releasing the file, so Retry gets the
-                            // same pauses again, and the user is asked again as long as the file stays in use.
-                            retries = 0;
-                        }
-                    }
-
-                    progress = (index + 1) * 100 / entries.Count;
-                    _backgroundWorker.ReportProgress(progress, currentFile);
-
-                    _logBuilder.AppendLine($"{currentFile} [{progress}%]");
-                }
-            }
-            finally
-            {
-                archive.Dispose();
-            }
+                Log = new StringWriter(_logBuilder),
+                ReportProgress = _backgroundWorker.ReportProgress,
+                FileInUse = AskToRetry
+            };
+            extractor.Extract(clearAppDirectory, _cancellation.Token);
+            eventArgs.Cancel = _cancellation.IsCancellationRequested;
         };
 
         _backgroundWorker.ProgressChanged += (_, eventArgs) =>
@@ -338,8 +171,8 @@ public partial class FormMain : Form
                     // relative to the extraction path and stay inside it.
                     string executablePath = string.IsNullOrWhiteSpace(updatedExe)
                         ? currentExe
-                        : GetDestinationPath(extractionPath, updatedExe) ?? throw new ArgumentException(
-                            $"The executable \"{updatedExe}\" must be a relative path inside \"{extractionPath}\", so it wasn't launched.");
+                        : extractor.GetDestinationPath(updatedExe) ?? throw new ArgumentException(
+                            $"The executable \"{updatedExe}\" must be a relative path inside \"{extractor.ExtractionPath}\", so it wasn't launched.");
 
                     // If the original application was launched unelevated, the updated executable should
                     // be launched unelevated too. AutoUpdater.NET passes --relaunch-unelevated when it
@@ -376,109 +209,21 @@ public partial class FormMain : Form
     }
 
     /// <summary>
-    ///     Deletes everything inside a directory except the given files and the folders that contain them.
+    ///     Asks whether to retry a file that another program holds. UpdateExtractor calls this on the worker's thread.
     /// </summary>
-    private void ClearDirectory(DirectoryInfo directory, string[] filesToKeep)
+    private bool AskToRetry(Process lockingProcess, string filePath)
     {
-        // Case is ignored, unlike in GetDestinationPath, because keeping an extra file is harmless.
-        foreach (FileInfo file in directory.GetFiles())
+        var dialogResult = DialogResult.None;
+
+        Invoke(() =>
         {
-            if (filesToKeep.Contains(file.FullName, StringComparer.OrdinalIgnoreCase))
-            {
-                continue;
-            }
+            dialogResult = MessageBox.Show(this,
+                string.Format(Resources.FileStillInUseMessage, lockingProcess.ProcessName, filePath),
+                Resources.FileStillInUseCaption,
+                MessageBoxButtons.RetryCancel, MessageBoxIcon.Error);
+        });
 
-            _logBuilder.AppendLine($"Removing a file located at \"{file.FullName}\".");
-            _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, file.FullName));
-            TryDelete(file);
-        }
-
-        foreach (DirectoryInfo subdirectory in directory.GetDirectories())
-        {
-            // Recursing into a junction or symbolic link would delete files outside the app folder.
-            // DeleteDirectory removes only the link, and the files kept behind it stay in use.
-            string prefix = subdirectory.FullName + Path.DirectorySeparatorChar;
-            if ((subdirectory.Attributes & FileAttributes.ReparsePoint) == 0 &&
-                filesToKeep.Any(file => file.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)))
-            {
-                ClearDirectory(subdirectory, filesToKeep);
-                continue;
-            }
-
-            _logBuilder.AppendLine(
-                $"Removing a directory located at \"{subdirectory.FullName}\" and all its contents.");
-            _backgroundWorker.ReportProgress(0, string.Format(Resources.Removing, subdirectory.FullName));
-            DeleteDirectory(subdirectory);
-        }
-    }
-
-    /// <summary>
-    ///     Deletes a directory and everything inside it, including read-only files. A junction or symbolic link is
-    ///     deleted without touching what it points to.
-    /// </summary>
-    private void DeleteDirectory(DirectoryInfo directory)
-    {
-        if ((directory.Attributes & FileAttributes.ReparsePoint) == 0)
-        {
-            foreach (FileInfo file in directory.GetFiles())
-            {
-                TryDelete(file);
-            }
-
-            foreach (DirectoryInfo subdirectory in directory.GetDirectories())
-            {
-                DeleteDirectory(subdirectory);
-            }
-        }
-
-        // A folder that still holds a file in use isn't empty, so it stays behind too.
-        TryDelete(directory);
-    }
-
-    /// <summary>
-    ///     Deletes a file or an empty folder. A file that another program still holds stays behind, and extraction
-    ///     replaces it if the update has it.
-    /// </summary>
-    private void TryDelete(FileSystemInfo entry)
-    {
-        try
-        {
-            MakeWritable(entry);
-            entry.Delete();
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            _logBuilder.AppendLine($"Couldn't remove \"{entry.FullName}\": {exception.Message}");
-        }
-    }
-
-    /// <summary>
-    ///     Clears the read-only attribute, which stops Windows from replacing or deleting a file or folder. On a
-    ///     junction or symbolic link, Windows changes the link itself, not what it points to.
-    /// </summary>
-    private static void MakeWritable(FileSystemInfo entry)
-    {
-        if (entry.Exists && (entry.Attributes & FileAttributes.ReadOnly) != 0)
-        {
-            entry.Attributes &= ~FileAttributes.ReadOnly;
-        }
-    }
-
-    /// <summary>
-    ///     Returns the full path of a zip entry or executable inside the extraction path, or null for a path that leads
-    ///     outside it, such as "../../x", "C:\x", "C:x", "\x" or "\\server\share\x".
-    /// </summary>
-    private static string GetDestinationPath(string extractionPath, string relativePath)
-    {
-        if (Path.IsPathRooted(relativePath))
-        {
-            return null;
-        }
-
-        // Same check as ZipFile.ExtractToDirectory in .NET. Ordinal rather than OrdinalIgnoreCase, as Windows
-        // folders can be case-sensitive, where "..\APP\x" leads to a sibling of "app" rather than inside it.
-        string fullPath = Path.GetFullPath(Path.Combine(extractionPath, relativePath));
-        return fullPath.StartsWith(extractionPath, StringComparison.Ordinal) ? fullPath : null;
+        return dialogResult == DialogResult.Retry;
     }
 
     private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
@@ -491,7 +236,7 @@ public partial class FormMain : Form
             return;
         }
 
-        _backgroundWorker?.CancelAsync();
+        _cancellation.Cancel();
 
         _logBuilder.AppendLine();
         File.AppendAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "ZipExtractor.log"),

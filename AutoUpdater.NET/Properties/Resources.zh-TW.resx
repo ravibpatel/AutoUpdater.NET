@@ -162,4 +162,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>已簽署的更新資訊必須包含更新檔案的總和檢查碼。</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>作業逾時。</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>遠端伺服器傳回錯誤：({0}) {1}。</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>FTP伺服器未傳送{0}。</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>不支援URL配置{0}。</value>
+  </data>
 </root>

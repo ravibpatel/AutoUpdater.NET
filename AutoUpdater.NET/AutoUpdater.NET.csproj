@@ -32,6 +32,15 @@
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
         <LangVersion>latest</LangVersion>
     </PropertyGroup>
+    <!-- The test projects sign with AutoUpdater.NET.snk too, so a signed build only shows its internals to them. -->
+    <PropertyGroup Condition=" '$(SignAssembly)' == 'true' ">
+        <!-- The SDK adds this key to every InternalsVisibleTo item. -->
+        <PublicKey>0024000004800000940000000602000000240000525341310004000001000100c9c9af9b9c9d3016e89bf44987aade422de13bd80a06489276aa93fa2f02eb2ce6c1458b95cf6ce6d6cd6c6d80a0903e66163b92731889dd8e18df1d5dd40010f9ddc6f506362e64b81c2423b8f22f572b2d1e5d5c5beb9315d410204bc8da4f70ce0ea271fb8b09eeefa0c98ceea73e4d95e7981a8c770e413a8e9454580dea</PublicKey>
+    </PropertyGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="AutoUpdater.NET.Tests" />
+        <InternalsVisibleTo Include="AutoUpdater.NET.IntegrationTests" />
+    </ItemGroup>
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
         <DebugType>pdbonly</DebugType>
     </PropertyGroup>

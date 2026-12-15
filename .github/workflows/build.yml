@@ -23,9 +23,56 @@ jobs:
 
       - uses: ./.github/actions/build
 
-  # Builds the signed packages for a tag. The NuGet and release tokens stay in the publish job, so the job that
+  # Runs for tags too, so a tag is only signed after its own commit passes the tests. This job has no secrets,
+  # so the tests' NuGet packages (xUnit and the test SDK) never run where the signing keys are.
+  test:
+    runs-on: windows-2025-vs2026
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+
+      - uses: microsoft/setup-msbuild@30375c66a4eea26614e0d39710365f22f8b0af57 # v3.0.0
+
+      # The tests are built with msbuild, as dotnet build can't build the library for .NET Framework.
+      - name: Test
+        shell: pwsh
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $true
+          # AutoUpdater.NET embeds ZipExtractor.exe, which only ZipExtractor's Release build creates.
+          msbuild ZipExtractor/ZipExtractor.csproj -restore -p:Configuration=Release -p:SignAssembly=false -v:minimal
+          $projects = 'AutoUpdater.NET.Tests', 'AppCastSigner.Tests', 'AutoUpdater.NET.IntegrationTests'
+          foreach ($project in $projects) {
+            msbuild "$project/$project.csproj" -restore -p:Configuration=Release -p:SignAssembly=false -v:minimal
+          }
+          # Every test exe runs, so a failing one doesn't hide the results of the others.
+          $PSNativeCommandUseErrorActionPreference = $false
+          $failed = @()
+          foreach ($project in $projects) {
+            # A project whose exe isn't found fails the step, so its tests can't be skipped without notice.
+            $testExes = Get-ChildItem "$project/bin/Release" -Recurse -Filter "$project.exe"
+            if (-not $testExes) {
+              $failed += "$project (no test exe found)"
+            }
+            foreach ($tests in $testExes) {
+              & $tests.FullName
+              if ($LASTEXITCODE -ne 0) {
+                $failed += $tests.FullName
+              }
+            }
+          }
+          if ($failed) {
+            throw "Tests failed: $($failed -join ', ')"
+          }
+
+  # Builds the signed packages for a tag. The NuGet and release tokens stay in the `publish` job, so the job that
   # runs MSBuild never has them.
   sign:
+    needs: test
     if: github.ref_type == 'tag'
     runs-on: windows-2025-vs2026
     environment: release
@@ -121,7 +168,9 @@ jobs:
           LFTP_PASSWORD: ${{ secrets.AVAST_SFTP_PASSWORD }}
         run: |
           cp artifacts/AppCastSigner-*.zip support@rbsoft.org.zip
-          lftp -c "set sftp:auto-confirm yes;
+          # Avast's host key is pinned, so the password never goes to another server that answers for its name.
+          echo "whitelisting.avast.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDCZV8IQoy56zwJAowPG7v79vwmWPGI269MYLV1ipyxn" > "$RUNNER_TEMP/known_hosts"
+          lftp -c "set sftp:connect-program \"ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts\";
                    set net:max-retries 3;
                    open --env-password -u \"$AVAST_SFTP_USERNAME\" sftp://whitelisting.avast.com;
                    put -O data support@rbsoft.org.zip"

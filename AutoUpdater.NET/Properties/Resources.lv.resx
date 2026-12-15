@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Parakstītajai atjauninājuma informācijai jāietver atjauninājuma faila kontrolsumma.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>Darbībai iestājās noildze.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>Attālais serveris atgrieza kļūdu: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>FTP serveris nenosūtīja {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>URL shēma {0} netiek atbalstīta.</value>
+  </data>
 </root>

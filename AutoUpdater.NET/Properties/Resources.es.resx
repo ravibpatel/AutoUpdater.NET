@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>La información de actualización firmada debe incluir una suma de comprobación del archivo de actualización.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>Se agotó el tiempo de espera de la operación.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>El servidor remoto devolvió un error: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>El servidor FTP no envió {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>El esquema de URL {0} no es compatible.</value>
+  </data>
 </root>

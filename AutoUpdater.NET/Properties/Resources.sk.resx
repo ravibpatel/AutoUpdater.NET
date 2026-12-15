@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>Podpísané informácie o aktualizácii musia obsahovať kontrolný súčet súboru aktualizácie.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>Vypršal časový limit operácie.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>Vzdialený server vrátil chybu: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>Server FTP neodoslal súbor {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>Schéma URL {0} nie je podporovaná.</value>
+  </data>
 </root>

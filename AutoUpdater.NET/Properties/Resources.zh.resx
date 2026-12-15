@@ -165,4 +165,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>已签名的更新信息必须包含更新文件的校验和。</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>操作超时。</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>远程服务器返回错误：({0}) {1}。</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>FTP服务器未发送{0}。</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>不支持URL方案{0}。</value>
+  </data>
 </root>

@@ -154,7 +154,16 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("FileIntegrityCheckFailedMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The FTP server didn&apos;t send {0}..
+        /// </summary>
+        internal static string FtpFileNotSentMessage {
+            get {
+                return ResourceManager.GetString("FtpFileNotSentMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
@@ -200,7 +209,25 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("InvalidDownloadPageMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The operation has timed out..
+        /// </summary>
+        internal static string OperationTimedOutMessage {
+            get {
+                return ResourceManager.GetString("OperationTimedOutMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The remote server returned an error: ({0}) {1}..
+        /// </summary>
+        internal static string ServerErrorMessage {
+            get {
+                return ResourceManager.GetString("ServerErrorMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
@@ -255,7 +282,16 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("UpdateUnavailableMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} URL scheme isn&apos;t supported..
+        /// </summary>
+        internal static string UrlSchemeNotSupportedMessage {
+            get {
+                return ResourceManager.GetString("UrlSchemeNotSupportedMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>

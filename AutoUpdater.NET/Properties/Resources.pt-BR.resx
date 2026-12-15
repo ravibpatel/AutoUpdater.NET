@@ -167,4 +167,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>As informações de atualização assinadas devem incluir uma soma de verificação do arquivo de atualização.</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>A operação atingiu o tempo limite.</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>O servidor remoto retornou um erro: ({0}) {1}.</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>O servidor FTP não enviou {0}.</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>O esquema de URL {0} não é compatível.</value>
+  </data>
 </root>

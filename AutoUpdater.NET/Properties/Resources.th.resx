@@ -167,4 +167,16 @@
     <data name="ChecksumRequiredMessage" xml:space="preserve">
     <value>ข้อมูลการอัปเดตที่ลงนามแล้วต้องมีค่าตรวจสอบของไฟล์อัปเดต</value>
   </data>
+    <data name="OperationTimedOutMessage" xml:space="preserve">
+    <value>การดำเนินการหมดเวลา</value>
+  </data>
+    <data name="ServerErrorMessage" xml:space="preserve">
+    <value>เซิร์ฟเวอร์ระยะไกลส่งคืนข้อผิดพลาด: ({0}) {1}</value>
+  </data>
+    <data name="FtpFileNotSentMessage" xml:space="preserve">
+    <value>เซิร์ฟเวอร์ FTP ไม่ได้ส่ง {0}</value>
+  </data>
+    <data name="UrlSchemeNotSupportedMessage" xml:space="preserve">
+    <value>ไม่รองรับรูปแบบ URL {0}</value>
+  </data>
 </root>
