@@ -65,7 +65,7 @@
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="FluentFTP" Version="55.1.0" />
-        <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4370.26" />
+        <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     </ItemGroup>
     <ItemGroup>
         <None Include="..\README.md" Pack="true" PackagePath="docs\" Visible="false" />
