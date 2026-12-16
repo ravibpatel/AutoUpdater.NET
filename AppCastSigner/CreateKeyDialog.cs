@@ -8,9 +8,9 @@ namespace AppCastSigner;
 /// <summary>
 ///     Creates a new key pair and saves it as a password-protected private key and a public key file.
 /// </summary>
-public partial class CreateKeyForm : Form
+public partial class CreateKeyDialog : Form
 {
-    public CreateKeyForm()
+    public CreateKeyDialog()
     {
         InitializeComponent();
     }

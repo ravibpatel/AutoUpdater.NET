@@ -3,9 +3,9 @@ using System.Windows.Forms;
 
 namespace AutoUpdaterDotNET;
 
-internal partial class RemindLaterForm : Form
+internal partial class RemindLaterDialog : Form
 {
-    public RemindLaterForm(bool topMost)
+    public RemindLaterDialog(bool topMost)
     {
         InitializeComponent();
         TopMost = topMost;
@@ -13,7 +13,7 @@ internal partial class RemindLaterForm : Form
 
     public TimeSpan ReminderAfter { get; private set; }
 
-    private void RemindLaterFormLoad(object sender, EventArgs e)
+    private void RemindLaterDialogLoad(object sender, EventArgs e)
     {
         comboBoxRemindLater.SelectedIndex = 0;
         radioButtonYes.Checked = true;

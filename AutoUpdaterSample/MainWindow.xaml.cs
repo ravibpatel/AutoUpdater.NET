@@ -177,7 +177,7 @@ public partial class MainWindow
         // updater.AsMandatory(Mode.Forced);
 
         // Uncomment the following line to change AutoUpdater notification window size.
-        // updater.WithUpdateFormSize(new System.Drawing.Size(800, 600));
+        // updater.WithUpdateDialogSize(new System.Drawing.Size(800, 600));
 
         // Uncomment the following lines if you want to persist Remind Later and Skip values in a json file instead of a registry.
         // string jsonPath = Path.Combine(Environment.CurrentDirectory, "settings.json");

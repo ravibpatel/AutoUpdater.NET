@@ -1,6 +1,6 @@
 ﻿namespace AutoUpdaterDotNET
 {
-    partial class RemindLaterForm
+    partial class RemindLaterDialog
     {
         /// <summary>
         /// Required designer variable.
@@ -28,7 +28,7 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RemindLaterForm));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(RemindLaterDialog));
             this.labelTitle = new System.Windows.Forms.Label();
             this.pictureBoxIcon = new System.Windows.Forms.PictureBox();
             this.labelDescription = new System.Windows.Forms.Label();
@@ -113,7 +113,7 @@
             this.tableLayoutPanel.Controls.Add(this.buttonOK, 2, 4);
             this.tableLayoutPanel.Name = "tableLayoutPanel";
             // 
-            // RemindLaterForm
+            // RemindLaterDialog
             // 
             resources.ApplyResources(this, "$this");
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
@@ -121,10 +121,10 @@
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "RemindLaterForm";
+            this.Name = "RemindLaterDialog";
             this.ShowIcon = false;
             this.ShowInTaskbar = false;
-            this.Load += new System.EventHandler(this.RemindLaterFormLoad);
+            this.Load += new System.EventHandler(this.RemindLaterDialogLoad);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBoxIcon)).EndInit();
             this.tableLayoutPanel.ResumeLayout(false);
             this.tableLayoutPanel.PerformLayout();

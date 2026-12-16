@@ -243,6 +243,7 @@ Versions before 1.10.0 are set up with static fields, such as `AutoUpdater.AppTi
 | `RunUpdateAsAdmin = false` | `WithoutAdminRights()` |
 | `ShowSkipButton = false` | `WithoutSkipButton()` |
 | `ShowRemindLaterButton = false` | `WithoutRemindLaterButton()` |
+| `UpdateFormSize` | `WithUpdateDialogSize(size)` |
 | `SetOwner(owner)` | `WithOwner(owner)` |
 | `ApplicationExitEvent` | `OnApplicationExit(handler)` |
 | `CheckForUpdateEvent` | `OnCheckForUpdate(handler)` |
@@ -462,17 +463,17 @@ to clear the application directory before extracting the update file using the b
 updater.WithoutOldFiles();
 ````
 
-### Specify the size of the UpdateForm
+### Specify the size of the update dialog
 
-You can specify the size of the update form by using the below code.
+You can specify the size of the update dialog by using the below code.
 
 ````csharp
-updater.WithUpdateFormSize(new System.Drawing.Size(800, 600));
+updater.WithUpdateDialogSize(new System.Drawing.Size(800, 600));
 ````
 
-### Change Icon of the UpdateForm
+### Change Icon of the update dialog
 
-You can change the icon of the update form by using the below code. It assumes that you have an image resource named
+You can change the icon of the update dialog by using the below code. It assumes that you have an image resource named
 Icon in your project. The size of an icon file should be 64x64.
 
 ````csharp

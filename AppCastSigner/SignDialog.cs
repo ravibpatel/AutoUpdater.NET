@@ -10,9 +10,9 @@ namespace AppCastSigner;
 /// <summary>
 ///     Asks whether to sign an AppCast file, and loads the private key to sign it with.
 /// </summary>
-public partial class SignForm : Form
+public partial class SignDialog : Form
 {
-    public SignForm()
+    public SignDialog()
     {
         InitializeComponent();
     }
@@ -73,7 +73,7 @@ public partial class SignForm : Form
 
     private void ButtonNewKeyClick(object sender, EventArgs e)
     {
-        using var form = new CreateKeyForm();
+        using var form = new CreateKeyDialog();
         if (form.ShowDialog(this) == DialogResult.OK)
         {
             textBoxPrivateKey.Text = form.PrivateKeyPath;

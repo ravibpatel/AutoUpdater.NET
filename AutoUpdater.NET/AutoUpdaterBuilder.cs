@@ -512,14 +512,14 @@ public sealed partial class AutoUpdaterBuilder
         // A copy keeps the defaults read for this update, such as the title, out of this builder's later checks.
         args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
 
-        using var updateForm = new UpdateForm(args);
+        using var updateDialog = new UpdateDialog(args);
 
-        if (args.Settings.UpdateFormSize.HasValue)
+        if (args.Settings.UpdateDialogSize.HasValue)
         {
-            updateForm.Size = args.Settings.UpdateFormSize.Value;
+            updateDialog.Size = args.Settings.UpdateDialogSize.Value;
         }
 
-        DialogResult result = updateForm.ShowDialog(args.Settings.Owner);
+        DialogResult result = updateDialog.ShowDialog(args.Settings.Owner);
 
         // A forced update exits when the user closes the form, but not when the download page failed to open.
         if (result == DialogResult.OK || (args.Settings.Mandatory == Mode.Forced && result == DialogResult.Cancel))

@@ -75,7 +75,7 @@ public sealed partial class AutoUpdaterBuilder
     }
 
     internal bool TopMost { get; set; }
-    internal Size? UpdateFormSize { get; set; }
+    internal Size? UpdateDialogSize { get; set; }
     internal string UserAgent { get; set; }
 
     // Only the obsolete AutoUpdater.Synchronous sets this, as apps that want to wait for the check await StartAsync.
@@ -269,9 +269,9 @@ public sealed partial class AutoUpdaterBuilder
     /// <summary>
     ///     Sets the size of the update dialog.
     /// </summary>
-    public AutoUpdaterBuilder WithUpdateFormSize(Size updateFormSize)
+    public AutoUpdaterBuilder WithUpdateDialogSize(Size updateDialogSize)
     {
-        UpdateFormSize = updateFormSize;
+        UpdateDialogSize = updateDialogSize;
         return this;
     }
 

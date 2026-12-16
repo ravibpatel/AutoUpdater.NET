@@ -1,6 +1,6 @@
 namespace AppCastSigner
 {
-    partial class CreateKeyForm
+    partial class CreateKeyDialog
     {
         /// <summary>
         ///  Required designer variable.
@@ -29,7 +29,7 @@ namespace AppCastSigner
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CreateKeyForm));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CreateKeyDialog));
             tableLayoutPanel = new System.Windows.Forms.TableLayoutPanel();
             labelPassword = new System.Windows.Forms.Label();
             textBoxPassword = new System.Windows.Forms.TextBox();
@@ -174,7 +174,7 @@ namespace AppCastSigner
             // 
             errorProvider.ContainerControl = this;
             // 
-            // CreateKeyForm
+            // CreateKeyDialog
             // 
             AcceptButton = buttonCreate;
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -185,7 +185,7 @@ namespace AppCastSigner
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            Name = "CreateKeyForm";
+            Name = "CreateKeyDialog";
             ShowIcon = false;
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;

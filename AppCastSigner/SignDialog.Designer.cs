@@ -1,6 +1,6 @@
 namespace AppCastSigner
 {
-    partial class SignForm
+    partial class SignDialog
     {
         /// <summary>
         ///  Required designer variable.
@@ -221,7 +221,7 @@ namespace AppCastSigner
             // 
             errorProvider.ContainerControl = this;
             // 
-            // SignForm
+            // SignDialog
             // 
             AcceptButton = buttonSign;
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -231,7 +231,7 @@ namespace AppCastSigner
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            Name = "SignForm";
+            Name = "SignDialog";
             ShowIcon = false;
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;

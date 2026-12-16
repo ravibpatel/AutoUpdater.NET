@@ -1,6 +1,6 @@
 namespace AppCastSigner
 {
-    partial class PublicKeyForm
+    partial class PublicKeyDialog
     {
         /// <summary>
         ///  Required designer variable.
@@ -113,7 +113,7 @@ namespace AppCastSigner
             timerCopied.Interval = 500;
             timerCopied.Tick += TimerCopiedTick;
             // 
-            // PublicKeyForm
+            // PublicKeyDialog
             // 
             AcceptButton = buttonOK;
             AutoScaleDimensions = new System.Drawing.SizeF(96F, 96F);
@@ -124,7 +124,7 @@ namespace AppCastSigner
             FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
-            Name = "PublicKeyForm";
+            Name = "PublicKeyDialog";
             ShowIcon = false;
             ShowInTaskbar = false;
             StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;

@@ -2,7 +2,7 @@
 
 namespace AutoUpdaterDotNET
 {
-    sealed partial class UpdateForm
+    sealed partial class UpdateDialog
     {
         /// <summary>
         /// Required designer variable.
@@ -30,7 +30,7 @@ namespace AutoUpdaterDotNET
         /// </summary>
         private void InitializeComponent()
         {
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UpdateForm));
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(UpdateDialog));
             this.webBrowser = new System.Windows.Forms.WebBrowser();
             this.labelUpdate = new System.Windows.Forms.Label();
             this.labelDescription = new System.Windows.Forms.Label();
@@ -106,7 +106,7 @@ namespace AutoUpdaterDotNET
             this.webView2.Name = "webView2";
             this.webView2.ZoomFactor = 1D;
             // 
-            // UpdateForm
+            // UpdateDialog
             // 
             this.AcceptButton = this.buttonUpdate;
             resources.ApplyResources(this, "$this");
@@ -123,8 +123,8 @@ namespace AutoUpdaterDotNET
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
-            this.Name = "UpdateForm";
-            this.Load += new System.EventHandler(this.UpdateFormLoad);
+            this.Name = "UpdateDialog";
+            this.Load += new System.EventHandler(this.UpdateDialogLoad);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBoxIcon)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.webView2)).EndInit();
             this.ResumeLayout(false);

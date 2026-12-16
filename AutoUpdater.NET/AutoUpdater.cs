@@ -204,7 +204,7 @@ public static class AutoUpdater
     /// <summary>
     ///     Set this if you want the default update form to have a different size.
     /// </summary>
-    [Obsolete("Use AutoUpdater.Create(appCastUrl).WithUpdateFormSize() instead.")]
+    [Obsolete("Use AutoUpdater.Create(appCastUrl).WithUpdateDialogSize() instead.")]
     public static Size? UpdateFormSize = null;
 
     /// <summary>
@@ -344,7 +344,7 @@ public static class AutoUpdater
             ShowSkipButton = ShowSkipButton,
             Synchronous = Synchronous,
             TopMost = TopMost,
-            UpdateFormSize = UpdateFormSize,
+            UpdateDialogSize = UpdateFormSize,
             ApplicationExitEvent = ApplicationExitEvent,
             CheckForUpdateEvent = CheckForUpdateEvent,
             ParseUpdateInfoEvent = ParseUpdateInfoEvent

@@ -197,7 +197,7 @@ public partial class MainForm : Form
     // Returns false when the user closes the dialog. The key is null when the user skips signing.
     private bool AskToSign(out ECDsa key)
     {
-        using var form = new SignForm();
+        using var form = new SignDialog();
         form.PrivateKeyPath = _privateKeyPath;
         form.Password = _password;
         DialogResult result = form.ShowDialog(this);
@@ -256,7 +256,7 @@ public partial class MainForm : Form
         }
         else
         {
-            using var form = new PublicKeyForm(KeyFile.GetPublicKey(key));
+            using var form = new PublicKeyDialog(KeyFile.GetPublicKey(key));
             form.ShowDialog(this);
         }
 

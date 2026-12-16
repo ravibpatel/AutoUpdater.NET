@@ -10,18 +10,18 @@ using ZipExtractor.Properties;
 
 namespace ZipExtractor;
 
-public partial class FormMain : Form
+public partial class MainForm : Form
 {
     private readonly CancellationTokenSource _cancellation = new();
     private readonly StringBuilder _logBuilder = new();
     private BackgroundWorker _backgroundWorker;
 
-    public FormMain()
+    public MainForm()
     {
         InitializeComponent();
     }
 
-    private void FormMain_Shown(object sender, EventArgs e)
+    private void MainForm_Shown(object sender, EventArgs e)
     {
         string zipPath = null;
         string extractionPath = null;
@@ -226,7 +226,7 @@ public partial class FormMain : Form
         return dialogResult == DialogResult.Retry;
     }
 
-    private void FormMain_FormClosing(object sender, FormClosingEventArgs e)
+    private void MainForm_FormClosing(object sender, FormClosingEventArgs e)
     {
         // Alt+F4 still closes a form that has no control box. Closing ZipExtractor during extraction
         // would leave the app half updated.

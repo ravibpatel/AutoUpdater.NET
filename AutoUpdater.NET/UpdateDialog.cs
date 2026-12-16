@@ -16,13 +16,13 @@ using static System.Reflection.Assembly;
 
 namespace AutoUpdaterDotNET;
 
-internal sealed partial class UpdateForm : Form
+internal sealed partial class UpdateDialog : Form
 {
     private readonly UpdateInfoEventArgs _args;
 
     private readonly AutoUpdaterBuilder _settings;
 
-    public UpdateForm(UpdateInfoEventArgs args)
+    public UpdateDialog(UpdateInfoEventArgs args)
     {
         _args = args;
         _settings = args.Settings;
@@ -38,7 +38,7 @@ internal sealed partial class UpdateForm : Form
 
         buttonSkip.Visible = _settings.ShowSkipButton;
         buttonRemindLater.Visible = _settings.ShowRemindLaterButton;
-        var resources = new ComponentResourceManager(typeof(UpdateForm));
+        var resources = new ComponentResourceManager(typeof(UpdateDialog));
         // The key is an interpolated string because Rider reports the plain "$this.Text" literal as ambiguous.
         Text = string.Format(resources.GetString($"$this.Text", CultureInfo.CurrentCulture)!,
             _settings.AppTitle, _args.CurrentVersion);
@@ -259,7 +259,7 @@ internal sealed partial class UpdateForm : Form
         }
     }
 
-    private void UpdateFormLoad(object sender, EventArgs e)
+    private void UpdateDialogLoad(object sender, EventArgs e)
     {
         var labelSize = new Size(webBrowser.Width, 0);
         labelDescription.MaximumSize = labelUpdate.MaximumSize = labelSize;
@@ -320,13 +320,13 @@ internal sealed partial class UpdateForm : Form
 
         if (reminderAfter == null)
         {
-            using var remindLaterForm = new RemindLaterForm(_settings.TopMost);
-            DialogResult dialogResult = remindLaterForm.ShowDialog(this);
+            using var remindLaterDialog = new RemindLaterDialog(_settings.TopMost);
+            DialogResult dialogResult = remindLaterDialog.ShowDialog(this);
 
             switch (dialogResult)
             {
                 case DialogResult.OK:
-                    reminderAfter = remindLaterForm.ReminderAfter;
+                    reminderAfter = remindLaterDialog.ReminderAfter;
                     break;
                 case DialogResult.Abort:
                     ButtonUpdateClick(sender, e);

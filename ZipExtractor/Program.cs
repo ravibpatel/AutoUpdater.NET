@@ -30,7 +30,7 @@ internal static class Program
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
-        Application.Run(new FormMain());
+        Application.Run(new MainForm());
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

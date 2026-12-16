@@ -8,9 +8,9 @@ namespace AppCastSigner;
 /// <summary>
 ///     Confirms that a file is signed and saved, and shows the public key to copy into the app.
 /// </summary>
-public partial class PublicKeyForm : Form
+public partial class PublicKeyDialog : Form
 {
-    public PublicKeyForm(string publicKey)
+    public PublicKeyDialog(string publicKey)
     {
         InitializeComponent();
         textBoxPublicKey.Text = publicKey;

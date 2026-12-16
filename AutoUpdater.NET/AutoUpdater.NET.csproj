@@ -134,131 +134,131 @@
         <EmbeddedResource Update="DownloadUpdateDialog.zh-TW.resx">
             <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.ar.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.ar.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.cs.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.cs.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.da.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.da.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.de.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.de.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.es.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.es.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.fr.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.fr.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.it.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.it.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.ja-JP.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.ja-JP.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.ko.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.ko.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.lv.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.lv.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.nl.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.nl.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.pt.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.pt.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.pl.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.pl.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.pt-BR.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.pt-BR.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.ru.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.ru.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.sk.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.sk.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.sv.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.sv.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.th.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.th.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.tr.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.tr.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.zh.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.zh.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterForm.zh-TW.resx">
-            <DependentUpon>RemindLaterForm.cs</DependentUpon>
+        <EmbeddedResource Update="RemindLaterDialog.zh-TW.resx">
+            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.da.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.da.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.de.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.de.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.es.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.es.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.fr.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.fr.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.it.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.it.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.ja-JP.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.ja-JP.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.ko.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.ko.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.lv.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.lv.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.nl.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.nl.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.pl.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.pl.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.pt-BR.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.pt-BR.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.pt.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.pt.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.ru.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.ru.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.sk.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.sk.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.ar.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.ar.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.cs.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.cs.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.th.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.th.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.sv.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.sv.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.tr.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.tr.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.zh.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.zh.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
-        <EmbeddedResource Update="UpdateForm.zh-TW.resx">
-            <DependentUpon>UpdateForm.cs</DependentUpon>
+        <EmbeddedResource Update="UpdateDialog.zh-TW.resx">
+            <DependentUpon>UpdateDialog.cs</DependentUpon>
         </EmbeddedResource>
     </ItemGroup>
 </Project>
