@@ -8,8 +8,8 @@ namespace AutoUpdaterDotNET;
 public interface IAuthentication
 {
     /// <summary>
-    ///     Apply the authentication to the handler of the HTTP client that uses it. The client is reused, so this runs
-    ///     only once, before the client sends its first request.
+    ///     Apply the authentication to the handler of the HTTP client that uses it. Each download gets its own client,
+    ///     so this runs once before each download.
     /// </summary>
     /// <param name="handler">Handler to set up, for authentication that uses credentials.</param>
     void ApplyToHandler(HttpClientHandler handler);

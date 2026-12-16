@@ -5,7 +5,7 @@ namespace AutoUpdaterDotNET.Tests;
 /// <summary>
 ///     Keeps the skipped version and the reminder in memory.
 /// </summary>
-internal sealed class FakePersistenceProvider : IPersistenceProvider
+internal sealed class FakeStorage : IUpdaterStorage
 {
     public Version SkippedVersion { get; set; }
 

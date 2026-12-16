@@ -7,7 +7,6 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Security;
 using System.Net.Sockets;
-using System.Runtime.CompilerServices;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Threading;
@@ -23,14 +22,8 @@ namespace AutoUpdaterDotNET;
 /// <summary>
 ///     Downloads the AppCast and the update over HTTP(S) or FTP(S), or from a file URL.
 /// </summary>
-internal sealed class Downloader(IAuthentication authentication)
+internal sealed class Downloader(AutoUpdaterBuilder settings, IAuthentication authentication)
 {
-    // A handler's settings can't change after its first request, so each authentication object gets its own client.
-    // The table holds its keys weakly, so a client goes away with the authentication object it was made for.
-    private static readonly ConditionalWeakTable<object, HttpClient> HttpClients = new();
-
-    private static readonly object NoAuthentication = new();
-
     /// <summary>
     ///     URL of the last download after any redirects.
     /// </summary>
@@ -120,7 +113,9 @@ internal sealed class Downloader(IAuthentication authentication)
         IProgress<(long BytesReceived, long TotalBytes)> progress, HttpCompletionOption completionOption,
         CancellationToken token)
     {
-        HttpClient client = GetHttpClient(authentication);
+        // A client per download uses the builder's current proxy and certificate callback. An updater downloads too
+        // rarely to need a shared one.
+        using HttpClient client = CreateHttpClient();
 
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
 
@@ -128,9 +123,9 @@ internal sealed class Downloader(IAuthentication authentication)
         request.Headers.CacheControl = new CacheControlHeaderValue { NoCache = true, NoStore = true };
         request.Headers.Pragma.Add(new NameValueHeaderValue("no-cache"));
 
-        if (!string.IsNullOrEmpty(AutoUpdater.HttpUserAgent))
+        if (!string.IsNullOrEmpty(settings.UserAgent))
         {
-            request.Headers.TryAddWithoutValidation("User-Agent", AutoUpdater.HttpUserAgent);
+            request.Headers.TryAddWithoutValidation("User-Agent", settings.UserAgent);
         }
 
         authentication?.ApplyToRequest(request);
@@ -164,31 +159,12 @@ internal sealed class Downloader(IAuthentication authentication)
             .ConfigureAwait(false);
     }
 
-    private static HttpClient GetHttpClient(IAuthentication authentication)
-    {
-        object key = authentication ?? NoAuthentication;
-
-        // GetValue could create two clients when two threads ask at once, but ApplyToHandler must only run once.
-        lock (HttpClients)
-        {
-            if (HttpClients.TryGetValue(key, out HttpClient client))
-            {
-                return client;
-            }
-
-            client = CreateHttpClient(authentication);
-            HttpClients.Add(key, client);
-            return client;
-        }
-    }
-
-    private static HttpClient CreateHttpClient(IAuthentication authentication)
+    private HttpClient CreateHttpClient()
     {
         var handler = new HttpClientHandler();
 
         // WebClient used WebRequest.DefaultWebProxy, where null means no proxy, but .NET Core's HttpClient ignores it.
-        // The proxy is only read here, so later changes to it don't reach this client.
-        IWebProxy proxy = AutoUpdater.Proxy ?? WebRequest.DefaultWebProxy;
+        IWebProxy proxy = settings.Proxy ?? WebRequest.DefaultWebProxy;
         if (proxy == null)
         {
             handler.UseProxy = false;
@@ -207,9 +183,9 @@ internal sealed class Downloader(IAuthentication authentication)
 #endif
 
         // On .NET Framework, setting this would bypass ServicePointManager's callback.
-        // It's only set when the app gives a callback, and like the proxy, the callback is only read here.
+        // It's only set when the app gives a callback.
         Func<Uri, X509Certificate2, X509Chain, SslPolicyErrors, bool> validate =
-            AutoUpdater.ServerCertificateValidationCallback;
+            settings.CertificateValidationCallback;
         if (validate != null)
         {
             handler.ServerCertificateCustomValidationCallback = (request, certificate, chain, errors) =>
@@ -218,11 +194,11 @@ internal sealed class Downloader(IAuthentication authentication)
 
         authentication?.ApplyToHandler(handler);
 
-        // A proxy that scans an update can hold back the headers for minutes, so only DownloadData limits that wait.
+        // Each request limits its waits with its own tokens, so the client's own timeout is turned off.
         return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
     }
 
-    private static async Task DownloadOverFtpAsync(Uri uri, Stream destination,
+    private async Task DownloadOverFtpAsync(Uri uri, Stream destination,
         IProgress<(long BytesReceived, long TotalBytes)> progress, CancellationToken token)
     {
         NetworkCredential credentials = GetFtpCredentials(uri);
@@ -255,7 +231,7 @@ internal sealed class Downloader(IAuthentication authentication)
         // Without a handler, FluentFTP accepts only a certificate without errors. A data connection that presents the
         // control connection's certificate is accepted without asking again.
         Func<Uri, X509Certificate2, X509Chain, SslPolicyErrors, bool> validate =
-            AutoUpdater.ServerCertificateValidationCallback;
+            settings.CertificateValidationCallback;
         if (validate != null)
         {
             client.ValidateCertificate += (_, e) =>
@@ -292,9 +268,9 @@ internal sealed class Downloader(IAuthentication authentication)
         throw new WebException(string.Format(Resources.FtpFileNotSentMessage, path));
     }
 
-    private static NetworkCredential GetFtpCredentials(Uri uri)
+    private NetworkCredential GetFtpCredentials(Uri uri)
     {
-        NetworkCredential credentials = AutoUpdater.FtpCredentials;
+        NetworkCredential credentials = settings.FtpCredentials;
 
         if (credentials == null && uri.UserInfo.Length > 0)
         {

@@ -13,7 +13,7 @@ internal sealed class TestKey : IDisposable
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP384);
 
     /// <summary>
-    ///     The public key in the form AutoUpdater.PublicKey expects: Base64 of the point's X and Y coordinates.
+    ///     The public key in the form WithPublicKey expects: Base64 of the point's X and Y coordinates.
     /// </summary>
     public string PublicKey
     {

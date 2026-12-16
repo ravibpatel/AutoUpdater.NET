@@ -120,7 +120,7 @@ public class KeyFileTests
         server.Responses[$"/{AppCastName}"] = FakeHttpServer.Ok(KeyFile.Sign(Encoding.UTF8.GetBytes(
             $"<item><version>{Version}</version><url>https://example.com/update.zip</url>" +
             $"<checksum>{Checksum}</checksum></item>"), key));
-        AutoUpdater.PublicKey = KeyFile.GetPublicKey(key);
+        settings.Builder.WithPublicKey(KeyFile.GetPublicKey(key));
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl($"/{AppCastName}"));
 

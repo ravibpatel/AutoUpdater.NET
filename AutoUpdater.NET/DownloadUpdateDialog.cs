@@ -22,6 +22,8 @@ internal partial class DownloadUpdateDialog : Form
 
     private readonly CancellationTokenSource _cancellation = new();
 
+    private readonly AutoUpdaterBuilder _settings;
+
     private Downloader _downloader;
 
     private DateTime _startedAt;
@@ -31,16 +33,16 @@ internal partial class DownloadUpdateDialog : Form
     public DownloadUpdateDialog(UpdateInfoEventArgs args)
     {
         InitializeComponent();
-        TopMost = AutoUpdater.TopMost;
+        _args = args;
+        _settings = args.Settings;
+        TopMost = _settings.TopMost;
 
-        if (AutoUpdater.Icon != null)
+        if (_settings.Icon != null)
         {
-            Icon = Utils.CreateIcon(AutoUpdater.Icon);
+            Icon = Utils.CreateIcon(_settings.Icon);
         }
 
-        _args = args;
-
-        if (AutoUpdater.Mandatory && AutoUpdater.UpdateMode == Mode.ForcedDownload)
+        if (_settings.Mandatory == Mode.ForcedDownload)
         {
             ControlBox = false;
         }
@@ -49,8 +51,8 @@ internal partial class DownloadUpdateDialog : Form
     private async void DownloadUpdateDialogLoad(object sender, EventArgs e)
     {
         // The download doesn't start without a checksum, because the signature covers the update file only through it.
-        // CheckUpdate allows no checksum for OpenDownloadPage, but a CheckForUpdateEvent handler can still download.
-        if (!string.IsNullOrEmpty(AutoUpdater.PublicKey) && string.IsNullOrWhiteSpace(_args.CheckSum?.Value))
+        // CheckUpdate allows no checksum for OpenDownloadPage, but an OnCheckForUpdate handler can still download.
+        if (!string.IsNullOrEmpty(_settings.PublicKey) && string.IsNullOrWhiteSpace(_args.CheckSum?.Value))
         {
             MessageBox.Show(this, Resources.ChecksumRequiredMessage, typeof(CryptographicException).ToString(),
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -67,20 +69,20 @@ internal partial class DownloadUpdateDialog : Form
         {
             var uri = new Uri(_args.DownloadURL);
 
-            if (string.IsNullOrEmpty(AutoUpdater.DownloadPath))
+            if (string.IsNullOrEmpty(_settings.DownloadPath))
             {
                 _tempFile = Path.GetTempFileName();
             }
             else
             {
-                _tempFile = Path.Combine(AutoUpdater.DownloadPath, $"{Guid.NewGuid().ToString()}.tmp");
-                if (!Directory.Exists(AutoUpdater.DownloadPath))
+                _tempFile = Path.Combine(_settings.DownloadPath, $"{Guid.NewGuid().ToString()}.tmp");
+                if (!Directory.Exists(_settings.DownloadPath))
                 {
-                    Directory.CreateDirectory(AutoUpdater.DownloadPath);
+                    Directory.CreateDirectory(_settings.DownloadPath);
                 }
             }
 
-            _downloader = new Downloader(AutoUpdater.BasicAuthDownload);
+            _downloader = new Downloader(_settings, _settings.DownloadAuthentication);
 
             var progress = new Progress<(long BytesReceived, long TotalBytes)>(OnDownloadProgressChanged);
             await _downloader.DownloadFileAsync(uri, _tempFile, progress, _cancellation.Token);
@@ -174,9 +176,9 @@ internal partial class DownloadUpdateDialog : Form
 
             string tempPath =
                 Path.Combine(
-                    string.IsNullOrEmpty(AutoUpdater.DownloadPath)
+                    string.IsNullOrEmpty(_settings.DownloadPath)
                         ? Path.GetTempPath()
-                        : AutoUpdater.DownloadPath,
+                        : _settings.DownloadPath,
                     GetFileName(_downloader.ContentDisposition, _downloader.ResponseUri));
 
             if (File.Exists(tempPath))
@@ -218,15 +220,15 @@ internal partial class DownloadUpdateDialog : Form
                 string extractionPath = Path.GetDirectoryName(currentExe);
 
                 if (string.IsNullOrWhiteSpace(updatedExe) &&
-                    !string.IsNullOrWhiteSpace(AutoUpdater.ExecutablePath))
+                    !string.IsNullOrWhiteSpace(_settings.ExecutablePath))
                 {
-                    updatedExe = AutoUpdater.ExecutablePath;
+                    updatedExe = _settings.ExecutablePath;
                 }
 
-                if (!string.IsNullOrWhiteSpace(AutoUpdater.InstallationPath) &&
-                    Directory.Exists(AutoUpdater.InstallationPath))
+                if (!string.IsNullOrWhiteSpace(_settings.InstallationPath) &&
+                    Directory.Exists(_settings.InstallationPath))
                 {
-                    extractionPath = AutoUpdater.InstallationPath;
+                    extractionPath = _settings.InstallationPath;
                 }
 
                 processStartInfo = new ProcessStartInfo
@@ -251,7 +253,7 @@ internal partial class DownloadUpdateDialog : Form
                     arguments.Add(updatedExe);
                 }
 
-                if (AutoUpdater.ClearAppDirectory)
+                if (_settings.ClearAppDirectory)
                 {
                     arguments.Add("--clear");
                 }
@@ -259,7 +261,7 @@ internal partial class DownloadUpdateDialog : Form
                 // When the running application is not elevated but ZipExtractor will be elevated
                 // (because RunUpdateAsAdmin is enabled), ask ZipExtractor to relaunch the updated
                 // application unelevated so it does not inherit ZipExtractor's elevated token.
-                if (AutoUpdater.RunUpdateAsAdmin && !IsRunningElevated())
+                if (_settings.RunUpdateAsAdmin && !IsRunningElevated())
                 {
                     arguments.Add("--relaunch-unelevated");
                 }
@@ -292,7 +294,7 @@ internal partial class DownloadUpdateDialog : Form
                 }
             }
 
-            if (AutoUpdater.RunUpdateAsAdmin)
+            if (_settings.RunUpdateAsAdmin)
             {
                 processStartInfo.Verb = "runas";
             }

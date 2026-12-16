@@ -25,9 +25,9 @@ public class AllSourcesTests
         using var settings = new AutoUpdaterSettings();
         using var source = new UpdateSource(kind);
         string appCastUrl = source.Publish(AppCastName, Encoding.UTF8.GetBytes(AppCast));
-        AutoUpdater.BasicAuthXML = source.Authentication;
-        AutoUpdater.ServerCertificateValidationCallback = TestCertificate.Trust;
-        AutoUpdater.InstalledVersion = new Version(1, 0, 0, 0);
+        settings.Builder.WithAppCastAuthentication(source.Authentication)
+            .OnCertificateValidation(TestCertificate.Trust)
+            .WithInstalledVersion(new Version(1, 0, 0, 0));
 
         UpdateInfoEventArgs report = settings.Check(appCastUrl);
 
@@ -39,13 +39,12 @@ public class AllSourcesTests
     [MemberData(nameof(UpdateSource.Kinds), MemberType = typeof(UpdateSource))]
     public async Task DownloadFileAsync_UpdateFromSource_WritesFile(string kind)
     {
-        using var settings = new AutoUpdaterSettings();
         using var source = new UpdateSource(kind);
         using var folder = new TempFolder();
         string url = source.Publish(UpdateFileName, UpdateFile);
         string path = folder.GetPath(UpdateFileName);
-        AutoUpdater.ServerCertificateValidationCallback = TestCertificate.Trust;
-        var downloader = new Downloader(source.Authentication);
+        AutoUpdaterBuilder settings = new AutoUpdaterBuilder().OnCertificateValidation(TestCertificate.Trust);
+        var downloader = new Downloader(settings, source.Authentication);
 
         await downloader.DownloadFileAsync(new Uri(url), path, null, TestContext.Current.CancellationToken);
 

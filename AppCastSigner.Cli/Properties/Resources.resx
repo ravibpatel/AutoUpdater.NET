@@ -149,7 +149,7 @@ Options:
 Questions are asked at a terminal and answered with y or n. Without a terminal, such as in CI or under an
 AI agent, the answer is no unless --force is given.
 
-On success, the public key is printed. Apps need it in AutoUpdater.PublicKey to check the signature.
+On success, the public key is printed. Apps pass it to WithPublicKey to check the signature.
 The exit code is 0 on success and 1 otherwise. Questions and errors go to standard error.</value>
   </data>
     <data name="UnknownArgumentMessage" xml:space="preserve">

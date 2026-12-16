@@ -20,34 +20,37 @@ internal sealed partial class UpdateForm : Form
 {
     private readonly UpdateInfoEventArgs _args;
 
+    private readonly AutoUpdaterBuilder _settings;
+
     public UpdateForm(UpdateInfoEventArgs args)
     {
         _args = args;
+        _settings = args.Settings;
         InitializeComponent();
         InitializeBrowserControl();
-        TopMost = AutoUpdater.TopMost;
+        TopMost = _settings.TopMost;
 
-        if (AutoUpdater.Icon != null)
+        if (_settings.Icon != null)
         {
-            pictureBoxIcon.Image = AutoUpdater.Icon;
-            Icon = Utils.CreateIcon(AutoUpdater.Icon);
+            pictureBoxIcon.Image = _settings.Icon;
+            Icon = Utils.CreateIcon(_settings.Icon);
         }
 
-        buttonSkip.Visible = AutoUpdater.ShowSkipButton;
-        buttonRemindLater.Visible = AutoUpdater.ShowRemindLaterButton;
+        buttonSkip.Visible = _settings.ShowSkipButton;
+        buttonRemindLater.Visible = _settings.ShowRemindLaterButton;
         var resources = new ComponentResourceManager(typeof(UpdateForm));
         // The key is an interpolated string because Rider reports the plain "$this.Text" literal as ambiguous.
         Text = string.Format(resources.GetString($"$this.Text", CultureInfo.CurrentCulture)!,
-            AutoUpdater.AppTitle, _args.CurrentVersion);
+            _settings.AppTitle, _args.CurrentVersion);
         labelUpdate.Text = string.Format(
             resources.GetString($"{nameof(labelUpdate)}.Text", CultureInfo.CurrentCulture)!,
-            AutoUpdater.AppTitle
+            _settings.AppTitle
         );
         labelDescription.Text =
             string.Format(resources.GetString($"{nameof(labelDescription)}.Text", CultureInfo.CurrentCulture)!,
-                AutoUpdater.AppTitle, _args.CurrentVersion, _args.InstalledVersion);
+                _settings.AppTitle, _args.CurrentVersion, _args.InstalledVersion);
 
-        if (AutoUpdater.Mandatory && AutoUpdater.UpdateMode == Mode.Forced)
+        if (_settings.Mandatory == Mode.Forced)
         {
             ControlBox = false;
         }
@@ -131,7 +134,7 @@ internal sealed partial class UpdateForm : Form
         catch (Exception e)
         {
             // Closing the form while WebView2 is still starting aborts its initialization, which isn't an error.
-            if (AutoUpdater.ReportErrors && !IsDisposed)
+            if (_settings.ReportErrors && !IsDisposed)
             {
                 MessageBox.Show(this, e.Message, e.GetType().ToString(), MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
@@ -144,7 +147,7 @@ internal sealed partial class UpdateForm : Form
         if (!e.IsSuccess)
         {
             // Closing the form while WebView2 is still starting aborts its initialization, which isn't an error.
-            if (AutoUpdater.ReportErrors && !IsDisposed)
+            if (_settings.ReportErrors && !IsDisposed)
             {
                 MessageBox.Show(this, e.InitializationException.Message, e.InitializationException.GetType().ToString(),
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -156,11 +159,11 @@ internal sealed partial class UpdateForm : Form
         webView2.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
         webView2.CoreWebView2.Settings.IsStatusBarEnabled = false;
         webView2.CoreWebView2.Settings.AreDevToolsEnabled = Debugger.IsAttached;
-        webView2.CoreWebView2.Settings.UserAgent = AutoUpdater.GetUserAgent();
+        webView2.CoreWebView2.Settings.UserAgent = _settings.GetUserAgent();
         webView2.CoreWebView2.Profile.ClearBrowsingDataAsync();
         webView2.Show();
         webView2.BringToFront();
-        if (AutoUpdater.BasicAuthChangeLog is BasicAuthentication basicAuthentication &&
+        if (_settings.ChangelogAuthentication is BasicAuthentication basicAuthentication &&
             Uri.TryCreate(_args.ChangelogURL, UriKind.Absolute, out Uri changelogUri))
         {
             webView2.CoreWebView2.BasicAuthenticationRequested += delegate(
@@ -190,7 +193,7 @@ internal sealed partial class UpdateForm : Form
 
         // BasicAuthentication is answered above. Other authentication, such as CustomAuthentication, only adds
         // headers, so they're sent with the changelog request, as WebBrowser does.
-        string headers = AutoUpdater.BasicAuthChangeLog is BasicAuthentication ? null : GetAuthenticationHeaders();
+        string headers = _settings.ChangelogAuthentication is BasicAuthentication ? null : GetAuthenticationHeaders();
         if (string.IsNullOrEmpty(headers))
         {
             webView2.CoreWebView2.Navigate(_args.ChangelogURL);
@@ -208,12 +211,12 @@ internal sealed partial class UpdateForm : Form
     private string GetAuthenticationHeaders()
     {
         // On .NET Framework, HttpRequestMessage rejects file and FTP URLs, so those get no headers.
-        if (AutoUpdater.BasicAuthChangeLog != null
+        if (_settings.ChangelogAuthentication != null
             && Uri.TryCreate(_args.ChangelogURL, UriKind.Absolute, out Uri changelogUri)
             && (changelogUri.Scheme == Uri.UriSchemeHttp || changelogUri.Scheme == Uri.UriSchemeHttps))
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, changelogUri);
-            AutoUpdater.BasicAuthChangeLog.ApplyToRequest(request);
+            _settings.ChangelogAuthentication.ApplyToRequest(request);
             return string.Join("\r\n",
                 request.Headers.Select(header => $"{header.Key}: {string.Join(", ", header.Value)}"));
         }
@@ -264,12 +267,12 @@ internal sealed partial class UpdateForm : Form
 
     private void ButtonUpdateClick(object sender, EventArgs e)
     {
-        if (AutoUpdater.OpenDownloadPage)
+        if (_settings.OpenDownloadPage)
         {
             // The Windows shell would just as readily run a file path, a UNC path or another protocol handler, so an
             // unsigned URL is only opened if it leads to a web page or a Store page.
             if (Uri.TryCreate(_args.DownloadURL, UriKind.Absolute, out Uri downloadUri) &&
-                (!string.IsNullOrEmpty(AutoUpdater.PublicKey) ||
+                (!string.IsNullOrEmpty(_settings.PublicKey) ||
                  downloadUri.Scheme is "https" or "http" or "ms-windows-store"))
             {
                 try
@@ -292,13 +295,13 @@ internal sealed partial class UpdateForm : Form
                     Resources.InvalidDownloadPageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
 
-            // Another click would most likely fail the same way, so the form closes. Abort tells ShowUpdateForm not to
+            // Another click would most likely fail the same way, so the form closes. Abort tells ShowUpdateDialog not to
             // exit a forced update, because the user would otherwise be locked out until the XML file is fixed.
             DialogResult = DialogResult.Abort;
         }
         else
         {
-            if (AutoUpdater.DownloadUpdate(_args))
+            if (_settings.DownloadUpdate(_args))
             {
                 DialogResult = DialogResult.OK;
             }
@@ -307,21 +310,23 @@ internal sealed partial class UpdateForm : Form
 
     private void ButtonSkipClick(object sender, EventArgs e)
     {
-        AutoUpdater.PersistenceProvider.SetSkippedVersion(new Version(_args.CurrentVersion));
+        _settings.Storage.SetSkippedVersion(new Version(_args.CurrentVersion));
     }
 
     private void ButtonRemindLaterClick(object sender, EventArgs e)
     {
-        if (AutoUpdater.LetUserSelectRemindLater)
+        // The user's choice isn't kept in the settings, so the check that the reminder starts asks again.
+        TimeSpan? reminderAfter = _settings.ReminderAfter;
+
+        if (reminderAfter == null)
         {
-            using var remindLaterForm = new RemindLaterForm();
+            using var remindLaterForm = new RemindLaterForm(_settings.TopMost);
             DialogResult dialogResult = remindLaterForm.ShowDialog(this);
 
             switch (dialogResult)
             {
                 case DialogResult.OK:
-                    AutoUpdater.RemindLaterTimeSpan = remindLaterForm.RemindLaterFormat;
-                    AutoUpdater.RemindLaterAt = remindLaterForm.RemindLaterAt;
+                    reminderAfter = remindLaterForm.ReminderAfter;
                     break;
                 case DialogResult.Abort:
                     ButtonUpdateClick(sender, e);
@@ -331,24 +336,13 @@ internal sealed partial class UpdateForm : Form
             }
         }
 
-        AutoUpdater.PersistenceProvider.SetSkippedVersion(null);
+        _settings.Storage.SetSkippedVersion(null);
 
-        DateTime remindLaterDateTime = AutoUpdater.RemindLaterTimeSpan switch
-        {
-            RemindLaterFormat.Days => DateTime.Now + TimeSpan.FromDays(AutoUpdater.RemindLaterAt),
-            RemindLaterFormat.Hours => DateTime.Now + TimeSpan.FromHours(AutoUpdater.RemindLaterAt),
-            RemindLaterFormat.Minutes => DateTime.Now + TimeSpan.FromMinutes(AutoUpdater.RemindLaterAt),
-            _ => DateTime.Now
-        };
+        DateTime remindLaterDateTime = DateTime.Now + reminderAfter.Value;
 
-        AutoUpdater.PersistenceProvider.SetRemindLater(remindLaterDateTime);
-        AutoUpdater.SetTimer(remindLaterDateTime);
+        _settings.Storage.SetRemindLater(remindLaterDateTime);
+        _settings.SetTimer(remindLaterDateTime);
 
         DialogResult = DialogResult.Cancel;
-    }
-
-    private void UpdateForm_FormClosed(object sender, FormClosedEventArgs e)
-    {
-        AutoUpdater.Running = false;
     }
 }

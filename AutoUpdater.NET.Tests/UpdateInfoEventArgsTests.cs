@@ -62,9 +62,8 @@ public class UpdateInfoEventArgsTests
     [InlineData("https://cdn.example.com/update.zip", "https://cdn.example.com/update.zip")]
     public void DownloadURL_RelativeOrAbsoluteUrl_ResolvesAgainstAppCastUrl(string url, string expected)
     {
-        using var settings = new AutoUpdaterSettings();
-        AutoUpdater.BaseUri = new Uri(AppCastUrl);
-        var updateInfo = new UpdateInfoEventArgs { DownloadURL = url };
+        var settings = new AutoUpdaterBuilder { BaseUri = new Uri(AppCastUrl) };
+        var updateInfo = new UpdateInfoEventArgs { DownloadURL = url, Settings = settings };
 
         string downloadUrl = updateInfo.DownloadURL;
 
@@ -74,9 +73,8 @@ public class UpdateInfoEventArgsTests
     [Fact]
     public void DownloadURL_UrlOnItsOwnLine_IsTrimmed()
     {
-        using var settings = new AutoUpdaterSettings();
-        AutoUpdater.BaseUri = new Uri(AppCastUrl);
-        var updateInfo = new UpdateInfoEventArgs { DownloadURL = "\n    update.zip\n  " };
+        var settings = new AutoUpdaterBuilder { BaseUri = new Uri(AppCastUrl) };
+        var updateInfo = new UpdateInfoEventArgs { DownloadURL = "\n    update.zip\n  ", Settings = settings };
 
         string downloadUrl = updateInfo.DownloadURL;
 
@@ -86,9 +84,8 @@ public class UpdateInfoEventArgsTests
     [Fact]
     public void DownloadURL_AppCastOnShare_ResolvesToFileUrl()
     {
-        using var settings = new AutoUpdaterSettings();
-        AutoUpdater.BaseUri = new Uri(@"\\server\share\AppCast.xml");
-        var updateInfo = new UpdateInfoEventArgs { DownloadURL = "update.zip" };
+        var settings = new AutoUpdaterBuilder { BaseUri = new Uri(@"\\server\share\AppCast.xml") };
+        var updateInfo = new UpdateInfoEventArgs { DownloadURL = "update.zip", Settings = settings };
 
         string downloadUrl = updateInfo.DownloadURL;
 
@@ -96,11 +93,21 @@ public class UpdateInfoEventArgsTests
     }
 
     [Fact]
+    public void DownloadURL_RelativeUrlWithoutSettings_ReturnsItUnresolved()
+    {
+        const string url = "update.zip";
+        var updateInfo = new UpdateInfoEventArgs { DownloadURL = url };
+
+        string downloadUrl = updateInfo.DownloadURL;
+
+        Assert.Equal(url, downloadUrl);
+    }
+
+    [Fact]
     public void ChangelogURL_RelativeUrl_ResolvesAgainstAppCastUrl()
     {
-        using var settings = new AutoUpdaterSettings();
-        AutoUpdater.BaseUri = new Uri(AppCastUrl);
-        var updateInfo = new UpdateInfoEventArgs { ChangelogURL = "changes.html" };
+        var settings = new AutoUpdaterBuilder { BaseUri = new Uri(AppCastUrl) };
+        var updateInfo = new UpdateInfoEventArgs { ChangelogURL = "changes.html", Settings = settings };
 
         string changelogUrl = updateInfo.ChangelogURL;
 

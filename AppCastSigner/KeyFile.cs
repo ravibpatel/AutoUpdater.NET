@@ -79,7 +79,7 @@ internal static class KeyFile
     }
 
     /// <summary>
-    ///     Returns the public key as AutoUpdater.PublicKey expects it: Base64 of the point's X and Y coordinates.
+    ///     Returns the public key as WithPublicKey expects it: Base64 of the point's X and Y coordinates.
     /// </summary>
     public static string GetPublicKey(ECDsa key)
     {

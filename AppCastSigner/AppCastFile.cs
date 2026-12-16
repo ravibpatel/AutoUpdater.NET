@@ -214,7 +214,7 @@ public class AppCastFile
         return Path.GetFullPath(Path.Combine(root, path)).StartsWith(root, StringComparison.Ordinal);
     }
 
-    // Returns null for XML with another root element, which only an app's own ParseUpdateInfoEvent handler can read.
+    // Returns null for XML with another root element, which only an app's own OnParseUpdateInfo handler can read.
     private static AppCastFile Read(XmlReader reader)
     {
         try

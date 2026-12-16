@@ -124,7 +124,6 @@ namespace AutoUpdaterDotNET
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "UpdateForm";
-            this.FormClosed += new System.Windows.Forms.FormClosedEventHandler(this.UpdateForm_FormClosed);
             this.Load += new System.EventHandler(this.UpdateFormLoad);
             ((System.ComponentModel.ISupportInitialize)(this.pictureBoxIcon)).EndInit();
             ((System.ComponentModel.ISupportInitialize)(this.webView2)).EndInit();

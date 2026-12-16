@@ -121,7 +121,7 @@
     <value>Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8.</value>
   </data>
   <data name="SignNotXmlMessage" xml:space="preserve">
-    <value>The file isn't XML, so only apps that set AutoUpdater.PublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
+    <value>The file isn't XML, so only apps that use WithPublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
 
 Do you want to sign it anyway?</value>
   </data>
@@ -152,10 +152,10 @@ Do you want to sign it anyway?</value>
 Do you want to save it anyway?</value>
   </data>
   <data name="MissingChecksumMessage" xml:space="preserve">
-    <value>The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the download page instead of downloading the update.</value>
+    <value>The XML file has no checksum. Apps that use WithPublicKey reject it unless they open the download page instead of downloading the update.</value>
   </data>
   <data name="MissingChecksumForcedDownloadMessage" xml:space="preserve">
-    <value>The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as the forced download mode always downloads the update.</value>
+    <value>The XML file has no checksum. Apps that use WithPublicKey reject this mandatory update, as the forced download mode always downloads the update.</value>
   </data>
   <data name="ChecksumAlgorithmNotSupportedMessage" xml:space="preserve">
     <value>The XML file's checksum algorithm isn't supported, so apps stop the update after downloading it. Use MD5, SHA1, SHA256, SHA384 or SHA512.</value>

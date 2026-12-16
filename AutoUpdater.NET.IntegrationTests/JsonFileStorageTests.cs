@@ -4,7 +4,7 @@ using Xunit;
 
 namespace AutoUpdaterDotNET.IntegrationTests;
 
-public class JsonFilePersistenceProviderTests
+public class JsonFileStorageTests
 {
     private const string FileName = "settings.json";
     private static readonly Version Version = new(2, 0, 0, 0);
@@ -15,9 +15,9 @@ public class JsonFilePersistenceProviderTests
     {
         using var folder = new TempFolder();
         string path = folder.GetPath(FileName);
-        new JsonFilePersistenceProvider(path).SetSkippedVersion(Version);
+        new JsonFileStorage(path).SetSkippedVersion(Version);
 
-        Version skippedVersion = new JsonFilePersistenceProvider(path).GetSkippedVersion();
+        Version skippedVersion = new JsonFileStorage(path).GetSkippedVersion();
 
         Assert.Equal(Version, skippedVersion);
     }
@@ -27,9 +27,9 @@ public class JsonFilePersistenceProviderTests
     {
         using var folder = new TempFolder();
         string path = folder.GetPath(FileName);
-        new JsonFilePersistenceProvider(path).SetRemindLater(RemindLaterAt);
+        new JsonFileStorage(path).SetRemindLater(RemindLaterAt);
 
-        DateTime? remindLaterAt = new JsonFilePersistenceProvider(path).GetRemindLater();
+        DateTime? remindLaterAt = new JsonFileStorage(path).GetRemindLater();
 
         Assert.Equal(RemindLaterAt, remindLaterAt);
     }
@@ -39,11 +39,11 @@ public class JsonFilePersistenceProviderTests
     {
         using var folder = new TempFolder();
         string path = folder.GetPath(FileName);
-        var provider = new JsonFilePersistenceProvider(path);
-        provider.SetSkippedVersion(Version);
-        provider.SetSkippedVersion(null);
+        var storage = new JsonFileStorage(path);
+        storage.SetSkippedVersion(Version);
+        storage.SetSkippedVersion(null);
 
-        Version skippedVersion = new JsonFilePersistenceProvider(path).GetSkippedVersion();
+        Version skippedVersion = new JsonFileStorage(path).GetSkippedVersion();
 
         Assert.Null(skippedVersion);
     }
@@ -52,9 +52,9 @@ public class JsonFilePersistenceProviderTests
     public void GetSkippedVersion_NoFile_ReturnsNull()
     {
         using var folder = new TempFolder();
-        var provider = new JsonFilePersistenceProvider(folder.GetPath(FileName));
+        var storage = new JsonFileStorage(folder.GetPath(FileName));
 
-        Version skippedVersion = provider.GetSkippedVersion();
+        Version skippedVersion = storage.GetSkippedVersion();
 
         Assert.Null(skippedVersion);
     }
@@ -63,9 +63,9 @@ public class JsonFilePersistenceProviderTests
     public void GetRemindLater_NoFile_ReturnsNull()
     {
         using var folder = new TempFolder();
-        var provider = new JsonFilePersistenceProvider(folder.GetPath(FileName));
+        var storage = new JsonFileStorage(folder.GetPath(FileName));
 
-        DateTime? remindLaterAt = provider.GetRemindLater();
+        DateTime? remindLaterAt = storage.GetRemindLater();
 
         Assert.Null(remindLaterAt);
     }

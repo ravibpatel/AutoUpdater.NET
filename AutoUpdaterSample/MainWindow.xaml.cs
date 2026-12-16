@@ -34,8 +34,15 @@ public partial class MainWindow
 
     private void ButtonCheckForUpdate_Click(object sender, RoutedEventArgs e)
     {
+        AutoUpdaterBuilder updater = AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml");
+
+        // Uncomment the following lines if your XML file can only be accessed through FTP.
+        // updater = AutoUpdater.Create("ftp://rbsoft.org/updates/AutoUpdaterTest.xml")
+        //     .WithFtpCredentials(new NetworkCredential("FtpUserName", "FtpPassword"));
+
         // Uncomment the following lines to handle parsing logic of a custom JSON file.
-        // AutoUpdater.ParseUpdateInfoEvent += args =>
+        // updater = AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.json");
+        // updater.OnParseUpdateInfo(args =>
         // {
         //     dynamic? json = JsonConvert.DeserializeObject(args.RemoteData);
         //     if (json != null)
@@ -58,42 +65,39 @@ public partial class MainWindow
         //             }
         //         };
         //     }
-        // };
-        // AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.json");
+        // });
 
-        // Uncomment following line to run update process without admin privileges.
-        AutoUpdater.RunUpdateAsAdmin = true;
+        // Change false to true to run the update process without admin privileges.
+        updater.WithoutAdminRights(false);
 
         // Uncomment the following line if you want to open the download page instead of downloading the update file when the user clicks on the download button.
-        // AutoUpdater.OpenDownloadPage = true;
+        // updater.WithManualDownload();
 
-        // Uncomment the following lines if you don't want the user to select remind later time in the AutoUpdater notification window.
-        // AutoUpdater.LetUserSelectRemindLater = false;
-        // AutoUpdater.RemindLaterTimeSpan = RemindLaterFormat.Days;
-        // AutoUpdater.RemindLaterAt = 2;
+        // Uncomment the following line if you don't want the user to select remind later time in the AutoUpdater notification window.
+        // updater.WithRemindLater(TimeSpan.FromDays(2));
 
         // Uncomment the following line if you don't want to show the Skip button.
-        // AutoUpdater.ShowSkipButton = false;
+        // updater.WithoutSkipButton();
 
         // Uncomment the following line if you don't want to show the Remind Later button.
-        // AutoUpdater.ShowRemindLaterButton = false;
+        // updater.WithoutRemindLaterButton();
 
         // Uncomment the following line to show the custom application title in the AutoUpdater notification window.
-        // AutoUpdater.AppTitle = "My Custom Application Title";
+        // updater.WithAppTitle("My Custom Application Title");
 
         // Uncomment the following line if you want to show errors.
-        AutoUpdater.ReportErrors = true;
+        updater.WithErrorReporting();
 
         // Uncomment the following lines if you want to handle how your application will exit when the application finishes downloading the update.
-        // AutoUpdater.ApplicationExitEvent += () =>
+        // updater.OnApplicationExit(() =>
         // {
         //     Title = @"Closing application...";
         //     Thread.Sleep(5000);
         //     Application.Current.Shutdown();
-        // };
+        // });
 
         // Uncomment the following lines to handle update logic yourself.
-        // AutoUpdater.CheckForUpdateEvent += args =>
+        // updater.OnCheckForUpdate(args =>
         // {
         //     switch (args.Error)
         //     {
@@ -123,7 +127,7 @@ public partial class MainWindow
         //             {
         //                 try
         //                 {
-        //                     if (AutoUpdater.DownloadUpdate(args))
+        //                     if (updater.DownloadUpdate(args))
         //                     {
         //                         Application.Current.Shutdown();
         //                     }
@@ -152,74 +156,72 @@ public partial class MainWindow
         //                 MessageBoxImage.Error);
         //             break;
         //     }
-        // };
+        // });
 
         // Uncomment the following lines if you want to use XML and an update file served only through Proxy.
         // var proxy = new WebProxy("local-proxy-IP:8080", true) {Credentials = new NetworkCredential("domain\\user", "password")};
-        // AutoUpdater.Proxy = proxy;
+        // updater.WithProxy(proxy);
 
         // Uncomment the following lines to periodically check for updates.
         // var timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
-        // timer.Tick += delegate { AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.xml"); };
+        // timer.Tick += delegate { updater.Start(); };
         // timer.Start();
 
         // Uncomment the following lines to provide basic authentication credentials needed to access update resources.
         // var basicAuthentication = new BasicAuthentication("myUserName", "myPassword");
-        // AutoUpdater.BasicAuthXML = AutoUpdater.BasicAuthDownload = AutoUpdater.BasicAuthChangeLog = basicAuthentication;
+        // updater.WithAppCastAuthentication(basicAuthentication)
+        //     .WithDownloadAuthentication(basicAuthentication)
+        //     .WithChangelogAuthentication(basicAuthentication);
 
-        // Uncomment the following lines to enable forced updates.
-        // AutoUpdater.Mandatory = true;
-        // AutoUpdater.UpdateMode = Mode.Forced;
+        // Uncomment the following line to enable forced updates.
+        // updater.AsMandatory(Mode.Forced);
 
         // Uncomment the following line to change AutoUpdater notification window size.
-        // AutoUpdater.UpdateFormSize = new System.Drawing.Size(800, 600);
-
-        // Uncomment the following line if you your XML file can only be accessed through FTP.
-        // AutoUpdater.Start("ftp://rbsoft.org/updates/AutoUpdaterTest.xml", new NetworkCredential("FtpUserName", "FtpPassword"));
+        // updater.WithUpdateFormSize(new System.Drawing.Size(800, 600));
 
         // Uncomment the following lines if you want to persist Remind Later and Skip values in a json file instead of a registry.
         // string jsonPath = Path.Combine(Environment.CurrentDirectory, "settings.json");
-        // AutoUpdater.PersistenceProvider = new JsonFilePersistenceProvider(jsonPath);
+        // updater.WithStorage(new JsonFileStorage(jsonPath));
 
         // Uncomment the following lines if you want to change the update zip extraction path. This only works when you use a zip file as an update file.
         // var currentDirectory = new DirectoryInfo(Environment.CurrentDirectory);
         // if (currentDirectory.Parent != null)
         // {
-        //    AutoUpdater.InstallationPath = currentDirectory.Parent.FullName;
+        //    updater.WithInstallationPath(currentDirectory.Parent.FullName);
         // }
 
-        // Uncomment the following line if you want to check for update synchronously.
-        // AutoUpdater.Synchronous = true;
+        // To wait until the check is done, make this handler async and replace updater.Start() at the end with the following line.
+        // await updater.StartAsync();
 
         // Uncomment the following line if you want to assign an installed version manually and don't want to rely on the library to determine the installed version from assembly.
-        // AutoUpdater.InstalledVersion = new Version("2.0.0.1");
+        // updater.WithInstalledVersion(new Version("2.0.0.1"));
 
         // Uncomment the following line if you want to clear the application directory before the update zip is extracted. This only works when you use a zip file as an update file.
-        // AutoUpdater.ClearAppDirectory = true;
+        // updater.WithoutOldFiles();
 
         // Uncomment the following line if you want to set the User Agent for the web requests.
-        AutoUpdater.HttpUserAgent = "AutoUpdater.NET";
+        updater.WithUserAgent("AutoUpdater.NET");
 
         // Uncomment the following line if you want to execute a different executable after the update. This only works when you use a zip file as an update file.
-        // AutoUpdater.ExecutablePath = "bin/AutoUpdaterSample.exe";
+        // updater.WithExecutablePath("bin/AutoUpdaterSample.exe");
 
         // Uncomment following line to set this window as owner of the all dialogs initiated by AutoUpdater.
-        AutoUpdater.SetOwner(this);
+        updater.WithOwner(this);
 
         // Uncomment the following line to set TopMost to true for all updater dialogs. It is necessary to do this if TopMost is set to true in your form or window.
-        AutoUpdater.TopMost = true;
+        updater.WithTopMostDialogs();
 
         // Uncomment following line to change the Icon shown on the updater dialog.
-        AutoUpdater.Icon = Resource.Icon;
+        updater.WithIcon(Resource.Icon);
 
         // Uncomment the following line to accept only XML files signed with your private key, using the public key from AppCastSigner.
-        AutoUpdater.PublicKey =
-            "BThdwiGUsKO/4O3mbhDzFUWtiasNSaqIJwFzYL2mIgR079DX/fb0GqCnOFtOFa6OQ20GBy6MrjqEn+o38Riepl9DHCG3/RoM3uYuD+ZOh3cRac3UmDxtIZXN/PH+OKaQ";
+        updater.WithPublicKey(
+            "BThdwiGUsKO/4O3mbhDzFUWtiasNSaqIJwFzYL2mIgR079DX/fb0GqCnOFtOFa6OQ20GBy6MrjqEn+o38Riepl9DHCG3/RoM3uYuD+ZOh3cRac3UmDxtIZXN/PH+OKaQ");
 
         // Uncomment the following lines to ask the user whether to trust a server certificate that Windows doesn't trust, such as a self-signed one.
         // The user's answer is remembered, so the update download doesn't ask again for the same certificate.
         var trustedThumbprints = new HashSet<string>();
-        AutoUpdater.ServerCertificateValidationCallback = (uri, certificate, chain, errors) =>
+        updater.OnCertificateValidation((uri, certificate, chain, errors) =>
         {
             if (errors == SslPolicyErrors.None)
             {
@@ -232,7 +234,7 @@ public partial class MainWindow
             }
 
             // The callback runs on a background thread, so the message box is shown on the UI thread, owned by this window.
-            // This would deadlock with AutoUpdater.Synchronous = true, because the UI thread then waits for the download.
+            // This would deadlock if the UI thread blocked on StartAsync with Wait or Result, as it then waits for the download.
             return Dispatcher.Invoke(() =>
             {
                 if (trustedThumbprints.Contains(certificate.Thumbprint))
@@ -280,8 +282,8 @@ public partial class MainWindow
 
                 return false;
             });
-        };
+        });
 
-        AutoUpdater.Start("https://rbsoft.org/updates/AutoUpdaterTest.xml");
+        updater.Start();
     }
 }

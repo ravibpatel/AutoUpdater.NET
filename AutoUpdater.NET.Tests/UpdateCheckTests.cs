@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace AutoUpdaterDotNET.Tests;
@@ -19,7 +20,7 @@ public class UpdateCheckTests
     public void Start_NewerVersion_ReportsUpdateAvailable()
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.InstalledVersion = new Version(InstalledVersion);
+        settings.Builder.WithInstalledVersion(new Version(InstalledVersion));
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
@@ -32,7 +33,7 @@ public class UpdateCheckTests
     public void Start_SameOrOlderVersion_ReportsNoUpdate(string version)
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.InstalledVersion = new Version(InstalledVersion);
+        settings.Builder.WithInstalledVersion(new Version(InstalledVersion));
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo(version));
 
@@ -53,8 +54,8 @@ public class UpdateCheckTests
     public void Start_Asynchronous_ReportsUpdateFromBackgroundThread()
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.InstalledVersion = new Version(InstalledVersion);
-        AutoUpdater.Synchronous = false;
+        settings.Builder.WithInstalledVersion(new Version(InstalledVersion));
+        settings.Builder.Synchronous = false;
 
         settings.Check(CreateUpdateInfo());
         UpdateInfoEventArgs report = settings.WaitForReport();
@@ -66,9 +67,31 @@ public class UpdateCheckTests
     public void Start_AlreadyRunning_ReportsNothing()
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.Running = true;
+        AutoUpdaterBuilder.Running = true;
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
+
+        Assert.Null(report);
+    }
+
+    [Fact]
+    public async Task StartAsync_NewerVersion_ReportsBeforeCompleting()
+    {
+        using var settings = new AutoUpdaterSettings();
+        settings.Builder.WithInstalledVersion(new Version(InstalledVersion));
+
+        UpdateInfoEventArgs report = await settings.CheckAsync(CreateUpdateInfo());
+
+        Assert.True(report.IsUpdateAvailable);
+    }
+
+    [Fact]
+    public async Task StartAsync_AlreadyRunning_CompletesWithoutReport()
+    {
+        using var settings = new AutoUpdaterSettings();
+        AutoUpdaterBuilder.Running = true;
+
+        UpdateInfoEventArgs report = await settings.CheckAsync(CreateUpdateInfo());
 
         Assert.Null(report);
     }
@@ -103,7 +126,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check((string) null);
 
-        Assert.Contains(nameof(AutoUpdater.ParseUpdateInfoEvent), report.Error.Message);
+        Assert.Contains(nameof(AutoUpdaterBuilder.OnParseUpdateInfo), report.Error.Message);
     }
 
     [Fact]
@@ -111,7 +134,7 @@ public class UpdateCheckTests
     {
         using var settings = new AutoUpdaterSettings();
         using var key = new TestKey();
-        AutoUpdater.PublicKey = key.PublicKey;
+        settings.Builder.WithPublicKey(key.PublicKey);
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
@@ -125,11 +148,11 @@ public class UpdateCheckTests
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
         updateInfo.Mandatory.Value = true;
 
-        settings.Check(updateInfo);
+        UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.True(AutoUpdater.Mandatory);
-        Assert.False(AutoUpdater.ShowRemindLaterButton);
-        Assert.False(AutoUpdater.ShowSkipButton);
+        Assert.NotNull(report.Settings.Mandatory);
+        Assert.False(report.Settings.ShowRemindLaterButton);
+        Assert.False(report.Settings.ShowSkipButton);
     }
 
     [Fact]
@@ -140,46 +163,45 @@ public class UpdateCheckTests
         updateInfo.Mandatory.Value = true;
         updateInfo.Mandatory.UpdateMode = Mode.ForcedDownload;
 
-        settings.Check(updateInfo);
+        UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.Equal(Mode.ForcedDownload, AutoUpdater.UpdateMode);
+        Assert.Equal(Mode.ForcedDownload, report.Settings.Mandatory);
     }
 
     [Theory]
-    [InlineData("1.5.0.0", true)]
-    [InlineData(InstalledVersion, false)]
-    public void Start_MinimumVersion_MakesUpdateMandatoryOnlyBelowIt(string minimumVersion, bool expectedMandatory)
+    [InlineData("1.5.0.0", Mode.Normal)]
+    [InlineData(InstalledVersion, null)]
+    public void Start_MinimumVersion_MakesUpdateMandatoryOnlyBelowIt(string minimumVersion, Mode? expectedMandatory)
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.InstalledVersion = new Version(InstalledVersion);
+        settings.Builder.WithInstalledVersion(new Version(InstalledVersion));
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
         updateInfo.Mandatory.Value = true;
         updateInfo.Mandatory.MinimumVersion = minimumVersion;
 
-        settings.Check(updateInfo);
+        UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.Equal(expectedMandatory, AutoUpdater.Mandatory);
+        Assert.Equal(expectedMandatory, report.Settings.Mandatory);
     }
 
     [Fact]
     public void Start_MandatorySetInCode_IgnoresAppCastMode()
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.Mandatory = true;
-        AutoUpdater.UpdateMode = Mode.Forced;
+        settings.Builder.AsMandatory(Mode.Forced);
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
         updateInfo.Mandatory.UpdateMode = Mode.ForcedDownload;
 
-        settings.Check(updateInfo);
+        UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.Equal(Mode.Forced, AutoUpdater.UpdateMode);
+        Assert.Equal(Mode.Forced, report.Settings.Mandatory);
     }
 
     [Fact]
     public void Start_SkippedVersion_ReportsNothing()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.PersistenceProvider.SkippedVersion = new Version(NewerVersion);
+        settings.Storage.SkippedVersion = new Version(NewerVersion);
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
@@ -190,18 +212,18 @@ public class UpdateCheckTests
     public void Start_NewerThanSkippedVersion_ForgetsSkippedVersion()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.PersistenceProvider.SkippedVersion = new Version(NewerVersion);
+        settings.Storage.SkippedVersion = new Version(NewerVersion);
 
         settings.Check(CreateUpdateInfo(NewestVersion));
 
-        Assert.Null(settings.PersistenceProvider.SkippedVersion);
+        Assert.Null(settings.Storage.SkippedVersion);
     }
 
     [Fact]
     public void Start_MandatoryUpdate_IgnoresSkippedVersion()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.PersistenceProvider.SkippedVersion = new Version(NewerVersion);
+        settings.Storage.SkippedVersion = new Version(NewerVersion);
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
         updateInfo.Mandatory.Value = true;
 
@@ -214,7 +236,7 @@ public class UpdateCheckTests
     public void Start_ReminderInFuture_ReportsNothing()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.PersistenceProvider.RemindLaterAt = DateTime.Now.AddDays(1);
+        settings.Storage.RemindLaterAt = DateTime.Now.AddDays(1);
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
@@ -225,7 +247,7 @@ public class UpdateCheckTests
     public void Start_ReminderInPast_ReportsUpdate()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.PersistenceProvider.RemindLaterAt = DateTime.Now.AddDays(-1);
+        settings.Storage.RemindLaterAt = DateTime.Now.AddDays(-1);
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
@@ -236,7 +258,7 @@ public class UpdateCheckTests
     public void Start_MandatoryUpdate_IgnoresReminder()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.PersistenceProvider.RemindLaterAt = DateTime.Now.AddDays(1);
+        settings.Storage.RemindLaterAt = DateTime.Now.AddDays(1);
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
         updateInfo.Mandatory.Value = true;
 
@@ -246,17 +268,17 @@ public class UpdateCheckTests
     }
 
     [Fact]
-    public void Start_NoPersistenceProvider_UsesRegistryProvider()
+    public void Start_NoStorage_UsesRegistryStorage()
     {
         using var settings = new AutoUpdaterSettings();
-        AutoUpdater.PersistenceProvider = null;
+        settings.Builder.WithStorage(null);
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
         // A mandatory update skips the skipped-version and reminder reads, so the test never touches the registry.
         updateInfo.Mandatory.Value = true;
 
-        settings.Check(updateInfo);
+        UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.IsType<RegistryPersistenceProvider>(AutoUpdater.PersistenceProvider);
+        Assert.IsType<RegistryStorage>(report.Settings.Storage);
     }
 
     [Fact]
@@ -264,8 +286,103 @@ public class UpdateCheckTests
     {
         using var settings = new AutoUpdaterSettings();
 
-        settings.Check(CreateUpdateInfo());
+        UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
-        Assert.Equal(typeof(UpdateCheckTests).Assembly.GetName().Name, AutoUpdater.AppTitle);
+        Assert.Equal(typeof(UpdateCheckTests).Assembly.GetName().Name, report.Settings.AppTitle);
     }
+
+    [Fact]
+    public void Start_MandatoryUpdate_LeavesBuilderOptional()
+    {
+        using var settings = new AutoUpdaterSettings();
+        UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
+        updateInfo.Mandatory.Value = true;
+
+        settings.Check(updateInfo);
+
+        Assert.Null(settings.Builder.Mandatory);
+        Assert.True(settings.Builder.ShowSkipButton);
+    }
+
+    [Fact]
+    public void Start_ObsoleteFields_ChecksWithThem()
+    {
+        using var settings = new AutoUpdaterSettings();
+        UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
+        // A mandatory update skips the skipped-version and reminder reads, so the test never touches the registry.
+        updateInfo.Mandatory.Value = true;
+        UpdateInfoEventArgs report = null;
+#pragma warning disable CS0618 // The obsolete fields must keep working until they're removed.
+        AutoUpdater.Synchronous = true;
+        AutoUpdater.InstalledVersion = new Version(NewestVersion);
+        AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
+        AutoUpdater.CheckForUpdateEvent += args => report = args;
+
+        AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+#pragma warning restore CS0618
+
+        Assert.False(report.IsUpdateAvailable);
+    }
+
+    [Fact]
+    public void Start_ObsoleteSynchronousHandlerThrows_ThrowsToCaller()
+    {
+        using var settings = new AutoUpdaterSettings();
+        UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
+        // A mandatory update skips the skipped-version and reminder reads, so the test never touches the registry.
+        updateInfo.Mandatory.Value = true;
+#pragma warning disable CS0618 // The obsolete fields must keep working until they're removed.
+        AutoUpdater.Synchronous = true;
+        AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
+        AutoUpdater.CheckForUpdateEvent += _ => throw new InvalidOperationException();
+
+        void Start() => AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+#pragma warning restore CS0618
+
+        Assert.Throws<InvalidOperationException>(Start);
+    }
+
+#pragma warning disable CS0618 // The obsolete fields and their enum must keep working until they're removed.
+    [Theory]
+    [InlineData(30, RemindLaterFormat.Minutes, 30)]
+    [InlineData(12, RemindLaterFormat.Hours, 720)]
+    [InlineData(2, RemindLaterFormat.Days, 2880)]
+    public void Start_ObsoleteRemindLaterFields_ConvertsThemToInterval(int remindLaterAt,
+        RemindLaterFormat remindLaterTimeSpan, int expectedMinutes)
+    {
+        using var settings = new AutoUpdaterSettings();
+        UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
+        // A mandatory update skips the skipped-version and reminder reads, so the test never touches the registry.
+        updateInfo.Mandatory.Value = true;
+        UpdateInfoEventArgs report = null;
+        AutoUpdater.Synchronous = true;
+        AutoUpdater.LetUserSelectRemindLater = false;
+        AutoUpdater.RemindLaterAt = remindLaterAt;
+        AutoUpdater.RemindLaterTimeSpan = remindLaterTimeSpan;
+        AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
+        AutoUpdater.CheckForUpdateEvent += args => report = args;
+
+        AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+
+        Assert.Equal(TimeSpan.FromMinutes(expectedMinutes), report.Settings.ReminderAfter);
+    }
+
+    [Fact]
+    public void Start_ObsoleteLetUserSelectRemindLater_LeavesIntervalToUser()
+    {
+        using var settings = new AutoUpdaterSettings();
+        UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
+        // A mandatory update skips the skipped-version and reminder reads, so the test never touches the registry.
+        updateInfo.Mandatory.Value = true;
+        UpdateInfoEventArgs report = null;
+        AutoUpdater.Synchronous = true;
+        AutoUpdater.LetUserSelectRemindLater = true;
+        AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
+        AutoUpdater.CheckForUpdateEvent += args => report = args;
+
+        AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+
+        Assert.Null(report.Settings.ReminderAfter);
+    }
+#pragma warning restore CS0618
 }

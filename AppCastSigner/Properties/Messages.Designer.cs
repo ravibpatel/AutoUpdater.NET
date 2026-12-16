@@ -70,7 +70,7 @@ namespace AppCastSigner.Properties {
         }
 
         /// <summary>
-        ///   Looks up a localized string similar to The file isn't XML, so only apps that set AutoUpdater.PublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
+        ///   Looks up a localized string similar to The file isn't XML, so only apps that use WithPublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
         ///
         ///Do you want to sign it anyway?.
         /// </summary>
@@ -155,7 +155,7 @@ namespace AppCastSigner.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject it unless they open the download page instead of downloading the update..
+        ///   Looks up a localized string similar to The XML file has no checksum. Apps that use WithPublicKey reject it unless they open the download page instead of downloading the update..
         /// </summary>
         internal static string MissingChecksumMessage {
             get {
@@ -164,7 +164,7 @@ namespace AppCastSigner.Properties {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to The XML file has no checksum. Apps that set AutoUpdater.PublicKey reject this mandatory update, as the forced download mode always downloads the update..
+        ///   Looks up a localized string similar to The XML file has no checksum. Apps that use WithPublicKey reject this mandatory update, as the forced download mode always downloads the update..
         /// </summary>
         internal static string MissingChecksumForcedDownloadMessage {
             get {

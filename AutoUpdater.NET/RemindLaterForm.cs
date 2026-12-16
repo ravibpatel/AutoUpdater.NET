@@ -5,15 +5,13 @@ namespace AutoUpdaterDotNET;
 
 internal partial class RemindLaterForm : Form
 {
-    public RemindLaterForm()
+    public RemindLaterForm(bool topMost)
     {
         InitializeComponent();
-        TopMost = AutoUpdater.TopMost;
+        TopMost = topMost;
     }
 
-    public RemindLaterFormat RemindLaterFormat { get; private set; }
-
-    public int RemindLaterAt { get; private set; }
+    public TimeSpan ReminderAfter { get; private set; }
 
     private void RemindLaterFormLoad(object sender, EventArgs e)
     {
@@ -28,32 +26,25 @@ internal partial class RemindLaterForm : Form
             switch (comboBoxRemindLater.SelectedIndex)
             {
                 case 0:
-                    RemindLaterFormat = RemindLaterFormat.Minutes;
-                    RemindLaterAt = 30;
+                    ReminderAfter = TimeSpan.FromMinutes(30);
                     break;
                 case 1:
-                    RemindLaterFormat = RemindLaterFormat.Hours;
-                    RemindLaterAt = 12;
+                    ReminderAfter = TimeSpan.FromHours(12);
                     break;
                 case 2:
-                    RemindLaterFormat = RemindLaterFormat.Days;
-                    RemindLaterAt = 1;
+                    ReminderAfter = TimeSpan.FromDays(1);
                     break;
                 case 3:
-                    RemindLaterFormat = RemindLaterFormat.Days;
-                    RemindLaterAt = 2;
+                    ReminderAfter = TimeSpan.FromDays(2);
                     break;
                 case 4:
-                    RemindLaterFormat = RemindLaterFormat.Days;
-                    RemindLaterAt = 4;
+                    ReminderAfter = TimeSpan.FromDays(4);
                     break;
                 case 5:
-                    RemindLaterFormat = RemindLaterFormat.Days;
-                    RemindLaterAt = 8;
+                    ReminderAfter = TimeSpan.FromDays(8);
                     break;
                 case 6:
-                    RemindLaterFormat = RemindLaterFormat.Days;
-                    RemindLaterAt = 10;
+                    ReminderAfter = TimeSpan.FromDays(10);
                     break;
             }
 

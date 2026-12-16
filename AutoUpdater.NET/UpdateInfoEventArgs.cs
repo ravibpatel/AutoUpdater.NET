@@ -9,9 +9,6 @@ namespace AutoUpdaterDotNET;
 [XmlRoot("item")]
 public class UpdateInfoEventArgs : EventArgs
 {
-    private string _changelogURL;
-    private string _downloadURL;
-
     /// <inheritdoc />
     public UpdateInfoEventArgs()
     {
@@ -35,8 +32,8 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("url")]
     public string DownloadURL
     {
-        get => GetUrl(AutoUpdater.BaseUri, _downloadURL);
-        set => _downloadURL = value;
+        get => GetUrl(Settings?.BaseUri, field);
+        set;
     }
 
     /// <summary>
@@ -45,8 +42,8 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("changelog")]
     public string ChangelogURL
     {
-        get => GetUrl(AutoUpdater.BaseUri, _changelogURL);
-        set => _changelogURL = value;
+        get => GetUrl(Settings?.BaseUri, field);
+        set;
     }
 
     /// <summary>
@@ -85,11 +82,16 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("checksum")]
     public CheckSum CheckSum { get; set; }
 
+    /// <summary>
+    ///     Settings of the check that found this update, or of the builder that showed it, which the dialogs use.
+    /// </summary>
+    internal AutoUpdaterBuilder Settings { get; set; }
+
     internal static string GetUrl(Uri baseUri, string url)
     {
         // An indented XML file can put the URL on its own line.
         url = url?.Trim();
-        if (!string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
+        if (baseUri != null && !string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
         {
             var uri = new Uri(baseUri, url);
 
@@ -101,48 +103,4 @@ public class UpdateInfoEventArgs : EventArgs
 
         return url;
     }
-}
-
-/// <summary>
-///     Mandatory class to fetch the XML values related to Mandatory field.
-/// </summary>
-public class Mandatory
-{
-    /// <summary>
-    ///     Value of the Mandatory field.
-    /// </summary>
-    [XmlText]
-    public bool Value { get; set; }
-
-    /// <summary>
-    ///     If this is set and the 'Value' property is set to true, then it will trigger the mandatory update only when the
-    ///     current installed version is less than the value of this property.
-    /// </summary>
-    [XmlAttribute("minVersion")]
-    public string MinimumVersion { get; set; }
-
-    /// <summary>
-    ///     Mode that should be used for this update.
-    /// </summary>
-    [XmlAttribute("mode")]
-    public Mode UpdateMode { get; set; }
-}
-
-/// <summary>
-///     Checksum class to fetch the XML values for checksum.
-/// </summary>
-public class CheckSum
-{
-    /// <summary>
-    ///     Hash of the file.
-    /// </summary>
-    [XmlText]
-    public string Value { get; set; }
-
-    /// <summary>
-    ///     Hash algorithm that generated the hash. If it's empty, the length of the hash decides, and SHA256 is used
-    ///     when the length doesn't match a supported algorithm.
-    /// </summary>
-    [XmlAttribute("algorithm")]
-    public string HashingAlgorithm { get; set; }
 }

@@ -66,7 +66,7 @@ internal static class AppCastSignature
                                               or PlatformNotSupportedException)
         {
             throw new ArgumentException(
-                "PublicKey must be the ECDSA P-384 public key created by AppCastSigner.",
+                "The public key must be the ECDSA P-384 public key created by AppCastSigner.",
                 exception
             );
         }

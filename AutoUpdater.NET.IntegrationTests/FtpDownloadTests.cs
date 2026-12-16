@@ -6,7 +6,6 @@ using System.Net.Sockets;
 using System.Text;
 using System.Threading.Tasks;
 using AutoUpdaterDotNET.IntegrationTests.Helpers;
-using AutoUpdaterDotNET.Tests;
 using FluentFTP;
 using Xunit;
 
@@ -26,17 +25,22 @@ public class FtpDownloadTests
 
     private static byte[] Download(string url)
     {
-        return new Downloader(null).DownloadData(new Uri(url));
+        return Download(new AutoUpdaterBuilder(), url);
+    }
+
+    private static byte[] Download(AutoUpdaterBuilder settings, string url)
+    {
+        return new Downloader(settings, null).DownloadData(new Uri(url));
     }
 
     [Fact]
     public void DownloadData_FtpCredentials_LogsInWithThem()
     {
-        using var settings = new AutoUpdaterSettings();
         using FakeFtpServer server = CreateServer();
-        AutoUpdater.FtpCredentials = new NetworkCredential(server.UserName, server.Password);
+        AutoUpdaterBuilder settings =
+            new AutoUpdaterBuilder().WithFtpCredentials(new NetworkCredential(server.UserName, server.Password));
 
-        byte[] data = Download(server.GetUrl(FileName));
+        byte[] data = Download(settings, server.GetUrl(FileName));
 
         Assert.Equal(Content, Encoding.UTF8.GetString(data));
     }
@@ -66,12 +70,12 @@ public class FtpDownloadTests
     [Fact]
     public void DownloadData_FtpCredentialsWithDomain_LogsInAsDomainBackslashUser()
     {
-        using var settings = new AutoUpdaterSettings();
         using FakeFtpServer server = CreateServer();
         server.UserName = @"domain\user";
-        AutoUpdater.FtpCredentials = new NetworkCredential("user", server.Password, "domain");
+        AutoUpdaterBuilder settings =
+            new AutoUpdaterBuilder().WithFtpCredentials(new NetworkCredential("user", server.Password, "domain"));
 
-        byte[] data = Download(server.GetUrl(FileName));
+        byte[] data = Download(settings, server.GetUrl(FileName));
 
         Assert.Equal(Content, Encoding.UTF8.GetString(data));
     }
@@ -154,7 +158,7 @@ public class FtpDownloadTests
         using var folder = new TempFolder();
         var progress = new ProgressRecorder();
 
-        await new Downloader(null).DownloadFileAsync(new Uri(server.GetUrl(FileName)), folder.GetPath(FileName),
+        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(server.GetUrl(FileName)), folder.GetPath(FileName),
             progress, TestContext.Current.CancellationToken);
 
         Assert.Equal((Content.Length, Content.Length), progress.Reports.Last());
@@ -169,7 +173,7 @@ public class FtpDownloadTests
         var progress = new ProgressRecorder();
         server.HidesSize = true;
 
-        await new Downloader(null).DownloadFileAsync(new Uri(server.GetUrl(FileName)), path, progress,
+        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(server.GetUrl(FileName)), path, progress,
             TestContext.Current.CancellationToken);
 
         Assert.Equal(Content, File.ReadAllText(path));
@@ -181,14 +185,13 @@ public class FtpDownloadTests
     [InlineData(FtpEncryptionMode.Explicit)]
     public void DownloadData_CertificateCallbackRejects_ThrowsWebException(FtpEncryptionMode encryptionMode)
     {
-        using var settings = new AutoUpdaterSettings();
         using FakeFtpServer server = CreateServer(encryptionMode);
-        AutoUpdater.ServerCertificateValidationCallback = TestCertificate.Reject;
+        AutoUpdaterBuilder settings = new AutoUpdaterBuilder().OnCertificateValidation(TestCertificate.Reject);
         string url = server.GetUrl(FileName);
 
         void DownloadUrl()
         {
-            Download(url);
+            Download(settings, url);
         }
 
         Assert.Throws<WebException>(DownloadUrl);

@@ -20,7 +20,7 @@ public class FileDownloadTests
         using var folder = new TempFolder();
         string path = folder.CreateFile(FileName, Content);
 
-        byte[] data = new Downloader(null).DownloadData(new Uri(path));
+        byte[] data = new Downloader(new AutoUpdaterBuilder(), null).DownloadData(new Uri(path));
 
         Assert.Equal(Content, data);
     }
@@ -31,7 +31,7 @@ public class FileDownloadTests
         using var folder = new TempFolder();
         string url = new Uri(folder.CreateFile(FileName, Content)).AbsoluteUri;
 
-        byte[] data = new Downloader(null).DownloadData(new Uri(url));
+        byte[] data = new Downloader(new AutoUpdaterBuilder(), null).DownloadData(new Uri(url));
 
         Assert.Equal(Content, data);
     }
@@ -43,7 +43,7 @@ public class FileDownloadTests
         string source = folder.CreateFile(FileName, Content);
         var progress = new ProgressRecorder();
 
-        await new Downloader(null).DownloadFileAsync(new Uri(source), folder.GetPath("copy.zip"), progress,
+        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(source), folder.GetPath("copy.zip"), progress,
             TestContext.Current.CancellationToken);
 
         Assert.Equal((Content.Length, Content.Length), progress.Reports.Last());
@@ -57,7 +57,7 @@ public class FileDownloadTests
 
         void Download()
         {
-            new Downloader(null).DownloadData(uri);
+            new Downloader(new AutoUpdaterBuilder(), null).DownloadData(uri);
         }
 
         var exception = Assert.Throws<WebException>(Download);
@@ -73,7 +73,7 @@ public class FileDownloadTests
 
         void Download()
         {
-            new Downloader(null).DownloadData(new Uri(path));
+            new Downloader(new AutoUpdaterBuilder(), null).DownloadData(new Uri(path));
         }
 
         var exception = Assert.Throws<WebException>(Download);

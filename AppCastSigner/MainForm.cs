@@ -172,7 +172,7 @@ public partial class MainForm : Form
             return;
         }
 
-        // Apps without AutoUpdater.PublicKey pass the signature line to their own parser, and only XML allows it.
+        // Apps without WithPublicKey pass the signature line to their own parser, and only XML allows it.
         if (!isXml &&
             MessageBox.Show(this, Messages.SignNotXmlMessage, Resources.AppName,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)

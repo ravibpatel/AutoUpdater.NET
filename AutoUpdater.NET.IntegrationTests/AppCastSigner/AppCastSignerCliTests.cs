@@ -337,7 +337,7 @@ public class AppCastSignerCliTests
         using var settings = new AutoUpdaterSettings();
         using var folder = new TempFolder();
         using var server = new FakeHttpServer();
-        AutoUpdater.PublicKey = CreateKey(folder);
+        settings.Builder.WithPublicKey(CreateKey(folder));
         string path = folder.CreateFile(AppCastName, Encoding.UTF8.GetBytes(AppCast));
         RunCli(folder, ["--sign", AppCastName, "--key", PrivateKeyName], Password);
         server.Responses[$"/{AppCastName}"] = FakeHttpServer.Ok(File.ReadAllBytes(path));

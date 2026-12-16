@@ -32,7 +32,7 @@ public class AppCastDownloadTests
     private static AutoUpdaterSettings CreateSettings()
     {
         var settings = new AutoUpdaterSettings();
-        AutoUpdater.InstalledVersion = new Version(1, 0, 0, 0);
+        settings.Builder.WithInstalledVersion(new Version(1, 0, 0, 0));
         return settings;
     }
 
@@ -97,7 +97,7 @@ public class AppCastDownloadTests
         using AutoUpdaterSettings settings = CreateSettings();
         using var key = new TestKey();
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(key.Sign(AppCast)));
-        AutoUpdater.PublicKey = key.PublicKey;
+        settings.Builder.WithPublicKey(key.PublicKey);
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -112,7 +112,7 @@ public class AppCastDownloadTests
         using var key = new TestKey();
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(key.Sign(AppCast),
             "Content-Type: text/xml; charset=iso-8859-1"));
-        AutoUpdater.PublicKey = key.PublicKey;
+        settings.Builder.WithPublicKey(key.PublicKey);
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -125,7 +125,7 @@ public class AppCastDownloadTests
         using AutoUpdaterSettings settings = CreateSettings();
         using var key = new TestKey();
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(AppCast));
-        AutoUpdater.PublicKey = key.PublicKey;
+        settings.Builder.WithPublicKey(key.PublicKey);
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -141,7 +141,7 @@ public class AppCastDownloadTests
         byte[] body = key.Sign(AppCast);
         body[AppCast.IndexOf('2')] = (byte) '9';
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(body));
-        AutoUpdater.PublicKey = key.PublicKey;
+        settings.Builder.WithPublicKey(key.PublicKey);
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -155,7 +155,7 @@ public class AppCastDownloadTests
         using AutoUpdaterSettings settings = CreateSettings();
         using var key = new TestKey();
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(key.Sign(AppCastWithoutChecksum)));
-        AutoUpdater.PublicKey = key.PublicKey;
+        settings.Builder.WithPublicKey(key.PublicKey);
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -169,8 +169,7 @@ public class AppCastDownloadTests
         using AutoUpdaterSettings settings = CreateSettings();
         using var key = new TestKey();
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(key.Sign(AppCastWithoutChecksum)));
-        AutoUpdater.PublicKey = key.PublicKey;
-        AutoUpdater.OpenDownloadPage = true;
+        settings.Builder.WithPublicKey(key.PublicKey).WithManualDownload();
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -186,8 +185,7 @@ public class AppCastDownloadTests
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(key.Sign(
             "<item><version>2.0.0.0</version><url>https://example.com/update.zip</url>" +
             "<mandatory mode=\"2\">true</mandatory></item>\n")));
-        AutoUpdater.PublicKey = key.PublicKey;
-        AutoUpdater.OpenDownloadPage = true;
+        settings.Builder.WithPublicKey(key.PublicKey).WithManualDownload();
 
         UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
 
@@ -200,7 +198,7 @@ public class AppCastDownloadTests
     {
         using AutoUpdaterSettings settings = CreateSettings();
         using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(AppCast));
-        settings.PersistenceProvider.SetRemindLater(DateTime.Now.AddSeconds(3));
+        settings.Storage.SetRemindLater(DateTime.Now.AddSeconds(3));
 
         settings.Check(server.GetUrl(Target));
         UpdateInfoEventArgs report = settings.WaitForReport();

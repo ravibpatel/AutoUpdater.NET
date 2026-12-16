@@ -2,17 +2,19 @@ using System;
 using System.Linq;
 using System.Reflection;
 using System.Threading;
+using System.Threading.Tasks;
 using Xunit.Sdk;
 using Xunit.v3;
 
-// AutoUpdater keeps its settings in static fields, so tests that change them can't run at the same time.
+// AutoUpdater runs one check at a time and keeps its obsolete settings in static fields, so tests that start a check
+// can't run at the same time.
 [assembly: Parallelization(Mode = ParallelMode.None)]
 
 namespace AutoUpdaterDotNET.Tests;
 
 /// <summary>
-///     Saves AutoUpdater's static settings and puts them back when disposed. Until then, AutoUpdater checks
-///     synchronously and reports to this object instead of opening a dialog.
+///     Saves the static fields of AutoUpdater and AutoUpdaterBuilder and puts them back when disposed. Its Builder
+///     checks synchronously and reports to this object instead of opening a dialog.
 /// </summary>
 internal sealed class AutoUpdaterSettings : IDisposable
 {
@@ -21,6 +23,8 @@ internal sealed class AutoUpdaterSettings : IDisposable
     [
         .. typeof(AutoUpdater)
             .GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+            .Concat(typeof(AutoUpdaterBuilder)
+                .GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))
             .Where(field => !field.IsLiteral && !field.IsInitOnly)
     ];
 
@@ -32,16 +36,21 @@ internal sealed class AutoUpdaterSettings : IDisposable
     {
         _savedValues = Fields.Select(field => field.GetValue(null)).ToArray();
 
-        AutoUpdater.Synchronous = true;
-        AutoUpdater.PersistenceProvider = PersistenceProvider;
-        AutoUpdater.CheckForUpdateEvent += args =>
-        {
-            _report = args;
-            _reported.Set();
-        };
+        Builder = AutoUpdater.Create(null)
+            .WithStorage(Storage)
+            .OnCheckForUpdate(args =>
+            {
+                _report = args;
+                _reported.Set();
+            });
+
+        // The check runs on the test thread, so Check can return its report.
+        Builder.Synchronous = true;
     }
 
-    public FakePersistenceProvider PersistenceProvider { get; } = new();
+    public AutoUpdaterBuilder Builder { get; }
+
+    public FakeStorage Storage { get; } = new();
 
     public void Dispose()
     {
@@ -56,17 +65,30 @@ internal sealed class AutoUpdaterSettings : IDisposable
     /// </summary>
     public UpdateInfoEventArgs Check(string appCastUrl)
     {
-        AutoUpdater.Start(appCastUrl, typeof(AutoUpdaterSettings).Assembly);
+        Builder.AppCastUrl = appCastUrl;
+        Builder.Start(typeof(AutoUpdaterSettings).Assembly);
         return _report;
     }
 
     /// <summary>
-    ///     Checks update information that a ParseUpdateInfoEvent handler gives, so nothing is downloaded.
+    ///     Checks update information that an OnParseUpdateInfo handler gives, so nothing is downloaded.
     /// </summary>
     public UpdateInfoEventArgs Check(UpdateInfoEventArgs updateInfo)
     {
-        AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
+        Builder.OnParseUpdateInfo(args => args.UpdateInfo = updateInfo);
         return Check((string) null);
+    }
+
+    /// <summary>
+    ///     Checks update information like Check, but on a background thread through StartAsync, and returns what
+    ///     AutoUpdater reported by the time the task completes.
+    /// </summary>
+    public async Task<UpdateInfoEventArgs> CheckAsync(UpdateInfoEventArgs updateInfo)
+    {
+        Builder.Synchronous = false;
+        Builder.OnParseUpdateInfo(args => args.UpdateInfo = updateInfo);
+        await Builder.StartAsync(typeof(AutoUpdaterSettings).Assembly);
+        return _report;
     }
 
     /// <summary>

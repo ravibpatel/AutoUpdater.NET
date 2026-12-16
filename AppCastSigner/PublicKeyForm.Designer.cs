@@ -69,7 +69,7 @@ namespace AppCastSigner
             labelPublicKey.Name = "labelPublicKey";
             labelPublicKey.Size = new System.Drawing.Size(432, 85);
             labelPublicKey.TabIndex = 0;
-            labelPublicKey.Text = "The file is signed and saved. Upload it unchanged, as any edit breaks the signature.\r\n\r\nSet this &public key as AutoUpdater.PublicKey in your app:";
+            labelPublicKey.Text = "The file is signed and saved. Upload it unchanged, as any edit breaks the signature.\r\n\r\nPass this &public key to WithPublicKey in your app:";
             // 
             // textBoxPublicKey
             // 

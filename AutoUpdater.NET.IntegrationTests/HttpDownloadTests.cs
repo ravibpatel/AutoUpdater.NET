@@ -8,7 +8,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using AutoUpdaterDotNET.IntegrationTests.Helpers;
 using AutoUpdaterDotNET.Properties;
-using AutoUpdaterDotNET.Tests;
 using Xunit;
 
 namespace AutoUpdaterDotNET.IntegrationTests;
@@ -31,19 +30,12 @@ public class HttpDownloadTests
         return server;
     }
 
-    // Downloader creates a new HttpClient for each authentication object, and only then reads the proxy and the
-    // certificate callback. Tests that set either of them download with a new authentication object.
-    private static Downloader CreateDownloaderWithNewClient()
-    {
-        return new Downloader(new NetworkAuthentication("user", "password"));
-    }
-
     [Fact]
     public void DownloadData_Ok_ReturnsBody()
     {
         using FakeHttpServer server = CreateServer();
 
-        byte[] data = new Downloader(null).DownloadData(new Uri(server.GetUrl(Target)));
+        byte[] data = new Downloader(new AutoUpdaterBuilder(), null).DownloadData(new Uri(server.GetUrl(Target)));
 
         Assert.Equal(Body, Encoding.UTF8.GetString(data));
     }
@@ -56,7 +48,7 @@ public class HttpDownloadTests
         string path = folder.GetPath("update.zip");
         var progress = new ProgressRecorder();
 
-        await new Downloader(null).DownloadFileAsync(new Uri(server.GetUrl(Target)), path, progress,
+        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(server.GetUrl(Target)), path, progress,
             TestContext.Current.CancellationToken);
 
         Assert.Equal(Body, File.ReadAllText(path));
@@ -68,7 +60,7 @@ public class HttpDownloadTests
     {
         using FakeHttpServer server = CreateServer();
         server.Responses["/latest"] = FakeHttpServer.Response("302 Found", [], $"Location: {Target}");
-        var downloader = new Downloader(null);
+        var downloader = new Downloader(new AutoUpdaterBuilder(), null);
 
         downloader.DownloadData(new Uri(server.GetUrl("/latest")));
 
@@ -81,7 +73,7 @@ public class HttpDownloadTests
     public void DownloadData_Charset_SetsEncoding(string charset, string expected)
     {
         using FakeHttpServer server = CreateServer($"Content-Type: text/xml; charset={charset}");
-        var downloader = new Downloader(null);
+        var downloader = new Downloader(new AutoUpdaterBuilder(), null);
 
         downloader.DownloadData(new Uri(server.GetUrl(Target)));
 
@@ -92,7 +84,7 @@ public class HttpDownloadTests
     public void DownloadData_UnknownCharset_LeavesEncodingNull()
     {
         using FakeHttpServer server = CreateServer("Content-Type: text/xml; charset=x-unknown");
-        var downloader = new Downloader(null);
+        var downloader = new Downloader(new AutoUpdaterBuilder(), null);
 
         downloader.DownloadData(new Uri(server.GetUrl(Target)));
 
@@ -104,7 +96,7 @@ public class HttpDownloadTests
     {
         const string contentDisposition = "attachment; filename=\"setup.exe\"";
         using FakeHttpServer server = CreateServer($"Content-Disposition: {contentDisposition}");
-        var downloader = new Downloader(null);
+        var downloader = new Downloader(new AutoUpdaterBuilder(), null);
 
         downloader.DownloadData(new Uri(server.GetUrl(Target)));
 
@@ -115,11 +107,10 @@ public class HttpDownloadTests
     public void DownloadData_HttpUserAgent_SendsIt()
     {
         const string userAgent = "AutoUpdater.NET tests";
-        using var settings = new AutoUpdaterSettings();
         using FakeHttpServer server = CreateServer();
-        AutoUpdater.HttpUserAgent = userAgent;
+        AutoUpdaterBuilder settings = new AutoUpdaterBuilder().WithUserAgent(userAgent);
 
-        new Downloader(null).DownloadData(new Uri(server.GetUrl(Target)));
+        new Downloader(settings, null).DownloadData(new Uri(server.GetUrl(Target)));
 
         Assert.Equal(userAgent, server.Requests.Single().Headers["User-Agent"]);
     }
@@ -129,7 +120,7 @@ public class HttpDownloadTests
     {
         using FakeHttpServer server = CreateServer();
 
-        new Downloader(null).DownloadData(new Uri(server.GetUrl(Target)));
+        new Downloader(new AutoUpdaterBuilder(), null).DownloadData(new Uri(server.GetUrl(Target)));
 
         ReceivedRequest request = server.Requests.Single();
         Assert.Equal("no-cache", request.Headers["Pragma"]);
@@ -143,7 +134,7 @@ public class HttpDownloadTests
         using FakeHttpServer server = CreateServer();
         server.RequiredAuthorization = BasicAuthorization;
 
-        byte[] data = new Downloader(new BasicAuthentication("user", "password"))
+        byte[] data = new Downloader(new AutoUpdaterBuilder(), new BasicAuthentication("user", "password"))
             .DownloadData(new Uri(server.GetUrl(Target)));
 
         Assert.Equal(Body, Encoding.UTF8.GetString(data));
@@ -155,7 +146,7 @@ public class HttpDownloadTests
         using FakeHttpServer server = CreateServer();
         server.RequiredAuthorization = BasicAuthorization;
 
-        byte[] data = new Downloader(new NetworkAuthentication("user", "password"))
+        byte[] data = new Downloader(new AutoUpdaterBuilder(), new NetworkAuthentication("user", "password"))
             .DownloadData(new Uri(server.GetUrl(Target)));
 
         Assert.Equal(Body, Encoding.UTF8.GetString(data));
@@ -168,7 +159,7 @@ public class HttpDownloadTests
         using FakeHttpServer server = CreateServer();
         server.RequiredAuthorization = authorization;
 
-        byte[] data = new Downloader(new CustomAuthentication(authorization))
+        byte[] data = new Downloader(new AutoUpdaterBuilder(), new CustomAuthentication(authorization))
             .DownloadData(new Uri(server.GetUrl(Target)));
 
         Assert.Equal(Body, Encoding.UTF8.GetString(data));
@@ -179,7 +170,7 @@ public class HttpDownloadTests
     {
         using FakeHttpServer server = CreateServer();
         server.RequiredAuthorization = BasicAuthorization;
-        var downloader = new Downloader(new BasicAuthentication("user", "wrong"));
+        var downloader = new Downloader(new AutoUpdaterBuilder(), new BasicAuthentication("user", "wrong"));
         var uri = new Uri(server.GetUrl(Target));
 
         void Download()
@@ -198,7 +189,7 @@ public class HttpDownloadTests
     {
         using var server = new FakeHttpServer();
         server.Responses[Target] = FakeHttpServer.Response(status, []);
-        var downloader = new Downloader(null);
+        var downloader = new Downloader(new AutoUpdaterBuilder(), null);
         var uri = new Uri(server.GetUrl(Target));
 
         void Download()
@@ -221,7 +212,7 @@ public class HttpDownloadTests
 
         void Download()
         {
-            new Downloader(null).DownloadData(uri);
+            new Downloader(new AutoUpdaterBuilder(), null).DownloadData(uri);
         }
 
         Assert.Throws<WebException>(Download);
@@ -234,7 +225,7 @@ public class HttpDownloadTests
 
         void Download()
         {
-            new Downloader(null).DownloadData(uri);
+            new Downloader(new AutoUpdaterBuilder(), null).DownloadData(uri);
         }
 
         var exception = Assert.Throws<WebException>(Download);
@@ -250,7 +241,7 @@ public class HttpDownloadTests
 
         void Download()
         {
-            new Downloader(null).DownloadData(uri);
+            new Downloader(new AutoUpdaterBuilder(), null).DownloadData(uri);
         }
 
         Assert.Throws<WebException>(Download);
@@ -267,7 +258,7 @@ public class HttpDownloadTests
 
         Task Download()
         {
-            return new Downloader(null).DownloadFileAsync(uri, path, null,
+            return new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(uri, path, null,
                 TestContext.Current.CancellationToken);
         }
 
@@ -287,7 +278,7 @@ public class HttpDownloadTests
 
         Task Download()
         {
-            return new Downloader(null).DownloadFileAsync(uri, path, null, token);
+            return new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(uri, path, null, token);
         }
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(Download);
@@ -296,12 +287,11 @@ public class HttpDownloadTests
     [Fact]
     public void DownloadData_CertificateCallbackAccepts_ReturnsBody()
     {
-        using var settings = new AutoUpdaterSettings();
         using var server = new FakeHttpServer(TestCertificate.Instance);
         server.Responses[Target] = FakeHttpServer.Ok(Body);
-        AutoUpdater.ServerCertificateValidationCallback = TestCertificate.Trust;
+        AutoUpdaterBuilder settings = new AutoUpdaterBuilder().OnCertificateValidation(TestCertificate.Trust);
 
-        byte[] data = CreateDownloaderWithNewClient().DownloadData(new Uri(server.GetUrl(Target)));
+        byte[] data = new Downloader(settings, null).DownloadData(new Uri(server.GetUrl(Target)));
 
         Assert.Equal(Body, Encoding.UTF8.GetString(data));
     }
@@ -309,11 +299,10 @@ public class HttpDownloadTests
     [Fact]
     public void DownloadData_CertificateCallbackRejects_ThrowsWebException()
     {
-        using var settings = new AutoUpdaterSettings();
         using var server = new FakeHttpServer(TestCertificate.Instance);
         server.Responses[Target] = FakeHttpServer.Ok(Body);
-        AutoUpdater.ServerCertificateValidationCallback = TestCertificate.Reject;
-        Downloader downloader = CreateDownloaderWithNewClient();
+        AutoUpdaterBuilder settings = new AutoUpdaterBuilder().OnCertificateValidation(TestCertificate.Reject);
+        var downloader = new Downloader(settings, null);
         var uri = new Uri(server.GetUrl(Target));
 
         void Download()
@@ -329,7 +318,7 @@ public class HttpDownloadTests
     {
         using var server = new FakeHttpServer(TestCertificate.Instance);
         server.Responses[Target] = FakeHttpServer.Ok(Body);
-        Downloader downloader = CreateDownloaderWithNewClient();
+        var downloader = new Downloader(new AutoUpdaterBuilder(), null);
         var uri = new Uri(server.GetUrl(Target));
 
         void Download()
@@ -344,12 +333,11 @@ public class HttpDownloadTests
     public void DownloadData_Proxy_SendsRequestThroughIt()
     {
         const string url = "http://update.example/update.zip";
-        using var settings = new AutoUpdaterSettings();
         using var proxy = new FakeHttpServer();
         proxy.Responses[url] = FakeHttpServer.Ok(Body);
-        AutoUpdater.Proxy = new WebProxy(proxy.GetUrl("/"));
+        AutoUpdaterBuilder settings = new AutoUpdaterBuilder().WithProxy(new WebProxy(proxy.GetUrl("/")));
 
-        byte[] data = CreateDownloaderWithNewClient().DownloadData(new Uri(url));
+        byte[] data = new Downloader(settings, null).DownloadData(new Uri(url));
 
         Assert.Equal(Body, Encoding.UTF8.GetString(data));
     }

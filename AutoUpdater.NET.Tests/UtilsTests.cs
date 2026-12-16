@@ -38,18 +38,4 @@ public class UtilsTests
 
         Assert.Equal(bitmap.Size, icon.Size);
     }
-
-    [Theory]
-    [InlineData(null, "AutoUpdater.NET")]
-    [InlineData("", "AutoUpdater.NET")]
-    [InlineData("MyApp", "MyApp")]
-    public void GetUserAgent_HttpUserAgent_ReturnsItOrDefault(string httpUserAgent, string expected)
-    {
-        using var settings = new AutoUpdaterSettings();
-        AutoUpdater.HttpUserAgent = httpUserAgent;
-
-        string userAgent = AutoUpdater.GetUserAgent();
-
-        Assert.Equal(expected, userAgent);
-    }
 }

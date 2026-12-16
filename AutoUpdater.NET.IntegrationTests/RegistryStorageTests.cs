@@ -4,9 +4,9 @@ using Xunit;
 
 namespace AutoUpdaterDotNET.IntegrationTests;
 
-public class RegistryPersistenceProviderTests
+public class RegistryStorageTests
 {
-    // The names RegistryPersistenceProvider gives its registry values.
+    // The names RegistryStorage gives its registry values.
     private const string SkippedVersionValueName = "SkippedVersion";
     private const string RemindLaterValueName = "RemindLaterAt";
 
@@ -19,9 +19,9 @@ public class RegistryPersistenceProviderTests
     public void GetSkippedVersion_SavedByOtherInstance_ReturnsIt()
     {
         using var key = new TempRegistryKey();
-        new RegistryPersistenceProvider(key.Path).SetSkippedVersion(Version);
+        new RegistryStorage(key.Path).SetSkippedVersion(Version);
 
-        Version skippedVersion = new RegistryPersistenceProvider(key.Path).GetSkippedVersion();
+        Version skippedVersion = new RegistryStorage(key.Path).GetSkippedVersion();
 
         Assert.Equal(Version, skippedVersion);
     }
@@ -30,9 +30,9 @@ public class RegistryPersistenceProviderTests
     public void GetRemindLater_SavedByOtherInstance_ReturnsIt()
     {
         using var key = new TempRegistryKey();
-        new RegistryPersistenceProvider(key.Path).SetRemindLater(RemindLaterAt);
+        new RegistryStorage(key.Path).SetRemindLater(RemindLaterAt);
 
-        DateTime? remindLaterAt = new RegistryPersistenceProvider(key.Path).GetRemindLater();
+        DateTime? remindLaterAt = new RegistryStorage(key.Path).GetRemindLater();
 
         Assert.Equal(RemindLaterAt, remindLaterAt);
     }
@@ -41,11 +41,11 @@ public class RegistryPersistenceProviderTests
     public void GetSkippedVersion_ClearedByOtherInstance_ReturnsNull()
     {
         using var key = new TempRegistryKey();
-        var provider = new RegistryPersistenceProvider(key.Path);
-        provider.SetSkippedVersion(Version);
-        provider.SetSkippedVersion(null);
+        var storage = new RegistryStorage(key.Path);
+        storage.SetSkippedVersion(Version);
+        storage.SetSkippedVersion(null);
 
-        Version skippedVersion = new RegistryPersistenceProvider(key.Path).GetSkippedVersion();
+        Version skippedVersion = new RegistryStorage(key.Path).GetSkippedVersion();
 
         Assert.Null(skippedVersion);
     }
@@ -54,11 +54,11 @@ public class RegistryPersistenceProviderTests
     public void GetRemindLater_ClearedByOtherInstance_ReturnsNull()
     {
         using var key = new TempRegistryKey();
-        var provider = new RegistryPersistenceProvider(key.Path);
-        provider.SetRemindLater(RemindLaterAt);
-        provider.SetRemindLater(null);
+        var storage = new RegistryStorage(key.Path);
+        storage.SetRemindLater(RemindLaterAt);
+        storage.SetRemindLater(null);
 
-        DateTime? remindLaterAt = new RegistryPersistenceProvider(key.Path).GetRemindLater();
+        DateTime? remindLaterAt = new RegistryStorage(key.Path).GetRemindLater();
 
         Assert.Null(remindLaterAt);
     }
@@ -67,9 +67,9 @@ public class RegistryPersistenceProviderTests
     public void GetSkippedVersion_NoKey_ReturnsNull()
     {
         using var key = new TempRegistryKey();
-        var provider = new RegistryPersistenceProvider(key.Path);
+        var storage = new RegistryStorage(key.Path);
 
-        Version skippedVersion = provider.GetSkippedVersion();
+        Version skippedVersion = storage.GetSkippedVersion();
 
         Assert.Null(skippedVersion);
     }
@@ -78,9 +78,9 @@ public class RegistryPersistenceProviderTests
     public void GetRemindLater_NoKey_ReturnsNull()
     {
         using var key = new TempRegistryKey();
-        var provider = new RegistryPersistenceProvider(key.Path);
+        var storage = new RegistryStorage(key.Path);
 
-        DateTime? remindLaterAt = provider.GetRemindLater();
+        DateTime? remindLaterAt = storage.GetRemindLater();
 
         Assert.Null(remindLaterAt);
     }
@@ -90,9 +90,9 @@ public class RegistryPersistenceProviderTests
     {
         using var key = new TempRegistryKey();
         key.SetValue(SkippedVersionValueName, "two");
-        var provider = new RegistryPersistenceProvider(key.Path);
+        var storage = new RegistryStorage(key.Path);
 
-        Version skippedVersion = provider.GetSkippedVersion();
+        Version skippedVersion = storage.GetSkippedVersion();
 
         Assert.Null(skippedVersion);
     }
@@ -102,9 +102,9 @@ public class RegistryPersistenceProviderTests
     {
         using var key = new TempRegistryKey();
         key.SetValue(RemindLaterValueName, "tomorrow");
-        var provider = new RegistryPersistenceProvider(key.Path);
+        var storage = new RegistryStorage(key.Path);
 
-        DateTime? remindLaterAt = provider.GetRemindLater();
+        DateTime? remindLaterAt = storage.GetRemindLater();
 
         Assert.Null(remindLaterAt);
     }
