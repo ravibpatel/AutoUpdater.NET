@@ -6,47 +6,55 @@ using System.Runtime.InteropServices;
 namespace ZipExtractor;
 
 /// <summary>
-/// Utility for accessing the window IShell* interfaces to use them to launch a process unelevated
+///     Utility for accessing the window IShell* interfaces to use them to launch a process unelevated
 /// </summary>
 internal static class SystemUtility
 {
     /// <summary>
-    /// We are elevated and should launch the process unelevated. We can't create the
-    /// process directly without it becoming elevated. So to work around this, we have
-    /// the explorer do the process creation (explorer is typically running unelevated).
-    /// </summary>
-    internal static void ExecuteProcessUnelevated(string process, string args, string currentDirectory = "")
-    {
-        var shellWindows = (IShellWindows)new CShellWindows();
-
-        // Get the desktop window
-        object loc = CSIDL_Desktop;
-        var unused = new object();
-        var serviceProvider = (IServiceProvider)shellWindows.FindWindowSW(ref loc, ref unused, SWC_DESKTOP, out int _, SWFO_NEEDDISPATCH);
-
-        // Get the shell browser
-        Guid serviceGuid = SID_STopLevelBrowser;
-        Guid interfaceGuid = typeof(IShellBrowser).GUID;
-        var shellBrowser = (IShellBrowser)serviceProvider.QueryService(ref serviceGuid, ref interfaceGuid);
-
-        // Get the shell dispatch
-        Guid dispatch = typeof(IDispatch).GUID;
-        var folderView = (IShellFolderViewDual)shellBrowser.QueryActiveShellView().GetItemObject(SVGIO_BACKGROUND, ref dispatch);
-        var shellDispatch = (IShellDispatch2)folderView.Application;
-
-        // Use the dispatch (which is unelevated) to launch the process for us
-        shellDispatch.ShellExecute(process, args, currentDirectory, string.Empty, SW_SHOWNORMAL);
-    }
-
-    /// <summary>
-    /// Interop definitions
+    ///     Interop definitions
     /// </summary>
     private const int CSIDL_Desktop = 0;
+
     private const int SWC_DESKTOP = 8;
     private const int SWFO_NEEDDISPATCH = 1;
     private const int SW_SHOWNORMAL = 1;
     private const int SVGIO_BACKGROUND = 0;
-    private static readonly Guid SID_STopLevelBrowser = new Guid("4C96BE40-915C-11CF-99D3-00AA004AE837");
+    private static readonly Guid SID_STopLevelBrowser = new("4C96BE40-915C-11CF-99D3-00AA004AE837");
+
+    /// <summary>
+    ///     We are elevated and should launch the process unelevated. We can't create the
+    ///     process directly without it becoming elevated. So to work around this, we have
+    ///     the explorer do the process creation (explorer is typically running unelevated).
+    /// </summary>
+    internal static void ExecuteProcessUnelevated(string process, string args, string currentDirectory = "")
+    {
+        var shellWindows = (IShellWindows) new CShellWindows();
+
+        // Get the desktop window
+        object loc = CSIDL_Desktop;
+        var unused = new object();
+        var serviceProvider =
+            (IServiceProvider) shellWindows.FindWindowSW(
+                ref loc,
+                ref unused,
+                SWC_DESKTOP, out int _,
+                SWFO_NEEDDISPATCH
+            );
+
+        // Get the shell browser
+        Guid serviceGuid = SID_STopLevelBrowser;
+        Guid interfaceGuid = typeof(IShellBrowser).GUID;
+        var shellBrowser = (IShellBrowser) serviceProvider.QueryService(ref serviceGuid, ref interfaceGuid);
+
+        // Get the shell dispatch
+        Guid dispatch = typeof(IDispatch).GUID;
+        var folderView =
+            (IShellFolderViewDual) shellBrowser.QueryActiveShellView().GetItemObject(SVGIO_BACKGROUND, ref dispatch);
+        var shellDispatch = (IShellDispatch2) folderView.Application;
+
+        // Use the dispatch (which is unelevated) to launch the process for us
+        shellDispatch.ShellExecute(process, args, currentDirectory, string.Empty, SW_SHOWNORMAL);
+    }
 
     [ComImport]
     [Guid("9BA05972-F6A8-11CF-A442-00A0C90A8F39")]
@@ -61,7 +69,13 @@ internal static class SystemUtility
     private interface IShellWindows
     {
         [return: MarshalAs(UnmanagedType.IDispatch)]
-        object FindWindowSW([MarshalAs(UnmanagedType.Struct)] ref object pvarloc, [MarshalAs(UnmanagedType.Struct)] ref object pvarlocRoot, int swClass, out int pHWND, int swfwOptions);
+        object FindWindowSW(
+            [MarshalAs(UnmanagedType.Struct)] ref object pvarloc,
+            [MarshalAs(UnmanagedType.Struct)] ref object pvarlocRoot,
+            int swClass,
+            out int pHWND,
+            int swfwOptions
+        );
     }
 
     [ComImport]
@@ -112,7 +126,7 @@ internal static class SystemUtility
         void VTableGap12(); // SelectItem
 
         [return: MarshalAs(UnmanagedType.Interface)]
-        object GetItemObject(UInt32 aspectOfView, ref Guid riid);
+        object GetItemObject(uint aspectOfView, ref Guid riid);
     }
 
     [ComImport]
@@ -127,7 +141,11 @@ internal static class SystemUtility
     [InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
     private interface IShellFolderViewDual
     {
-        object Application { [return: MarshalAs(UnmanagedType.IDispatch)] get; }
+        object Application
+        {
+            [return: MarshalAs(UnmanagedType.IDispatch)]
+            get;
+        }
     }
 
     [ComImport]
@@ -135,6 +153,12 @@ internal static class SystemUtility
     [InterfaceType(ComInterfaceType.InterfaceIsIDispatch)]
     public interface IShellDispatch2
     {
-        void ShellExecute([MarshalAs(UnmanagedType.BStr)] string File, [MarshalAs(UnmanagedType.Struct)] object vArgs, [MarshalAs(UnmanagedType.Struct)] object vDir, [MarshalAs(UnmanagedType.Struct)] object vOperation, [MarshalAs(UnmanagedType.Struct)] object vShow);
+        void ShellExecute(
+            [MarshalAs(UnmanagedType.BStr)] string File,
+            [MarshalAs(UnmanagedType.Struct)] object vArgs,
+            [MarshalAs(UnmanagedType.Struct)] object vDir,
+            [MarshalAs(UnmanagedType.Struct)] object vOperation,
+            [MarshalAs(UnmanagedType.Struct)] object vShow
+        );
     }
 }

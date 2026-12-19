@@ -115,7 +115,10 @@ public class AppCastSignatureTests
     {
         byte[] data = Encoding.UTF8.GetBytes(Content);
 
-        void Verify() => AppCastSignature.Verify(data, publicKey, out _);
+        void Verify()
+        {
+            AppCastSignature.Verify(data, publicKey, out _);
+        }
 
         Assert.Throws<ArgumentException>(Verify);
     }
@@ -126,7 +129,10 @@ public class AppCastSignatureTests
         string publicKey = Convert.ToBase64String(new byte[P384PublicKeyLength]);
         byte[] data = Encoding.UTF8.GetBytes(Content);
 
-        void Verify() => AppCastSignature.Verify(data, publicKey, out _);
+        void Verify()
+        {
+            AppCastSignature.Verify(data, publicKey, out _);
+        }
 
         Assert.Throws<ArgumentException>(Verify);
     }

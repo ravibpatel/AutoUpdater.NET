@@ -119,9 +119,9 @@ run a different file. To prevent this, sign the XML file with AppCastSigner and 
 4. Click **Sign** and save the file. Then click **Copy** to copy the public key, and pass it to WithPublicKey.
 
    ````csharp
-   AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml")
+   await AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml")
        .WithPublicKey("UF+8HpO8K3anta/C84DKSpZFRV47UnkbhD8yXDLH7p61yBcfQQXSWNjToM4j1Wtb6gWcfvZ013LHEWzfUX6vT/2Qi0AXZIHJfe0MMQO7HMbD1hcSZk+jhxpO62HgA1zO")
-       .Start();
+       .StartAsync();
    ````
 
 5. Upload the file without changing it, as any edit breaks the signature. Only line endings may change, for example when
@@ -133,11 +133,16 @@ AppCastSigner adds the signature as an XML comment on the last line of the file.
 * Use a separate key for each app, so the XML file of one app can't be served to another.
 * Always use SHA256, SHA384 or SHA512 for signed files. AutoUpdater.NET also accepts MD5 and SHA1, but anyone who can
   create a file with the same MD5 or SHA1 checksum can replace your update file without breaking the signature.
-* With a public key, the XML file must have a checksum, as the signature covers the update file only through it. Only WithManualDownload works without one, and `Mode.ForcedDownload` ignores WithManualDownload, so it needs a checksum too.
+* With a public key, the XML file must have a checksum, as the signature covers the update file only through it. Only
+  WithManualDownload works without one, and `Mode.ForcedDownload` ignores WithManualDownload, so it needs a checksum
+  too.
 * A signature doesn't expire, so anyone who can change your XML file can still serve an older signed one to hide a newer
   update. Serve the XML file over HTTPS to prevent this on the network.
-* Apps that don't use WithPublicKey read a signed XML file as before, as the signature line is an XML comment, so you can start signing before every installed copy checks it.
-* If you parse a JSON file with OnParseUpdateInfo, sign it with **Sign existing**. AutoUpdater.NET checks the signature and removes the signature line before it passes the file to your handler. Unlike XML, a signed JSON file can only be read by apps that use WithPublicKey.
+* Apps that don't use WithPublicKey read a signed XML file as before, as the signature line is an XML comment, so you
+  can start signing before every installed copy checks it.
+* If you parse a JSON file with OnParseUpdateInfo, sign it with **Sign existing**. AutoUpdater.NET checks the signature
+  and removes the signature line before it passes the file to your handler. Unlike XML, a signed JSON file can only be
+  read by apps that use WithPublicKey.
 
 ### Sign the XML file from the command line
 
@@ -191,19 +196,24 @@ First, you need to add the following line at the top of your form.
 using AutoUpdaterDotNET;
 ````
 
-Now you need to add the following line to your main form constructor or in Form_Load event. You can add this line
-anywhere you like. If you don't like to check for update when the application starts, then you can create a Check for
-update button and add this line to the Button_Click event.
+Now you need to add the following line to the Load event of your main form, or to the Loaded event of your main window
+in WPF. Make the event handler async, so it can await the check. If you don't like to check for update when the
+application starts, then you can create a Check for update button and add this line to its Click event.
 
 ````csharp
-AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml").Start();
+private async void MainForm_Load(object sender, EventArgs e)
+{
+    await AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml").StartAsync();
+}
 ````
 
-The Create method of AutoUpdater class takes the URL of the XML file you uploaded to the server as a parameter, and the Start method checks for updates.
+The Create method of AutoUpdater class takes the URL of the XML file you uploaded to the server as a parameter, and the
+StartAsync method checks for updates. The app keeps responding during the check, and the `await` completes when the
+check is done and any update dialog it opened is closed.
 
-> Start and StartAsync should be called from the UI thread.
+> StartAsync and Start should be called from the UI thread.
 >
-> Set the options below on the builder that Create returns, before you call Start.
+> Set the options below on the builder that Create returns, before you call StartAsync.
 
 ### Current version detection
 
@@ -214,63 +224,74 @@ Properties of the project as shown in the following screenshot.
 
 The version specified in the XML file should be higher than the Assembly version to trigger the update.
 
-If you want to provide your own Assembly, then you can do it by passing it to the Start method as shown below.
+If you want to provide your own Assembly, then you can do it by passing it to the StartAsync method as shown below.
 
 ````csharp
-AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml").Start(myAssembly);
+await AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml").StartAsync(myAssembly);
 ````
 
 ### Migrating from the static fields
 
-Versions before 1.10.0 are set up with static fields, such as `AutoUpdater.AppTitle = "My App";`, and started with `AutoUpdater.Start(url)`. These still work, but they are obsolete, so the compiler warns about them. Each field has a builder method of the same name with a `With` prefix, such as `WithAppTitle("My App")`, except for these:
+Versions before 1.10.0 are set up with static fields, such as `AutoUpdater.AppTitle = "My App";`, and started with
+`AutoUpdater.Start(url)`. These still work, but they are obsolete, so the compiler warns about them. Each field has a
+builder method of the same name with a `With` prefix, such as `WithAppTitle("My App")`, except for these:
 
-| Static member | Builder method |
-|---|---|
-| `AppCastURL`, `Start(url)` | `AutoUpdater.Create(url)`, then `Start()` |
-| `Start(url, ftpCredentials)` | `WithFtpCredentials(ftpCredentials)` |
-| `BasicAuthXML` | `WithAppCastAuthentication(authentication)` |
-| `BasicAuthDownload` | `WithDownloadAuthentication(authentication)` |
-| `BasicAuthChangeLog` | `WithChangelogAuthentication(authentication)` |
-| `HttpUserAgent` | `WithUserAgent(userAgent)` |
-| `ReportErrors` | `WithErrorReporting()` |
-| `TopMost` | `WithTopMostDialogs()` |
-| `ClearAppDirectory` | `WithoutOldFiles()` |
-| `Synchronous` | `await StartAsync()` |
-| `OpenDownloadPage` | `WithManualDownload()` |
-| `PersistenceProvider` | `WithStorage(storage)` |
-| `Mandatory`, `UpdateMode` | `AsMandatory(updateMode)` |
-| `LetUserSelectRemindLater`, `RemindLaterAt`, `RemindLaterTimeSpan` | `WithRemindLater(interval)` |
-| `RunUpdateAsAdmin = false` | `WithoutAdminRights()` |
-| `ShowSkipButton = false` | `WithoutSkipButton()` |
-| `ShowRemindLaterButton = false` | `WithoutRemindLaterButton()` |
-| `UpdateFormSize` | `WithUpdateDialogSize(size)` |
-| `SetOwner(owner)` | `WithOwner(owner)` |
-| `ApplicationExitEvent` | `OnApplicationExit(handler)` |
-| `CheckForUpdateEvent` | `OnCheckForUpdate(handler)` |
-| `ParseUpdateInfoEvent` | `OnParseUpdateInfo(handler)` |
-| `DownloadUpdate(args)` | `DownloadUpdate(args)` on the builder |
-| `ShowUpdateForm(args)` | `ShowUpdateDialog(args)` on the builder |
+| Static member                                                      | Builder method                                       |
+|--------------------------------------------------------------------|------------------------------------------------------|
+| `AppCastURL`, `Start(url)`                                         | `AutoUpdater.Create(url)`, then `await StartAsync()` |
+| `Start(url, ftpCredentials)`                                       | `WithFtpCredentials(ftpCredentials)`                 |
+| `BasicAuthXML`                                                     | `WithAppCastAuthentication(authentication)`          |
+| `BasicAuthDownload`                                                | `WithDownloadAuthentication(authentication)`         |
+| `BasicAuthChangeLog`                                               | `WithChangelogAuthentication(authentication)`        |
+| `HttpUserAgent`                                                    | `WithUserAgent(userAgent)`                           |
+| `ReportErrors`                                                     | `WithErrorReporting()`                               |
+| `TopMost`                                                          | `WithTopMostDialogs()`                               |
+| `ClearAppDirectory`                                                | `WithoutOldFiles()`                                  |
+| `Synchronous`                                                      | `Start()`                                            |
+| `OpenDownloadPage`                                                 | `WithManualDownload()`                               |
+| `PersistenceProvider`                                              | `WithStorage(storage)`                               |
+| `Mandatory`, `UpdateMode`                                          | `AsMandatory(updateMode)`                            |
+| `LetUserSelectRemindLater`, `RemindLaterAt`, `RemindLaterTimeSpan` | `WithRemindLater(interval)`                          |
+| `RunUpdateAsAdmin = false`                                         | `WithoutAdminRights()`                               |
+| `ShowSkipButton = false`                                           | `WithoutSkipButton()`                                |
+| `ShowRemindLaterButton = false`                                    | `WithoutRemindLaterButton()`                         |
+| `UpdateFormSize`                                                   | `WithUpdateDialogSize(size)`                         |
+| `SetOwner(owner)`                                                  | `WithOwner(owner)`                                   |
+| `ApplicationExitEvent`                                             | `OnApplicationExit(handler)`                         |
+| `CheckForUpdateEvent`                                              | `OnCheckForUpdate(handler)`                          |
+| `ParseUpdateInfoEvent`                                             | `OnParseUpdateInfo(handler)`                         |
+| `DownloadUpdate(args)`                                             | `DownloadUpdate(args)` on the builder                |
+| `ShowUpdateForm(args)`                                             | `ShowUpdateDialog(args)` on the builder              |
 
-A check no longer changes the static fields, and a builder starts each check from the options you set on it. So after an XML file makes an update mandatory, later checks follow the XML file again instead of staying mandatory. `AutoUpdater.Start` also reads the static fields only once, when you call it, so set them all before that. If your `CheckForUpdateEvent` handler changes a field, such as `AutoUpdater.InstallationPath`, before it calls `AutoUpdater.DownloadUpdate`, that change has no effect until the next check.
+A check no longer changes the static fields, and a builder starts each check from the options you set on it. So after an
+XML file makes an update mandatory, later checks follow the XML file again instead of staying mandatory.
+`AutoUpdater.Start` also reads the static fields only once, when you call it, so set them all before that. If your
+`CheckForUpdateEvent` handler changes a field, such as `AutoUpdater.InstallationPath`, before it calls
+`AutoUpdater.DownloadUpdate`, that change has no effect until the next check.
 
-`IPersistenceProvider`, `RegistryPersistenceProvider` and `JsonFilePersistenceProvider` are renamed to `IUpdaterStorage`, `RegistryStorage` and `JsonFileStorage`. The old names still work but are obsolete. If your own provider implements the interface's methods explicitly, such as `Version IPersistenceProvider.GetSkippedVersion()`, name `IUpdaterStorage` there instead.
+`IPersistenceProvider`, `RegistryPersistenceProvider` and `JsonFilePersistenceProvider` are renamed to
+`IUpdaterStorage`, `RegistryStorage` and `JsonFileStorage`. The old names still work but are obsolete. If your own
+provider implements the interface's methods explicitly, such as `Version IPersistenceProvider.GetSkippedVersion()`, name
+`IUpdaterStorage` there instead.
 
 ## Configuration Options
 
-Each option is a method of the builder that AutoUpdater.Create returns, so you can chain the options you need before you call Start.
+Each option is a method of the builder that AutoUpdater.Create returns, so you can chain the options you need before you
+call StartAsync.
 
 ````csharp
-AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml")
+await AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml")
     .WithErrorReporting()
     .WithoutSkipButton()
-    .Start();
+    .StartAsync();
 ````
 
 The examples below call each option on a builder stored in `updater`.
 
 ### Provide the installed version manually
 
-If you don't want AutoUpdater.NET to determine the installed version from assembly, then you can provide your own version with WithInstalledVersion as shown below.
+If you don't want AutoUpdater.NET to determine the installed version from assembly, then you can provide your own
+version with WithInstalledVersion as shown below.
 
 ````csharp
 updater.WithInstalledVersion(new Version("1.2"));
@@ -278,12 +299,13 @@ updater.WithInstalledVersion(new Version("1.2"));
 
 ### Download Update file and XML using FTP
 
-If you like to use ftp XML URL to check for updates or download the update file, then you can provide your FTP credentials with WithFtpCredentials as shown below.
+If you like to use ftp XML URL to check for updates or download the update file, then you can provide your FTP
+credentials with WithFtpCredentials as shown below.
 
 ````csharp
-AutoUpdater.Create("ftp://rbsoft.org/updates/AutoUpdaterTest.xml")
+await AutoUpdater.Create("ftp://rbsoft.org/updates/AutoUpdaterTest.xml")
     .WithFtpCredentials(new NetworkCredential("FtpUserName", "FtpPassword"))
-    .Start();
+    .StartAsync();
 ````
 
 If you are using FTP download URL in the XML file, then credentials provided here will be used to authenticate the
@@ -292,12 +314,14 @@ request. FTP connections don't use the [Proxy](#proxy-server) setting.
 For FTPS, use an `ftps://` URL for implicit TLS, which connects on port 990, or an `ftpes://` URL for explicit TLS,
 which connects on port 21 and then switches to TLS. The server's certificate must be valid for the host name in the URL.
 
-### Wait for the check
+### Check synchronously
 
-If you want to wait until the check is done and any update dialog it opened is closed, then await StartAsync instead of calling Start, as shown below. Don't block on it with Wait or Result on the UI thread, as that would deadlock.
+If you can't await StartAsync, such as in a method that can't be async, then call Start instead. It returns at the same
+point, when the check is done and any update dialog it opened is closed, but the app doesn't respond while the XML file
+downloads. Don't block on StartAsync with Wait or Result instead, as that would deadlock on the UI thread.
 
 ````csharp
-await updater.StartAsync();
+updater.Start();
 ````
 
 ### Disable Skip Button
@@ -319,7 +343,9 @@ updater.WithoutRemindLaterButton();
 
 ### Ignore previous Remind Later or Skip settings
 
-If you want to ignore previously set Remind Later and Skip settings, then you can call AsMandatory. It will also hide the Skip and Remind Later button. If you call AsMandatory in code, then the value of Mandatory in your XML file will be ignored.
+If you want to ignore previously set Remind Later and Skip settings, then you can call AsMandatory. It will also hide
+the Skip and Remind Later button. If you call AsMandatory in code, then the value of Mandatory in your XML file will be
+ignored.
 
 ````csharp
 updater.AsMandatory();
@@ -327,7 +353,10 @@ updater.AsMandatory();
 
 ### Forced updates
 
-You can enable forced updates by passing `Mode.Forced` or `Mode.ForcedDownload` to AsMandatory. `Mode.Forced` option will hide Remind Later, Skip, and Close buttons on the standard update dialog. `Mode.ForcedDownload` option will skip the standard update dialog and start downloading and updating the application without user interaction. `Mode.ForcedDownload` option will also ignore WithManualDownload.
+You can enable forced updates by passing `Mode.Forced` or `Mode.ForcedDownload` to AsMandatory. `Mode.Forced` option
+will hide Remind Later, Skip, and Close buttons on the standard update dialog. `Mode.ForcedDownload` option will skip
+the standard update dialog and start downloading and updating the application without user interaction.
+`Mode.ForcedDownload` option will also ignore WithManualDownload.
 
 ````csharp
 updater.AsMandatory(Mode.Forced);
@@ -364,7 +393,8 @@ updater.WithErrorReporting();
 
 ### Run the update process without Administrator privileges
 
-If your application doesn't need administrator privileges to replace the old version, then you can call WithoutAdminRights.
+If your application doesn't need administrator privileges to replace the old version, then you can call
+WithoutAdminRights.
 
 ````csharp
 updater.WithoutAdminRights();
@@ -386,7 +416,9 @@ updater.WithManualDownload();
 This kind of scenario is useful if you want to show some information to users before they download the latest version of
 the application.
 
-Without a public key, AutoUpdater.NET only opens http, https and Microsoft Store (`ms-windows-store:`) URLs. When you [sign the XML file](#sign-the-xml-file), it opens any URL, such as a path on a network share. If it doesn't open the URL, it shows an error and closes the update dialog without exiting your app, even for a `Mode.Forced` update.
+Without a public key, AutoUpdater.NET only opens http, https and Microsoft Store (`ms-windows-store:`) URLs. When
+you [sign the XML file](#sign-the-xml-file), it opens any URL, such as a path on a network share. If it doesn't open the
+URL, it shows an error and closes the update dialog without exiting your app, even for a `Mode.Forced` update.
 
 ### Remind Later
 
@@ -417,7 +449,9 @@ updater.WithProxy(proxy);
 
 ### Accept a custom server certificate
 
-If your HTTPS or FTPS server uses a certificate that Windows doesn't trust, such as a self-signed one, you can decide yourself whether to accept it. Pass a callback to OnCertificateValidation. It gets the URL being downloaded, the certificate, its chain and the errors Windows found, and returns true to accept the certificate.
+If your HTTPS or FTPS server uses a certificate that Windows doesn't trust, such as a self-signed one, you can decide
+yourself whether to accept it. Pass a callback to OnCertificateValidation. It gets the URL being downloaded, the
+certificate, its chain and the errors Windows found, and returns true to accept the certificate.
 
 ````csharp
 updater.OnCertificateValidation((uri, certificate, chain, errors) =>
@@ -428,19 +462,27 @@ Accept only the certificate you expect, as in the example above. Returning true 
 between the user and your server pretend to be your server. The changelog shown in the update dialog still uses the
 browser's own certificate checks.
 
+The callback runs on a background thread. If it asks the user on the UI thread, such as with Control.Invoke or
+Dispatcher.Invoke, then start the check with StartAsync. With Start, the UI thread waits for the XML file to download,
+so the callback and the check would wait for each other and the app would hang.
+
 ### Specify where to download the update file
 
-You can specify where you want to download the update file with WithDownloadPath as shown below. It will be used for ZipExtractor too.
+You can specify where you want to download the update file with WithDownloadPath as shown below. It will be used for
+ZipExtractor too.
 
 ````csharp
 updater.WithDownloadPath(Application.StartupPath);
 ````
 
-Don't use a folder that other users of the computer can write to, such as a folder under C:\ProgramData, as the downloaded installer or ZipExtractor runs from it with administrator privileges unless you call WithoutAdminRights.
+Don't use a folder that other users of the computer can write to, such as a folder under C:\ProgramData, as the
+downloaded installer or ZipExtractor runs from it with administrator privileges unless you call WithoutAdminRights.
 
 ### Specify where to extract the zip file containing updated files
 
-If you are using a zip file as an update file, then you can pass the path where your app is installed to WithInstallationPath. This is only necessary when your installation directory differs from your executable path. Make sure the directory you specify exists.
+If you are using a zip file as an update file, then you can pass the path where your app is installed to
+WithInstallationPath. This is only necessary when your installation directory differs from your executable path. Make
+sure the directory you specify exists.
 
 ````csharp
 updater.WithInstallationPath(Application.StartupPath);
@@ -448,7 +490,10 @@ updater.WithInstallationPath(Application.StartupPath);
 
 ### Specify a relative path to the executable you want to execute after the update
 
-If you are using a zip file as an update file, then you can pass a new executable path relative to the installation directory to WithExecutablePath. This is only necessary if your new executable path differs from the current executable path. The "executable" value defined in XML takes precedence over this value. Absolute paths and paths that lead outside the installation directory are not launched.
+If you are using a zip file as an update file, then you can pass a new executable path relative to the installation
+directory to WithExecutablePath. This is only necessary if your new executable path differs from the current executable
+path. The "executable" value defined in XML takes precedence over this value. Absolute paths and paths that lead outside
+the installation directory are not launched.
 
 ````csharp
 updater.WithExecutablePath("bin\\AutoUpdater.exe");
@@ -492,7 +537,8 @@ updater.WithOwner(yourMainFormOrWpfWindow);
 
 ### Set the TopMost property of all updater dialogs
 
-To ensure that the dialogs displayed by the auto updater are always on top, you can call WithTopMostDialogs, as demonstrated in the code snippet below.
+To ensure that the dialogs displayed by the auto updater are always on top, you can call WithTopMostDialogs, as
+demonstrated in the code snippet below.
 
 ````csharp
 updater.WithTopMostDialogs();
@@ -500,7 +546,8 @@ updater.WithTopMostDialogs();
 
 ### Change storage method of Remind Later and Skip options
 
-You can change how AutoUpdater.NET saves the Remind Later and Skip values by passing an IUpdaterStorage to WithStorage. If you don't provide one, then it will save the values in the Windows registry.
+You can change how AutoUpdater.NET saves the Remind Later and Skip values by passing an IUpdaterStorage to WithStorage.
+If you don't provide one, then it will save the values in the Windows registry.
 
 You can use JsonFileStorage instead of the default RegistryStorage as shown below.
 
@@ -509,11 +556,13 @@ string jsonPath = Path.Combine(Environment.CurrentDirectory, "settings.json");
 updater.WithStorage(new JsonFileStorage(jsonPath));
 ````
 
-You can create your own storage by implementing the [IUpdaterStorage](https://github.com/ravibpatel/AutoUpdater.NET/blob/master/AutoUpdater.NET/IUpdaterStorage.cs) interface.
+You can create your own storage by implementing
+the [IUpdaterStorage](https://github.com/ravibpatel/AutoUpdater.NET/blob/master/AutoUpdater.NET/IUpdaterStorage.cs)
+interface.
 
 ## Check updates frequently
 
-You can call the Start method inside Timer to check for updates frequently. The same builder can start every check.
+You can call the StartAsync method inside Timer to check for updates frequently. The same builder can start every check.
 
 ### WinForms
 
@@ -524,9 +573,9 @@ System.Timers.Timer timer = new System.Timers.Timer
     Interval = 2 * 60 * 1000,
     SynchronizingObject = this
 };
-timer.Elapsed += delegate
+timer.Elapsed += async delegate
 {
-    updater.Start();
+    await updater.StartAsync();
 };
 timer.Start();
 ````
@@ -536,16 +585,17 @@ timer.Start();
 ````csharp
 AutoUpdaterBuilder updater = AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTestWPF.xml");
 DispatcherTimer timer = new DispatcherTimer {Interval = TimeSpan.FromMinutes(2)};
-timer.Tick += delegate
+timer.Tick += async delegate
 {
-    updater.Start();
+    await updater.StartAsync();
 };
 timer.Start();
 ````
 
 ## Handling Application exit logic manually
 
-If you like to handle Application exit logic yourself, then you can pass a handler to OnApplicationExit like below. This is invaluable if you like to do something before closing the application.
+If you like to handle Application exit logic yourself, then you can pass a handler to OnApplicationExit like below. This
+is invaluable if you like to do something before closing the application.
 
 ````csharp
 updater.OnApplicationExit(AutoUpdater_ApplicationExitEvent);
@@ -561,7 +611,9 @@ private void AutoUpdater_ApplicationExitEvent()
 ## Handling updates manually
 
 Sometimes as a developer you need to maintain the look and feel of the entire application similarly, or you need to do
-something before update. In this type of scenarios you can handle the updates manually by passing a handler to OnCheckForUpdate. You can do it by adding the following line with the above code. The handler calls DownloadUpdate or ShowUpdateDialog on the same builder, so keep the builder in a field, such as `updater`.
+something before update. In this type of scenarios you can handle the updates manually by passing a handler to
+OnCheckForUpdate. You can do it by adding the following line with the above code. The handler calls DownloadUpdate or
+ShowUpdateDialog on the same builder, so keep the builder in a field, such as `updater`.
 
 ````csharp
 updater.OnCheckForUpdate(AutoUpdaterOnCheckForUpdateEvent);
@@ -635,7 +687,8 @@ private void AutoUpdaterOnCheckForUpdateEvent(UpdateInfoEventArgs args)
 }
 ````
 
-When you do this, it will execute the code in the above handler when the Start method is called instead of showing the update dialog.
+When you do this, it will execute the code in the above handler when the check is done instead of showing the update
+dialog.
 
 * IsUpdateAvailable (bool): If the update is available, then returns true otherwise false.
 * DownloadURL (string): The Download URL of the update file.
@@ -646,12 +699,13 @@ When you do this, it will execute the code in the above handler when the Start m
 
 ## Handling parsing logic manually
 
-If you want to use another format instead of XML as an AppCast file, then you need to handle the parsing logic by passing a handler to OnParseUpdateInfo. You can do it as follows.
+If you want to use another format instead of XML as an AppCast file, then you need to handle the parsing logic by
+passing a handler to OnParseUpdateInfo. You can do it as follows.
 
 ````csharp
-AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.json")
+await AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.json")
     .OnParseUpdateInfo(AutoUpdaterOnParseUpdateInfoEvent)
-    .Start();
+    .StartAsync();
 
 private void AutoUpdaterOnParseUpdateInfoEvent(ParseUpdateInfoEventArgs args)
 {

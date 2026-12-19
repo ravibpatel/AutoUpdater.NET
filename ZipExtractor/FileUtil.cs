@@ -14,13 +14,15 @@ public static class FileUtil
     private const int CCH_RM_MAX_SVC_NAME = 63;
 
     [DllImport("rstrtmgr.dll", CharSet = CharSet.Unicode)]
-    private static extern int RmRegisterResources(uint pSessionHandle,
+    private static extern int RmRegisterResources(
+        uint pSessionHandle,
         uint nFiles,
         string[] rgsFilenames,
         uint nApplications,
         [In] RM_UNIQUE_PROCESS[] rgApplications,
         uint nServices,
-        string[] rgsServiceNames);
+        string[] rgsServiceNames
+    );
 
     [DllImport("rstrtmgr.dll", CharSet = CharSet.Auto)]
     private static extern int RmStartSession(out uint pSessionHandle, int dwSessionFlags, string strSessionKey);
@@ -29,11 +31,13 @@ public static class FileUtil
     private static extern int RmEndSession(uint pSessionHandle);
 
     [DllImport("rstrtmgr.dll")]
-    private static extern int RmGetList(uint dwSessionHandle,
+    private static extern int RmGetList(
+        uint dwSessionHandle,
         out uint pnProcInfoNeeded,
         ref uint pnProcInfo,
         [In] [Out] RM_PROCESS_INFO[] rgAffectedApps,
-        ref uint lpdwRebootReasons);
+        ref uint lpdwRebootReasons
+    );
 
     /// <summary>
     ///     Find out what process(es) have a lock on the specified file.

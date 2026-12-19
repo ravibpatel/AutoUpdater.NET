@@ -17,12 +17,13 @@ public class ParseUpdateInfoEventArgs : EventArgs
     }
 
     /// <summary>
-    ///     Remote data received from the AppCast file.
+    ///     Remote data received from the AppCast file, or null when Create got no AppCast URL.
     /// </summary>
     public string RemoteData { get; }
 
     /// <summary>
-    ///     Set this object with values received from the AppCast file.
+    ///     Set this object with values received from the AppCast file. Leaving it null, or leaving CurrentVersion or
+    ///     DownloadURL empty, fails the check with a MissingFieldException.
     /// </summary>
     public UpdateInfoEventArgs UpdateInfo { get; set; }
 }

@@ -7,7 +7,7 @@ namespace AutoUpdaterDotNET;
 ///     Provides a way to serialize and deserialize AutoUpdater persisted values.
 /// </summary>
 [DataContract]
-public class PersistedValues
+internal class PersistedValues
 {
     /// <summary>
     ///     Application version to be skipped.

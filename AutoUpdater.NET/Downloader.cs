@@ -63,8 +63,12 @@ internal sealed class Downloader(AutoUpdaterBuilder settings, IAuthentication au
         }).GetAwaiter().GetResult();
     }
 
-    public async Task DownloadFileAsync(Uri uri, string path, IProgress<(long BytesReceived, long TotalBytes)> progress,
-        CancellationToken token)
+    public async Task DownloadFileAsync(
+        Uri uri,
+        string path,
+        IProgress<(long BytesReceived, long TotalBytes)> progress,
+        CancellationToken token
+    )
     {
         // FileShare.Delete lets the dialog delete the file while a cancelled download is still stopping.
         using var stream = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.Delete, 4096, true);
@@ -74,9 +78,13 @@ internal sealed class Downloader(AutoUpdaterBuilder settings, IAuthentication au
             .ConfigureAwait(false);
     }
 
-    private async Task DownloadAsync(Uri uri, Stream destination,
-        IProgress<(long BytesReceived, long TotalBytes)> progress, HttpCompletionOption completionOption,
-        CancellationToken token)
+    private async Task DownloadAsync(
+        Uri uri,
+        Stream destination,
+        IProgress<(long BytesReceived, long TotalBytes)> progress,
+        HttpCompletionOption completionOption,
+        CancellationToken token
+    )
     {
         ResponseUri = uri;
         ContentDisposition = null;
@@ -109,9 +117,13 @@ internal sealed class Downloader(AutoUpdaterBuilder settings, IAuthentication au
         }
     }
 
-    private async Task DownloadOverHttpAsync(Uri uri, Stream destination,
-        IProgress<(long BytesReceived, long TotalBytes)> progress, HttpCompletionOption completionOption,
-        CancellationToken token)
+    private async Task DownloadOverHttpAsync(
+        Uri uri,
+        Stream destination,
+        IProgress<(long BytesReceived, long TotalBytes)> progress,
+        HttpCompletionOption completionOption,
+        CancellationToken token
+    )
     {
         // A client per download uses the builder's current proxy and certificate callback. An updater downloads too
         // rarely to need a shared one.
@@ -198,8 +210,12 @@ internal sealed class Downloader(AutoUpdaterBuilder settings, IAuthentication au
         return new HttpClient(handler) { Timeout = Timeout.InfiniteTimeSpan };
     }
 
-    private async Task DownloadOverFtpAsync(Uri uri, Stream destination,
-        IProgress<(long BytesReceived, long TotalBytes)> progress, CancellationToken token)
+    private async Task DownloadOverFtpAsync(
+        Uri uri,
+        Stream destination,
+        IProgress<(long BytesReceived, long TotalBytes)> progress,
+        CancellationToken token
+    )
     {
         NetworkCredential credentials = GetFtpCredentials(uri);
 
@@ -291,15 +307,24 @@ internal sealed class Downloader(AutoUpdaterBuilder settings, IAuthentication au
             : new NetworkCredential($@"{credentials.Domain}\{credentials.UserName}", credentials.Password);
     }
 
-    private static async Task CopyFromFileAsync(Uri uri, Stream destination,
-        IProgress<(long BytesReceived, long TotalBytes)> progress, CancellationToken token)
+    private static async Task CopyFromFileAsync(
+        Uri uri,
+        Stream destination,
+        IProgress<(long BytesReceived, long TotalBytes)> progress,
+        CancellationToken token
+    )
     {
         using var source = new FileStream(uri.LocalPath, FileMode.Open, FileAccess.Read, FileShare.Read, 4096, true);
         await CopyAsync(source, destination, source.Length, progress, token).ConfigureAwait(false);
     }
 
-    private static async Task CopyAsync(Stream source, Stream destination, long totalBytes,
-        IProgress<(long BytesReceived, long TotalBytes)> progress, CancellationToken token)
+    private static async Task CopyAsync(
+        Stream source,
+        Stream destination,
+        long totalBytes,
+        IProgress<(long BytesReceived, long TotalBytes)> progress,
+        CancellationToken token
+    )
     {
         var buffer = new byte[81920];
         long bytesReceived = 0;

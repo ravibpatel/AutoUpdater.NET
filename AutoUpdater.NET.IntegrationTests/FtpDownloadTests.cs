@@ -158,8 +158,13 @@ public class FtpDownloadTests
         using var folder = new TempFolder();
         var progress = new ProgressRecorder();
 
-        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(server.GetUrl(FileName)), folder.GetPath(FileName),
-            progress, TestContext.Current.CancellationToken);
+        await new Downloader(new AutoUpdaterBuilder(), null)
+            .DownloadFileAsync(
+                new Uri(server.GetUrl(FileName)),
+                folder.GetPath(FileName),
+                progress,
+                TestContext.Current.CancellationToken
+            );
 
         Assert.Equal((Content.Length, Content.Length), progress.Reports.Last());
     }
@@ -173,8 +178,13 @@ public class FtpDownloadTests
         var progress = new ProgressRecorder();
         server.HidesSize = true;
 
-        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(server.GetUrl(FileName)), path, progress,
-            TestContext.Current.CancellationToken);
+        await new Downloader(new AutoUpdaterBuilder(), null)
+            .DownloadFileAsync(
+                new Uri(server.GetUrl(FileName)),
+                path,
+                progress,
+                TestContext.Current.CancellationToken
+            );
 
         Assert.Equal(Content, File.ReadAllText(path));
         Assert.Equal((Content.Length, -1L), progress.Reports.Last());

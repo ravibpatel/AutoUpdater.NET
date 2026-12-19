@@ -60,7 +60,10 @@ public class UpdateFileNameTests
     [InlineData("attachment; filename=\"a*b.exe\"")]
     public void GetFileName_UnusableName_ThrowsWebException(string contentDisposition)
     {
-        void GetFileName() => DownloadUpdateDialog.GetFileName(contentDisposition, DownloadUri);
+        void GetFileName()
+        {
+            DownloadUpdateDialog.GetFileName(contentDisposition, DownloadUri);
+        }
 
         Assert.Throws<WebException>(GetFileName);
     }
@@ -70,7 +73,10 @@ public class UpdateFileNameTests
     {
         var uri = new Uri("https://example.com/downloads/");
 
-        void GetFileName() => DownloadUpdateDialog.GetFileName(null, uri);
+        void GetFileName()
+        {
+            DownloadUpdateDialog.GetFileName(null, uri);
+        }
 
         Assert.Throws<WebException>(GetFileName);
     }

@@ -20,7 +20,7 @@ internal sealed class TestKey : IDisposable
         get
         {
             ECPoint point = _key.ExportParameters(false).Q;
-            return Convert.ToBase64String(point.X.Concat(point.Y).ToArray());
+            return Convert.ToBase64String([.. point.X, .. point.Y]);
         }
     }
 

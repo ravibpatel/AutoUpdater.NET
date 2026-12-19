@@ -32,7 +32,7 @@ public partial class MainWindow
         MessageBox.Show(string.Join(Environment.NewLine, Environment.GetCommandLineArgs()));
     }
 
-    private void ButtonCheckForUpdate_Click(object sender, RoutedEventArgs e)
+    private async void ButtonCheckForUpdate_Click(object sender, RoutedEventArgs e)
     {
         AutoUpdaterBuilder updater = AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml");
 
@@ -164,7 +164,7 @@ public partial class MainWindow
 
         // Uncomment the following lines to periodically check for updates.
         // var timer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(2) };
-        // timer.Tick += delegate { updater.Start(); };
+        // timer.Tick += async delegate { await updater.StartAsync(); };
         // timer.Start();
 
         // Uncomment the following lines to provide basic authentication credentials needed to access update resources.
@@ -189,9 +189,6 @@ public partial class MainWindow
         // {
         //    updater.WithInstallationPath(currentDirectory.Parent.FullName);
         // }
-
-        // To wait until the check is done, make this handler async and replace updater.Start() at the end with the following line.
-        // await updater.StartAsync();
 
         // Uncomment the following line if you want to assign an installed version manually and don't want to rely on the library to determine the installed version from assembly.
         // updater.WithInstalledVersion(new Version("2.0.0.1"));
@@ -234,7 +231,7 @@ public partial class MainWindow
             }
 
             // The callback runs on a background thread, so the message box is shown on the UI thread, owned by this window.
-            // This would deadlock if the UI thread blocked on StartAsync with Wait or Result, as it then waits for the download.
+            // This would deadlock with Start instead of StartAsync, as the UI thread then waits for the AppCast download.
             return Dispatcher.Invoke(() =>
             {
                 if (trustedThumbprints.Contains(certificate.Thumbprint))
@@ -284,6 +281,6 @@ public partial class MainWindow
             });
         });
 
-        updater.Start();
+        await updater.StartAsync();
     }
 }

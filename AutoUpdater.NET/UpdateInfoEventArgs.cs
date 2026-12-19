@@ -1,4 +1,6 @@
-﻿using System;
+﻿#nullable enable annotations
+
+using System;
 using System.Xml.Serialization;
 
 namespace AutoUpdaterDotNET;
@@ -21,10 +23,11 @@ public class UpdateInfoEventArgs : EventArgs
     public bool IsUpdateAvailable { get; set; }
 
     /// <summary>
-    ///     If there is an error while checking for update, then this property won't be null.
+    ///     The error that stopped the check, or null when it succeeded. When it's set, the other properties aren't
+    ///     filled in.
     /// </summary>
     [XmlIgnore]
-    public Exception Error { get; set; }
+    public Exception? Error { get; set; }
 
     /// <summary>
     ///     The download URL of the update file.
@@ -32,7 +35,7 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("url")]
     public string DownloadURL
     {
-        get => GetUrl(Settings?.BaseUri, field);
+        get => GetUrl(Settings?.BaseUri, field)!;
         set;
     }
 
@@ -40,7 +43,7 @@ public class UpdateInfoEventArgs : EventArgs
     ///     URL of the webpage specifying changes in the new update.
     /// </summary>
     [XmlElement("changelog")]
-    public string ChangelogURL
+    public string? ChangelogURL
     {
         get => GetUrl(Settings?.BaseUri, field);
         set;
@@ -50,12 +53,12 @@ public class UpdateInfoEventArgs : EventArgs
     ///     Returns the newest version of the application available to download.
     /// </summary>
     [XmlElement("version")]
-    public string CurrentVersion { get; set; }
+    public string CurrentVersion { get; set; } = null!;
 
     /// <summary>
     ///     Returns the version of the application currently installed on the user's PC.
     /// </summary>
-    public Version InstalledVersion { get; set; }
+    public Version InstalledVersion { get; set; } = null!;
 
     /// <summary>
     ///     Shows if the update is required or optional.
@@ -68,26 +71,26 @@ public class UpdateInfoEventArgs : EventArgs
     ///     outside the installation directory are not launched.
     /// </summary>
     [XmlElement("executable")]
-    public string ExecutablePath { get; set; }
+    public string? ExecutablePath { get; set; }
 
     /// <summary>
     ///     Command line arguments used by Installer.
     /// </summary>
     [XmlElement("args")]
-    public string InstallerArgs { get; set; }
+    public string? InstallerArgs { get; set; }
 
     /// <summary>
     ///     Checksum of the update file.
     /// </summary>
     [XmlElement("checksum")]
-    public CheckSum CheckSum { get; set; }
+    public CheckSum? CheckSum { get; set; }
 
     /// <summary>
     ///     Settings of the check that found this update, or of the builder that showed it, which the dialogs use.
     /// </summary>
-    internal AutoUpdaterBuilder Settings { get; set; }
+    internal AutoUpdaterBuilder? Settings { get; set; }
 
-    internal static string GetUrl(Uri baseUri, string url)
+    internal static string? GetUrl(Uri? baseUri, string? url)
     {
         // An indented XML file can put the URL on its own line.
         url = url?.Trim();

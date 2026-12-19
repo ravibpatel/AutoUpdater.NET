@@ -1,4 +1,6 @@
-﻿using System;
+﻿#nullable enable annotations
+
+using System;
 using System.IO;
 using System.Runtime.Serialization.Json;
 using System.Text;
@@ -17,7 +19,7 @@ public class JsonFileStorage : IUpdaterStorage
     public JsonFileStorage(string jsonPath)
     {
         FileName = jsonPath;
-        ReadFile();
+        PersistedValues = ReadFile();
     }
 
     /// <summary>
@@ -27,10 +29,10 @@ public class JsonFileStorage : IUpdaterStorage
 
     /// <summary>
     /// </summary>
-    private PersistedValues PersistedValues { get; set; }
+    private PersistedValues PersistedValues { get; }
 
     /// <inheritdoc />
-    public Version GetSkippedVersion()
+    public Version? GetSkippedVersion()
     {
         return PersistedValues.SkippedVersion;
     }
@@ -42,7 +44,7 @@ public class JsonFileStorage : IUpdaterStorage
     }
 
     /// <inheritdoc />
-    public void SetSkippedVersion(Version version)
+    public void SetSkippedVersion(Version? version)
     {
         PersistedValues.SkippedVersion = version;
         Save();
@@ -81,9 +83,9 @@ public class JsonFileStorage : IUpdaterStorage
     ///     Reads a JSON formatted file and returns an initialized instance of the class PersistedValues.
     /// </summary>
     /// <remarks>The function creates a new instance, initialized with default parameters, in case the file does not exist.</remarks>
-    private void ReadFile()
+    private PersistedValues ReadFile()
     {
-        PersistedValues jsonFile = null;
+        PersistedValues? jsonFile = null;
 
         if (File.Exists(FileName))
         {
@@ -93,6 +95,6 @@ public class JsonFileStorage : IUpdaterStorage
             jsonFile = (PersistedValues) serializer.ReadObject(stream);
         }
 
-        PersistedValues = jsonFile ?? new PersistedValues();
+        return jsonFile ?? new PersistedValues();
     }
 }

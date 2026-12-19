@@ -182,8 +182,11 @@ public class UpdateExtractorTests
         string zipPath = CreateZip(folder.GetPath("update.zip"), entryName);
         string extractionPath = folder.GetPath(AppFolder);
 
-        void Extract() => new UpdateExtractor(zipPath, extractionPath)
-            .Extract(false, TestContext.Current.CancellationToken);
+        void Extract()
+        {
+            new UpdateExtractor(zipPath, extractionPath)
+                .Extract(false, TestContext.Current.CancellationToken);
+        }
 
         Assert.Throws<InvalidDataException>(Extract);
     }
@@ -196,8 +199,11 @@ public class UpdateExtractorTests
         string zipPath = CreateZip(folder.GetPath("update.zip"), ExeName, "../evil.txt");
         string extractionPath = folder.GetPath(AppFolder);
 
-        void Extract() => new UpdateExtractor(zipPath, extractionPath)
-            .Extract(true, TestContext.Current.CancellationToken);
+        void Extract()
+        {
+            new UpdateExtractor(zipPath, extractionPath)
+                .Extract(true, TestContext.Current.CancellationToken);
+        }
 
         Assert.Throws<InvalidDataException>(Extract);
         Assert.True(File.Exists(oldFile));
@@ -248,7 +254,10 @@ public class UpdateExtractorTests
             }
         };
 
-        void Extract() => extractor.Extract(false, TestContext.Current.CancellationToken);
+        void Extract()
+        {
+            extractor.Extract(false, TestContext.Current.CancellationToken);
+        }
 
         Assert.Throws<IOException>(Extract);
         Assert.Equal(exePath, askedPath);

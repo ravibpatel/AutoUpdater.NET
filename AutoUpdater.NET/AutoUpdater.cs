@@ -14,6 +14,7 @@ namespace AutoUpdaterDotNET;
 /// </summary>
 public static class AutoUpdater
 {
+#nullable enable annotations
     /// <summary>
     ///     A delegate type to handle how to exit the application after an update is downloaded.
     /// </summary>
@@ -23,8 +24,7 @@ public static class AutoUpdater
     ///     A delegate type for hooking up update notifications.
     /// </summary>
     /// <param name="args">
-    ///     An object containing all the parameters received from AppCast XML file. If there is an error
-    ///     while looking for the XML file, then this object will be null.
+    ///     The update information from the AppCast file. When the check fails, only its Error property is set.
     /// </param>
     public delegate void CheckForUpdateEventHandler(UpdateInfoEventArgs args);
 
@@ -33,6 +33,7 @@ public static class AutoUpdater
     /// </summary>
     /// <param name="args">An object containing the AppCast file received from the server.</param>
     public delegate void ParseUpdateInfoHandler(ParseUpdateInfoEventArgs args);
+#nullable restore
 
     private static IWin32Window _owner;
 
@@ -192,7 +193,7 @@ public static class AutoUpdater
     /// <summary>
     ///     Set this to true if you want to run the update check synchronously.
     /// </summary>
-    [Obsolete("Use await AutoUpdater.Create(appCastUrl).StartAsync() instead.")]
+    [Obsolete("Use AutoUpdater.Create(appCastUrl).Start() instead.")]
     public static bool Synchronous = false;
 
     /// <summary>
@@ -263,7 +264,7 @@ public static class AutoUpdater
     ///     Start checking for a new version of the application and display a dialog to the user if an update is available.
     /// </summary>
     /// <param name="myAssembly">Assembly to use for version checking.</param>
-    [Obsolete("Use AutoUpdater.Create(appCastUrl).Start() instead.")]
+    [Obsolete("Use await AutoUpdater.Create(appCastUrl).StartAsync() instead.")]
     public static void Start(Assembly myAssembly = null)
     {
         Start(AppCastURL, myAssembly);
@@ -276,7 +277,7 @@ public static class AutoUpdater
     /// <param name="appCast">FTP URL of the XML file that contains information about the latest version of the application.</param>
     /// <param name="ftpCredentials">Credentials required to connect to FTP server.</param>
     /// <param name="myAssembly">Assembly to use for version checking.</param>
-    [Obsolete("Use AutoUpdater.Create(appCastUrl).WithFtpCredentials().Start() instead.")]
+    [Obsolete("Use await AutoUpdater.Create(appCastUrl).WithFtpCredentials().StartAsync() instead.")]
     public static void Start(string appCast, NetworkCredential ftpCredentials, Assembly myAssembly = null)
     {
         FtpCredentials = ftpCredentials;
@@ -288,7 +289,7 @@ public static class AutoUpdater
     /// </summary>
     /// <param name="appCast">URL of the XML file that contains information about the latest version of the application.</param>
     /// <param name="myAssembly">Assembly to use for version checking.</param>
-    [Obsolete("Use AutoUpdater.Create(appCastUrl).Start() instead.")]
+    [Obsolete("Use await AutoUpdater.Create(appCastUrl).StartAsync() instead.")]
     public static void Start(string appCast, Assembly myAssembly = null)
     {
         AppCastURL = appCast;
@@ -296,12 +297,11 @@ public static class AutoUpdater
         AutoUpdaterBuilder updater = LegacyBuilder();
         if (Synchronous)
         {
-            // A synchronous check never pauses, so waiting can't block, and the caller's try/catch sees its exceptions.
-            updater.StartAsync(myAssembly).GetAwaiter().GetResult();
+            updater.Start(myAssembly);
         }
         else
         {
-            updater.Start(myAssembly);
+            _ = updater.StartAsync(myAssembly);
         }
     }
 
@@ -342,7 +342,6 @@ public static class AutoUpdater
             RunUpdateAsAdmin = RunUpdateAsAdmin,
             ShowRemindLaterButton = ShowRemindLaterButton,
             ShowSkipButton = ShowSkipButton,
-            Synchronous = Synchronous,
             TopMost = TopMost,
             UpdateDialogSize = UpdateFormSize,
             ApplicationExitEvent = ApplicationExitEvent,
@@ -358,8 +357,8 @@ public static class AutoUpdater
     [Obsolete("Use AutoUpdater.Create(appCastUrl).DownloadUpdate(args) instead.")]
     public static bool DownloadUpdate(UpdateInfoEventArgs args)
     {
-        args.Settings ??= LegacyBuilder();
-        return args.Settings.DownloadUpdate(args);
+        AutoUpdaterBuilder settings = args.Settings ??= LegacyBuilder();
+        return settings.DownloadUpdate(args);
     }
 
     /// <summary>
@@ -368,7 +367,7 @@ public static class AutoUpdater
     [Obsolete("Use AutoUpdater.Create(appCastUrl).ShowUpdateDialog(args) instead.")]
     public static void ShowUpdateForm(UpdateInfoEventArgs args)
     {
-        args.Settings ??= LegacyBuilder();
-        args.Settings.ShowUpdateDialog(args);
+        AutoUpdaterBuilder settings = args.Settings ??= LegacyBuilder();
+        settings.ShowUpdateDialog(args);
     }
 }

@@ -1,264 +1,264 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-    <PropertyGroup>
-        <ProjectGuid>{FB9E7E6B-B19F-4F37-A708-2996190CEF13}</ProjectGuid>
-        <OutputType>library</OutputType>
-        <TargetFrameworks>net472;netcoreapp3.1;net5.0-windows;net6.0-windows;net7.0-windows;net8.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
-        <UseWindowsForms>true</UseWindowsForms>
-        <UseWpf>true</UseWpf>
-        <RootNamespace>AutoUpdaterDotNET</RootNamespace>
-        <AssemblyTitle>AutoUpdater.NET</AssemblyTitle>
-        <Company>RBSoft</Company>
-        <Product>AutoUpdater.NET</Product>
-        <Copyright>Copyright © 2012-2026 RBSoft</Copyright>
-        <!-- The only version to change for a release: the assembly, file and package versions follow it. -->
-        <Version>1.10.0.0</Version>
-        <SignAssembly>true</SignAssembly>
-        <AssemblyOriginatorKeyFile>AutoUpdater.NET.snk</AssemblyOriginatorKeyFile>
-        <NeutralLanguage>en</NeutralLanguage>
-        <PackageId>Autoupdater.NET.Official</PackageId>
-        <PackageReadmeFile>docs\README.md</PackageReadmeFile>
-        <!-- PDBs go inside the package, as in earlier releases, instead of a separate symbols package. -->
-        <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Title>AutoUpdater.NET</Title>
-        <Authors>rbsoft</Authors>
-        <Description>AutoUpdater.NET is a class library that allows .NET developers to easily add auto update functionality to their WinForms or WPF application projects.</Description>
-        <PackageProjectUrl>https://github.com/ravibpatel/AutoUpdater.NET</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/ravibpatel/AutoUpdater.NET</RepositoryUrl>
-        <PackageTags>autoupdate updater c# vb wpf winforms</PackageTags>
-        <PackageReleaseNotes>https://github.com/ravibpatel/AutoUpdater.NET/releases</PackageReleaseNotes>
-        <PackageOutputPath>build</PackageOutputPath>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <LangVersion>latest</LangVersion>
-    </PropertyGroup>
-    <!-- The test projects sign with AutoUpdater.NET.snk too, so a signed build only shows its internals to them. -->
-    <PropertyGroup Condition=" '$(SignAssembly)' == 'true' ">
-        <!-- The SDK adds this key to every InternalsVisibleTo item. -->
-        <PublicKey>0024000004800000940000000602000000240000525341310004000001000100c9c9af9b9c9d3016e89bf44987aade422de13bd80a06489276aa93fa2f02eb2ce6c1458b95cf6ce6d6cd6c6d80a0903e66163b92731889dd8e18df1d5dd40010f9ddc6f506362e64b81c2423b8f22f572b2d1e5d5c5beb9315d410204bc8da4f70ce0ea271fb8b09eeefa0c98ceea73e4d95e7981a8c770e413a8e9454580dea</PublicKey>
-    </PropertyGroup>
-    <ItemGroup>
-        <InternalsVisibleTo Include="AutoUpdater.NET.Tests" />
-        <InternalsVisibleTo Include="AutoUpdater.NET.IntegrationTests" />
-    </ItemGroup>
-    <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
-        <DebugType>pdbonly</DebugType>
-    </PropertyGroup>
-    <!-- CI builds leave the build machine's paths out of the PDBs, which nuget.org checks for a deterministic build. -->
-    <PropertyGroup Condition=" '$(GITHUB_ACTIONS)' == 'true' ">
-        <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
-    </PropertyGroup>
-    <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
-        <DebugType>full</DebugType>
-    </PropertyGroup>
-    <ItemGroup Condition=" '$(TargetFramework)' == 'net472' ">
-        <Reference Include="System" />
-        <Reference Include="System.Data" />
-        <Reference Include="System.Drawing" />
-        <Reference Include="System.Windows.Forms" />
-        <Reference Include="System.Xml" />
-        <Reference Include="WindowsBase" />
-        <Reference Include="PresentationFramework" />
-        <Reference Include="System.Xaml" />
-        <Reference Include="System.Runtime.Serialization" />
-        <Reference Include="System.Net.Http" />
-    </ItemGroup>
-    <ItemGroup>
-        <PackageReference Include="FluentFTP" Version="55.1.0" />
-        <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-    </ItemGroup>
-    <ItemGroup>
-        <None Include="..\README.md" Pack="true" PackagePath="docs\" Visible="false" />
-    </ItemGroup>
-    <ItemGroup>
-        <EmbeddedResource Update="DownloadUpdateDialog.ar.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.cs.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.da.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.de.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.es.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.fr.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.it.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.ja-JP.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.lv.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.ko.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.nl.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.pl.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.pt.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.pt-BR.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.ru.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.sk.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.sv.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.th.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.tr.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.zh.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="DownloadUpdateDialog.zh-TW.resx">
-            <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.ar.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.cs.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.da.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.de.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.es.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.fr.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.it.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.ja-JP.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.ko.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.lv.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.nl.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.pt.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.pl.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.pt-BR.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.ru.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.sk.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.sv.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.th.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.tr.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.zh.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="RemindLaterDialog.zh-TW.resx">
-            <DependentUpon>RemindLaterDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.da.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.de.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.es.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.fr.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.it.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.ja-JP.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.ko.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.lv.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.nl.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.pl.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.pt-BR.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.pt.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.ru.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.sk.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.ar.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.cs.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.th.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.sv.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.tr.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.zh.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-        <EmbeddedResource Update="UpdateDialog.zh-TW.resx">
-            <DependentUpon>UpdateDialog.cs</DependentUpon>
-        </EmbeddedResource>
-    </ItemGroup>
+  <PropertyGroup>
+    <ProjectGuid>{FB9E7E6B-B19F-4F37-A708-2996190CEF13}</ProjectGuid>
+    <OutputType>library</OutputType>
+    <TargetFrameworks>net472;netcoreapp3.1;net5.0-windows;net6.0-windows;net7.0-windows;net8.0-windows;net10.0-windows;net11.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <UseWpf>true</UseWpf>
+    <RootNamespace>AutoUpdaterDotNET</RootNamespace>
+    <AssemblyTitle>AutoUpdater.NET</AssemblyTitle>
+    <Company>RBSoft</Company>
+    <Product>AutoUpdater.NET</Product>
+    <Copyright>Copyright © 2012-2026 RBSoft</Copyright>
+    <!-- The only version to change for a release: the assembly, file and package versions follow it. -->
+    <Version>1.10.0.0</Version>
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>AutoUpdater.NET.snk</AssemblyOriginatorKeyFile>
+    <NeutralLanguage>en</NeutralLanguage>
+    <PackageId>Autoupdater.NET.Official</PackageId>
+    <PackageReadmeFile>docs\README.md</PackageReadmeFile>
+    <!-- PDBs go inside the package, as in earlier releases, instead of a separate symbols package. -->
+    <AllowedOutputExtensionsInPackageBuildOutputFolder>$(AllowedOutputExtensionsInPackageBuildOutputFolder);.pdb</AllowedOutputExtensionsInPackageBuildOutputFolder>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <Title>AutoUpdater.NET</Title>
+    <Authors>rbsoft</Authors>
+    <Description>AutoUpdater.NET is a class library that allows .NET developers to easily add auto update functionality to their WinForms or WPF application projects.</Description>
+    <PackageProjectUrl>https://github.com/ravibpatel/AutoUpdater.NET</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/ravibpatel/AutoUpdater.NET</RepositoryUrl>
+    <PackageTags>autoupdate updater c# vb wpf winforms</PackageTags>
+    <PackageReleaseNotes>https://github.com/ravibpatel/AutoUpdater.NET/releases</PackageReleaseNotes>
+    <PackageOutputPath>build</PackageOutputPath>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+  <!-- The test projects sign with AutoUpdater.NET.snk too, so a signed build only shows its internals to them. -->
+  <PropertyGroup Condition=" '$(SignAssembly)' == 'true' ">
+    <!-- The SDK adds this key to every InternalsVisibleTo item. -->
+    <PublicKey>0024000004800000940000000602000000240000525341310004000001000100c9c9af9b9c9d3016e89bf44987aade422de13bd80a06489276aa93fa2f02eb2ce6c1458b95cf6ce6d6cd6c6d80a0903e66163b92731889dd8e18df1d5dd40010f9ddc6f506362e64b81c2423b8f22f572b2d1e5d5c5beb9315d410204bc8da4f70ce0ea271fb8b09eeefa0c98ceea73e4d95e7981a8c770e413a8e9454580dea</PublicKey>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AutoUpdater.NET.Tests" />
+    <InternalsVisibleTo Include="AutoUpdater.NET.IntegrationTests" />
+  </ItemGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
+    <DebugType>pdbonly</DebugType>
+  </PropertyGroup>
+  <!-- CI builds leave the build machine's paths out of the PDBs, which nuget.org checks for a deterministic build. -->
+  <PropertyGroup Condition=" '$(GITHUB_ACTIONS)' == 'true' ">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)' == 'Debug' ">
+    <DebugType>full</DebugType>
+  </PropertyGroup>
+  <ItemGroup Condition=" '$(TargetFramework)' == 'net472' ">
+    <Reference Include="System" />
+    <Reference Include="System.Data" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Xml" />
+    <Reference Include="WindowsBase" />
+    <Reference Include="PresentationFramework" />
+    <Reference Include="System.Xaml" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Net.Http" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentFTP" Version="55.1.0" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\README.md" Pack="true" PackagePath="docs\" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Update="DownloadUpdateDialog.ar.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.cs.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.da.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.de.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.es.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.fr.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.it.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.ja-JP.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.lv.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.ko.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.nl.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.pl.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.pt.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.pt-BR.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.ru.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.sk.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.sv.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.th.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.tr.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.zh.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="DownloadUpdateDialog.zh-TW.resx">
+      <DependentUpon>DownloadUpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.ar.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.cs.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.da.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.de.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.es.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.fr.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.it.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.ja-JP.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.ko.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.lv.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.nl.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.pt.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.pl.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.pt-BR.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.ru.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.sk.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.sv.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.th.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.tr.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.zh.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="RemindLaterDialog.zh-TW.resx">
+      <DependentUpon>RemindLaterDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.da.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.de.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.es.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.fr.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.it.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.ja-JP.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.ko.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.lv.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.nl.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.pl.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.pt-BR.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.pt.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.ru.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.sk.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.ar.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.cs.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.th.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.sv.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.tr.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.zh.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Update="UpdateDialog.zh-TW.resx">
+      <DependentUpon>UpdateDialog.cs</DependentUpon>
+    </EmbeddedResource>
+  </ItemGroup>
 </Project>

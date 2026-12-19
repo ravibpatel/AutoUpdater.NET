@@ -70,6 +70,15 @@ namespace AutoUpdaterDotNET.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The AppCast URL is required when a public key is set..
+        /// </summary>
+        internal static string AppCastUrlRequiredMessage {
+            get {
+                return ResourceManager.GetString("AppCastUrlRequiredMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to Signed update information must include a checksum of the update file..
         /// </summary>
         internal static string ChecksumRequiredMessage {
@@ -95,6 +104,15 @@ namespace AutoUpdaterDotNET.Properties {
             get {
                 object obj = ResourceManager.GetObject("RemindLaterIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The interval must be positive and must not reach past DateTime.MaxValue..
+        /// </summary>
+        internal static string RemindLaterIntervalInvalidMessage {
+            get {
+                return ResourceManager.GetString("RemindLaterIntervalInvalidMessage", resourceCulture);
             }
         }
         
@@ -220,6 +238,24 @@ namespace AutoUpdaterDotNET.Properties {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to The owner must be a Windows Form or a WPF Window..
+        /// </summary>
+        internal static string OwnerTypeInvalidMessage {
+            get {
+                return ResourceManager.GetString("OwnerTypeInvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No AppCast URL is set, or the AppCast file is empty. Give the update information with an OnParseUpdateInfo handler instead, or with ParseUpdateInfoEvent in the static API..
+        /// </summary>
+        internal static string ParseUpdateInfoRequiredMessage {
+            get {
+                return ResourceManager.GetString("ParseUpdateInfoRequiredMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized string similar to The remote server returned an error: ({0}) {1}..
         /// </summary>
         internal static string ServerErrorMessage {
@@ -264,7 +300,16 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("UpdateCheckFailedMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The update information has no version or download URL..
+        /// </summary>
+        internal static string UpdateInfoIncompleteMessage {
+            get {
+                return ResourceManager.GetString("UpdateInfoIncompleteMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Update Unavailable.
         /// </summary>

@@ -33,7 +33,10 @@ public class AutoUpdaterBuilderTests
     {
         AutoUpdaterBuilder updater = AutoUpdater.Create(null);
 
-        void WithRemindLater() => updater.WithRemindLater(TimeSpan.MaxValue);
+        void WithRemindLater()
+        {
+            updater.WithRemindLater(TimeSpan.MaxValue);
+        }
 
         Assert.Throws<ArgumentOutOfRangeException>(WithRemindLater);
     }

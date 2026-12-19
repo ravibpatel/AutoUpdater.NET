@@ -41,7 +41,7 @@ public class UpdateInfoEventArgsTests
         Assert.Equal("1.5.0.0", updateInfo.Mandatory.MinimumVersion);
         Assert.Equal(@"bin\App.exe", updateInfo.ExecutablePath);
         Assert.Equal("/silent", updateInfo.InstallerArgs);
-        Assert.Equal("abc", updateInfo.CheckSum.Value);
+        Assert.Equal("abc", updateInfo.CheckSum!.Value);
         Assert.Equal("SHA512", updateInfo.CheckSum.HashingAlgorithm);
     }
 

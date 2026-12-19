@@ -29,6 +29,10 @@ public sealed partial class AutoUpdaterBuilder
     private static Timer _remindLaterTimer;
     internal static bool Running;
 
+    internal AutoUpdaterBuilder()
+    {
+    }
+
     // Start sets these for each check. Update information made without a check uses the entry assembly.
     internal Uri BaseUri { get; set; }
 
@@ -38,34 +42,30 @@ public sealed partial class AutoUpdaterBuilder
         set;
     }
 
-    internal AutoUpdaterBuilder()
-    {
-    }
-
     /// <summary>
-    ///     Starts checking for a new version of the application, and shows a dialog to the user if an update is
-    ///     available. Use StartAsync to wait until the check is done.
+    ///     Checks for an update and returns when the check is done and any dialog it opened is closed.
+    ///     The app doesn't respond while the AppCast file downloads, so await StartAsync instead where you can.
     /// </summary>
     /// <param name="assembly">Assembly to use for version checking. Without it, the entry assembly is used.</param>
-    public async void Start(Assembly assembly = null)
+    public void Start(Assembly assembly = null)
     {
-        // async void raises an exception from the app's handler on its UI thread, as BackgroundWorker did.
-        await StartAsync(assembly);
+        // A synchronous check never awaits, so blocking the UI thread on it can't deadlock.
+        ((AutoUpdaterBuilder) MemberwiseClone()).CheckAsync(assembly, true).GetAwaiter().GetResult();
     }
 
     /// <summary>
-    ///     Starts checking like Start, and completes when the check is done and any dialog it opened is closed.
-    ///     Await it, as blocking the UI thread on it would deadlock.
+    ///     Checks like Start, but the app keeps responding while the AppCast file downloads. Completes when the check is
+    ///     done and any dialog it opened is closed. Await it, as blocking the UI thread on it would deadlock.
     /// </summary>
     /// <param name="assembly">Assembly to use for version checking. Without it, the entry assembly is used.</param>
     /// <returns>A task that completes at once when another check is running or a reminder is waiting.</returns>
     public Task StartAsync(Assembly assembly = null)
     {
         // Each check changes its own copy, so a mandatory AppCast file doesn't make the next check mandatory too.
-        return ((AutoUpdaterBuilder) MemberwiseClone()).CheckAsync(assembly);
+        return ((AutoUpdaterBuilder) MemberwiseClone()).CheckAsync(assembly, false);
     }
 
-    private async Task CheckAsync(Assembly assembly)
+    private async Task CheckAsync(Assembly assembly, bool synchronous)
     {
 #if NETFRAMEWORK
         // This setting applies to the whole app, so TLS 1.2 is only added where it's off, as on Windows 7.
@@ -118,12 +118,13 @@ public sealed partial class AutoUpdaterBuilder
 
         MainAssembly = assembly;
 
-        bool exiting = false;
+        var exiting = false;
 
         try
         {
-            // The check runs on the thread pool and the dialog opens on the caller's thread, as with BackgroundWorker.
-            object result = Synchronous
+            // Start checks on the caller's thread and StartAsync on the thread pool.
+            // The dialog opens on the caller's thread, as with BackgroundWorker.
+            object result = synchronous
                 ? CheckUpdate()
                 : await Task.Run(CheckUpdate);
 
@@ -153,15 +154,14 @@ public sealed partial class AutoUpdaterBuilder
         else if (!string.IsNullOrEmpty(PublicKey))
         {
             // The signature can only be checked on a file downloaded from the AppCast URL.
-            throw new InvalidOperationException("The AppCast URL is required when a public key is set.");
+            throw new InvalidOperationException(Resources.AppCastUrlRequiredMessage);
         }
 
         if (ParseUpdateInfoEvent == null)
         {
             if (string.IsNullOrEmpty(xml))
             {
-                throw new Exception(
-                    "It is required to handle OnParseUpdateInfo (ParseUpdateInfoEvent in the static API) when XML url is not specified.");
+                throw new Exception(Resources.ParseUpdateInfoRequiredMessage);
             }
 
             var xmlSerializer = new XmlSerializer(typeof(UpdateInfoEventArgs));
@@ -180,7 +180,7 @@ public sealed partial class AutoUpdaterBuilder
 
         if (string.IsNullOrEmpty(args?.CurrentVersion) || string.IsNullOrEmpty(args.DownloadURL))
         {
-            throw new MissingFieldException();
+            throw new MissingFieldException(Resources.UpdateInfoIncompleteMessage);
         }
 
         args.InstalledVersion = InstalledVersion ?? MainAssembly.GetName().Version;
@@ -303,21 +303,19 @@ public sealed partial class AutoUpdaterBuilder
                         Exit();
                         return true;
                     }
+
+                    if (Thread.CurrentThread.GetApartmentState().Equals(ApartmentState.STA))
+                    {
+                        ShowUpdateDialog(args);
+                    }
                     else
                     {
-                        if (Thread.CurrentThread.GetApartmentState().Equals(ApartmentState.STA))
-                        {
-                            ShowUpdateDialog(args);
-                        }
-                        else
-                        {
-                            var thread = new Thread(new ThreadStart(delegate { ShowUpdateDialog(args); }));
-                            thread.CurrentCulture =
-                                thread.CurrentUICulture = CultureInfo.CurrentCulture;
-                            thread.SetApartmentState(ApartmentState.STA);
-                            thread.Start();
-                            thread.Join();
-                        }
+                        var thread = new Thread(new ThreadStart(delegate { ShowUpdateDialog(args); }));
+                        thread.CurrentCulture =
+                            thread.CurrentUICulture = CultureInfo.CurrentCulture;
+                        thread.SetApartmentState(ApartmentState.STA);
+                        thread.Start();
+                        thread.Join();
                     }
 
                     return false;
@@ -471,7 +469,8 @@ public sealed partial class AutoUpdaterBuilder
             }
             else
             {
-                Start(MainAssembly);
+                // Nothing waits for a reminder, so it always checks in the background.
+                _ = StartAsync(MainAssembly);
             }
         }
     }
@@ -486,13 +485,13 @@ public sealed partial class AutoUpdaterBuilder
     public bool DownloadUpdate(UpdateInfoEventArgs args)
     {
         // A copy keeps the defaults read for this update, such as the title, out of this builder's later checks.
-        args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
+        AutoUpdaterBuilder settings = args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
 
-        using var downloadDialog = new DownloadUpdateDialog(args);
+        using var downloadDialog = new DownloadUpdateDialog(args, settings);
 
         try
         {
-            return downloadDialog.ShowDialog(args.Settings.Owner).Equals(DialogResult.OK);
+            return downloadDialog.ShowDialog(settings.Owner).Equals(DialogResult.OK);
         }
         catch (TargetInvocationException)
         {
@@ -510,21 +509,21 @@ public sealed partial class AutoUpdaterBuilder
     public void ShowUpdateDialog(UpdateInfoEventArgs args)
     {
         // A copy keeps the defaults read for this update, such as the title, out of this builder's later checks.
-        args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
+        AutoUpdaterBuilder settings = args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
 
-        using var updateDialog = new UpdateDialog(args);
+        using var updateDialog = new UpdateDialog(args, settings);
 
-        if (args.Settings.UpdateDialogSize.HasValue)
+        if (settings.UpdateDialogSize.HasValue)
         {
-            updateDialog.Size = args.Settings.UpdateDialogSize.Value;
+            updateDialog.Size = settings.UpdateDialogSize.Value;
         }
 
-        DialogResult result = updateDialog.ShowDialog(args.Settings.Owner);
+        DialogResult result = updateDialog.ShowDialog(settings.Owner);
 
         // A forced update exits when the user closes the form, but not when the download page failed to open.
-        if (result == DialogResult.OK || (args.Settings.Mandatory == Mode.Forced && result == DialogResult.Cancel))
+        if (result == DialogResult.OK || (settings.Mandatory == Mode.Forced && result == DialogResult.Cancel))
         {
-            args.Settings.Exit();
+            settings.Exit();
         }
     }
 }

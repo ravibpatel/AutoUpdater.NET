@@ -51,16 +51,17 @@ public class UpdateCheckTests
     }
 
     [Fact]
-    public void Start_Asynchronous_ReportsUpdateFromBackgroundThread()
+    public void Start_HandlerThrows_ThrowsToCaller()
     {
         using var settings = new AutoUpdaterSettings();
-        settings.Builder.WithInstalledVersion(new Version(InstalledVersion));
-        settings.Builder.Synchronous = false;
+        settings.Builder.OnCheckForUpdate(_ => throw new InvalidOperationException());
 
-        settings.Check(CreateUpdateInfo());
-        UpdateInfoEventArgs report = settings.WaitForReport();
+        void Check()
+        {
+            settings.Check(CreateUpdateInfo());
+        }
 
-        Assert.True(report.IsUpdateAvailable);
+        Assert.Throws<InvalidOperationException>(Check);
     }
 
     [Fact]
@@ -126,7 +127,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check((string) null);
 
-        Assert.Contains(nameof(AutoUpdaterBuilder.OnParseUpdateInfo), report.Error.Message);
+        Assert.Contains(nameof(AutoUpdaterBuilder.OnParseUpdateInfo), report.Error!.Message);
     }
 
     [Fact]
@@ -150,7 +151,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.NotNull(report.Settings.Mandatory);
+        Assert.NotNull(report.Settings!.Mandatory);
         Assert.False(report.Settings.ShowRemindLaterButton);
         Assert.False(report.Settings.ShowSkipButton);
     }
@@ -165,7 +166,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.Equal(Mode.ForcedDownload, report.Settings.Mandatory);
+        Assert.Equal(Mode.ForcedDownload, report.Settings!.Mandatory);
     }
 
     [Theory]
@@ -181,7 +182,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.Equal(expectedMandatory, report.Settings.Mandatory);
+        Assert.Equal(expectedMandatory, report.Settings!.Mandatory);
     }
 
     [Fact]
@@ -194,7 +195,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.Equal(Mode.Forced, report.Settings.Mandatory);
+        Assert.Equal(Mode.Forced, report.Settings!.Mandatory);
     }
 
     [Fact]
@@ -278,7 +279,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check(updateInfo);
 
-        Assert.IsType<RegistryStorage>(report.Settings.Storage);
+        Assert.IsType<RegistryStorage>(report.Settings!.Storage);
     }
 
     [Fact]
@@ -288,7 +289,7 @@ public class UpdateCheckTests
 
         UpdateInfoEventArgs report = settings.Check(CreateUpdateInfo());
 
-        Assert.Equal(typeof(UpdateCheckTests).Assembly.GetName().Name, report.Settings.AppTitle);
+        Assert.Equal(typeof(UpdateCheckTests).Assembly.GetName().Name, report.Settings!.AppTitle);
     }
 
     [Fact]
@@ -318,7 +319,7 @@ public class UpdateCheckTests
         AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
         AutoUpdater.CheckForUpdateEvent += args => report = args;
 
-        AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+        AutoUpdater.Start(null, typeof(UpdateCheckTests).Assembly);
 #pragma warning restore CS0618
 
         Assert.False(report.IsUpdateAvailable);
@@ -336,10 +337,32 @@ public class UpdateCheckTests
         AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
         AutoUpdater.CheckForUpdateEvent += _ => throw new InvalidOperationException();
 
-        void Start() => AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+        void Start()
+        {
+            AutoUpdater.Start(null, typeof(UpdateCheckTests).Assembly);
+        }
 #pragma warning restore CS0618
 
         Assert.Throws<InvalidOperationException>(Start);
+    }
+
+    [Fact]
+    public void Start_ObsoleteAsynchronous_ReportsUpdateFromBackgroundThread()
+    {
+        using var settings = new AutoUpdaterSettings();
+        UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
+        // A mandatory update skips the skipped-version and reminder reads, so the test never touches the registry.
+        updateInfo.Mandatory.Value = true;
+#pragma warning disable CS0618 // The obsolete fields must keep working until they're removed.
+        AutoUpdater.InstalledVersion = new Version(InstalledVersion);
+        AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
+        AutoUpdater.CheckForUpdateEvent += settings.Report;
+
+        AutoUpdater.Start(null, typeof(UpdateCheckTests).Assembly);
+#pragma warning restore CS0618
+        UpdateInfoEventArgs report = settings.WaitForReport();
+
+        Assert.True(report.IsUpdateAvailable);
     }
 
 #pragma warning disable CS0618 // The obsolete fields and their enum must keep working until they're removed.
@@ -347,8 +370,11 @@ public class UpdateCheckTests
     [InlineData(30, RemindLaterFormat.Minutes, 30)]
     [InlineData(12, RemindLaterFormat.Hours, 720)]
     [InlineData(2, RemindLaterFormat.Days, 2880)]
-    public void Start_ObsoleteRemindLaterFields_ConvertsThemToInterval(int remindLaterAt,
-        RemindLaterFormat remindLaterTimeSpan, int expectedMinutes)
+    public void Start_ObsoleteRemindLaterFields_ConvertsThemToInterval(
+        int remindLaterAt,
+        RemindLaterFormat remindLaterTimeSpan,
+        int expectedMinutes
+    )
     {
         using var settings = new AutoUpdaterSettings();
         UpdateInfoEventArgs updateInfo = CreateUpdateInfo();
@@ -362,9 +388,9 @@ public class UpdateCheckTests
         AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
         AutoUpdater.CheckForUpdateEvent += args => report = args;
 
-        AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+        AutoUpdater.Start(null, typeof(UpdateCheckTests).Assembly);
 
-        Assert.Equal(TimeSpan.FromMinutes(expectedMinutes), report.Settings.ReminderAfter);
+        Assert.Equal(TimeSpan.FromMinutes(expectedMinutes), report.Settings!.ReminderAfter);
     }
 
     [Fact]
@@ -380,9 +406,9 @@ public class UpdateCheckTests
         AutoUpdater.ParseUpdateInfoEvent += args => args.UpdateInfo = updateInfo;
         AutoUpdater.CheckForUpdateEvent += args => report = args;
 
-        AutoUpdater.Start((string) null, typeof(UpdateCheckTests).Assembly);
+        AutoUpdater.Start(null, typeof(UpdateCheckTests).Assembly);
 
-        Assert.Null(report.Settings.ReminderAfter);
+        Assert.Null(report.Settings!.ReminderAfter);
     }
 #pragma warning restore CS0618
 }

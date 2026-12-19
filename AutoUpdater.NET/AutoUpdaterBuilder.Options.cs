@@ -1,3 +1,5 @@
+#nullable enable annotations
+
 using System;
 using System.Drawing;
 using System.Net;
@@ -6,18 +8,19 @@ using System.Reflection;
 using System.Security.Cryptography.X509Certificates;
 using System.Windows;
 using System.Windows.Forms;
+using AutoUpdaterDotNET.Properties;
 using Size = System.Drawing.Size;
 
 namespace AutoUpdaterDotNET;
 
 public sealed partial class AutoUpdaterBuilder
 {
-    internal IAuthentication AppCastAuthentication { get; set; }
-    internal string AppCastUrl { get; set; }
+    internal IAuthentication? AppCastAuthentication { get; set; }
+    internal string? AppCastUrl { get; set; }
 
     // The default comes from MainAssembly, which Start sets, so it's filled in when first read.
     // An unmanaged host, such as an Office add-in, has no entry assembly, so the title stays empty there.
-    internal string AppTitle
+    internal string? AppTitle
     {
         get
         {
@@ -32,22 +35,31 @@ public sealed partial class AutoUpdaterBuilder
         set;
     }
 
-    internal Func<Uri, X509Certificate2, X509Chain, SslPolicyErrors, bool> CertificateValidationCallback { get; set; }
-    internal IAuthentication ChangelogAuthentication { get; set; }
+    internal Func<Uri, X509Certificate2?, X509Chain?, SslPolicyErrors, bool>? CertificateValidationCallback
+    {
+        get;
+        set;
+    }
+
+    internal IAuthentication? ChangelogAuthentication { get; set; }
     internal bool ClearAppDirectory { get; set; }
-    internal IAuthentication DownloadAuthentication { get; set; }
-    internal string DownloadPath { get; set; }
-    internal string ExecutablePath { get; set; }
-    internal NetworkCredential FtpCredentials { get; set; }
-    internal Bitmap Icon { get; set; }
-    internal string InstallationPath { get; set; }
-    internal Version InstalledVersion { get; set; }
+    internal IAuthentication? DownloadAuthentication { get; set; }
+    internal string? DownloadPath { get; set; }
+    internal string? ExecutablePath { get; set; }
+    internal NetworkCredential? FtpCredentials { get; set; }
+    internal Bitmap? Icon { get; set; }
+    internal string? InstallationPath { get; set; }
+
+    internal Version? InstalledVersion { get; set; }
+
     // The mode of a mandatory update, or null when the update is optional.
     internal Mode? Mandatory { get; set; }
     internal bool OpenDownloadPage { get; set; }
-    internal IWin32Window Owner { get; set; }
-    internal IWebProxy Proxy { get; set; }
-    internal string PublicKey { get; set; }
+    internal IWin32Window? Owner { get; set; }
+    internal IWebProxy? Proxy { get; set; }
+
+    internal string? PublicKey { get; set; }
+
     // Null lets the user choose the interval when they press Remind Later.
     internal TimeSpan? ReminderAfter { get; set; }
     internal bool ReportErrors { get; set; }
@@ -76,14 +88,11 @@ public sealed partial class AutoUpdaterBuilder
 
     internal bool TopMost { get; set; }
     internal Size? UpdateDialogSize { get; set; }
-    internal string UserAgent { get; set; }
+    internal string? UserAgent { get; set; }
 
-    // Only the obsolete AutoUpdater.Synchronous sets this, as apps that want to wait for the check await StartAsync.
-    internal bool Synchronous { get; set; }
-
-    internal AutoUpdater.ApplicationExitEventHandler ApplicationExitEvent { get; set; }
-    internal AutoUpdater.CheckForUpdateEventHandler CheckForUpdateEvent { get; set; }
-    internal AutoUpdater.ParseUpdateInfoHandler ParseUpdateInfoEvent { get; set; }
+    internal AutoUpdater.ApplicationExitEventHandler? ApplicationExitEvent { get; set; }
+    internal AutoUpdater.CheckForUpdateEventHandler? CheckForUpdateEvent { get; set; }
+    internal AutoUpdater.ParseUpdateInfoHandler? ParseUpdateInfoEvent { get; set; }
 
     /// <summary>
     ///     Sets the authentication needed to download the AppCast file.
@@ -151,7 +160,7 @@ public sealed partial class AutoUpdaterBuilder
     }
 
     /// <summary>
-    ///     Sets the user name, password and domain for FTP URLs.
+    ///     Sets the username, password and domain for FTP URLs.
     /// </summary>
     public AutoUpdaterBuilder WithFtpCredentials(NetworkCredential credentials)
     {
@@ -201,14 +210,15 @@ public sealed partial class AutoUpdaterBuilder
     ///     Sets the owner of all dialogs.
     /// </summary>
     /// <param name="owner">WPF Window or Windows Form object to own all dialogs, or null for none.</param>
-    public AutoUpdaterBuilder WithOwner(object owner)
+    /// <exception cref="ArgumentException">The owner is neither a Windows Form nor a WPF Window.</exception>
+    public AutoUpdaterBuilder WithOwner(object? owner)
     {
         Owner = owner switch
         {
             null => null,
             Window window => new WpfWin32Window(window),
             IWin32Window win32Window => win32Window,
-            _ => throw new ArgumentException("The owner must be a Windows Form or a WPF Window.", nameof(owner))
+            _ => throw new ArgumentException(Resources.OwnerTypeInvalidMessage, nameof(owner))
         };
         return this;
     }
@@ -235,13 +245,15 @@ public sealed partial class AutoUpdaterBuilder
     /// <summary>
     ///     Reminds the user after this interval when they press Remind Later, instead of letting them choose it.
     /// </summary>
+    /// <exception cref="ArgumentOutOfRangeException">
+    ///     The interval isn't positive, or reaches past DateTime.MaxValue.
+    /// </exception>
     public AutoUpdaterBuilder WithRemindLater(TimeSpan interval)
     {
         // Remind Later adds the interval to the current time, which can't go past DateTime.MaxValue.
         if (interval <= TimeSpan.Zero || interval > DateTime.MaxValue - DateTime.Now)
         {
-            throw new ArgumentOutOfRangeException(nameof(interval),
-                "The interval must be positive and must not reach past DateTime.MaxValue.");
+            throw new ArgumentOutOfRangeException(nameof(interval), Resources.RemindLaterIntervalInvalidMessage);
         }
 
         ReminderAfter = interval;
@@ -251,9 +263,11 @@ public sealed partial class AutoUpdaterBuilder
     /// <summary>
     ///     Sets where Remind Later and Skip are saved, instead of the Windows registry.
     /// </summary>
-    public AutoUpdaterBuilder WithStorage(IUpdaterStorage storage)
+    /// <param name="storage">Storage for the Remind Later and Skip choices, or null for the Windows registry.</param>
+    public AutoUpdaterBuilder WithStorage(IUpdaterStorage? storage)
     {
-        Storage = storage;
+        // The Storage getter falls back to the registry when this is null.
+        Storage = storage!;
         return this;
     }
 
@@ -347,14 +361,17 @@ public sealed partial class AutoUpdaterBuilder
     ///     The callback runs on a background thread.
     /// </summary>
     public AutoUpdaterBuilder OnCertificateValidation(
-        Func<Uri, X509Certificate2, X509Chain, SslPolicyErrors, bool> callback)
+        Func<Uri, X509Certificate2?, X509Chain?, SslPolicyErrors, bool> callback
+    )
     {
         CertificateValidationCallback = callback;
         return this;
     }
 
     /// <summary>
-    ///     Gives the result of the check to this handler, instead of showing the update dialog.
+    ///     Gives the result of the check to this handler, instead of showing the update dialog. The handler isn't
+    ///     called for a version the user skipped, and while a Remind Later is pending it's called when the reminder
+    ///     is due.
     /// </summary>
     public AutoUpdaterBuilder OnCheckForUpdate(AutoUpdater.CheckForUpdateEventHandler handler)
     {

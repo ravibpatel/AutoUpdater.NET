@@ -43,8 +43,13 @@ public class FileDownloadTests
         string source = folder.CreateFile(FileName, Content);
         var progress = new ProgressRecorder();
 
-        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(source), folder.GetPath("copy.zip"), progress,
-            TestContext.Current.CancellationToken);
+        await new Downloader(new AutoUpdaterBuilder(), null)
+            .DownloadFileAsync(
+                new Uri(source),
+                folder.GetPath("copy.zip"),
+                progress,
+                TestContext.Current.CancellationToken
+            );
 
         Assert.Equal((Content.Length, Content.Length), progress.Reports.Last());
     }

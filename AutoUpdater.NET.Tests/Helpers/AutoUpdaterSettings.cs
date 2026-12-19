@@ -14,7 +14,7 @@ namespace AutoUpdaterDotNET.Tests;
 
 /// <summary>
 ///     Saves the static fields of AutoUpdater and AutoUpdaterBuilder and puts them back when disposed. Its Builder
-///     checks synchronously and reports to this object instead of opening a dialog.
+///     reports to this object instead of opening a dialog.
 /// </summary>
 internal sealed class AutoUpdaterSettings : IDisposable
 {
@@ -38,14 +38,7 @@ internal sealed class AutoUpdaterSettings : IDisposable
 
         Builder = AutoUpdater.Create(null)
             .WithStorage(Storage)
-            .OnCheckForUpdate(args =>
-            {
-                _report = args;
-                _reported.Set();
-            });
-
-        // The check runs on the test thread, so Check can return its report.
-        Builder.Synchronous = true;
+            .OnCheckForUpdate(Report);
     }
 
     public AutoUpdaterBuilder Builder { get; }
@@ -85,10 +78,19 @@ internal sealed class AutoUpdaterSettings : IDisposable
     /// </summary>
     public async Task<UpdateInfoEventArgs> CheckAsync(UpdateInfoEventArgs updateInfo)
     {
-        Builder.Synchronous = false;
         Builder.OnParseUpdateInfo(args => args.UpdateInfo = updateInfo);
         await Builder.StartAsync(typeof(AutoUpdaterSettings).Assembly);
         return _report;
+    }
+
+    /// <summary>
+    ///     Keeps a report for Check and WaitForReport. Builder reports here, and a test of the obsolete API can add this
+    ///     to AutoUpdater.CheckForUpdateEvent.
+    /// </summary>
+    public void Report(UpdateInfoEventArgs args)
+    {
+        _report = args;
+        _reported.Set();
     }
 
     /// <summary>

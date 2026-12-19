@@ -11,7 +11,10 @@ public class DownloaderTests
     {
         var downloader = new Downloader(new AutoUpdaterBuilder(), null);
 
-        void Download() => downloader.DownloadData(new Uri("gopher://example.com/AppCast.xml"));
+        void Download()
+        {
+            downloader.DownloadData(new Uri("gopher://example.com/AppCast.xml"));
+        }
 
         var exception = Assert.Throws<WebException>(Download);
         Assert.IsType<NotSupportedException>(exception.InnerException);

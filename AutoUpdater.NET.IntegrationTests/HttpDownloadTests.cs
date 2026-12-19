@@ -48,8 +48,13 @@ public class HttpDownloadTests
         string path = folder.GetPath("update.zip");
         var progress = new ProgressRecorder();
 
-        await new Downloader(new AutoUpdaterBuilder(), null).DownloadFileAsync(new Uri(server.GetUrl(Target)), path, progress,
-            TestContext.Current.CancellationToken);
+        await new Downloader(new AutoUpdaterBuilder(), null)
+            .DownloadFileAsync(
+                new Uri(server.GetUrl(Target)),
+                path,
+                progress,
+                TestContext.Current.CancellationToken
+            );
 
         Assert.Equal(Body, File.ReadAllText(path));
         Assert.Equal((Body.Length, Body.Length), progress.Reports.Last());

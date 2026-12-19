@@ -1,4 +1,6 @@
-﻿using System;
+﻿#nullable enable annotations
+
+using System;
 using System.Globalization;
 using Microsoft.Win32;
 
@@ -17,7 +19,9 @@ public class RegistryStorage : IUpdaterStorage
     ///     Initializes a new instance of the RegistryStorage class indicating the path for the Windows registry
     ///     key to use for storing the data.
     /// </summary>
-    /// <param name="registryLocation"></param>
+    /// <param name="registryLocation">
+    ///     Path of the registry key under HKEY_CURRENT_USER, such as Software\Company\App\AutoUpdater.
+    /// </param>
     public RegistryStorage(string registryLocation)
     {
         RegistryLocation = registryLocation;
@@ -29,7 +33,7 @@ public class RegistryStorage : IUpdaterStorage
     private string RegistryLocation { get; }
 
     /// <inheritdoc />
-    public Version GetSkippedVersion()
+    public Version? GetSkippedVersion()
     {
         try
         {
@@ -38,7 +42,7 @@ public class RegistryStorage : IUpdaterStorage
 
             if (skippedVersionValue != null)
             {
-                return new Version(skippedVersionValue.ToString() ?? "");
+                return new Version(skippedVersionValue.ToString());
             }
         }
         catch (Exception)
@@ -75,7 +79,7 @@ public class RegistryStorage : IUpdaterStorage
     }
 
     /// <inheritdoc />
-    public void SetSkippedVersion(Version version)
+    public void SetSkippedVersion(Version? version)
     {
         using RegistryKey autoUpdaterKey = Registry.CurrentUser.CreateSubKey(RegistryLocation);
         autoUpdaterKey?.SetValue(SkippedVersionValueName, version != null ? version.ToString() : string.Empty);

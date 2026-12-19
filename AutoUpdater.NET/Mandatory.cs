@@ -1,4 +1,6 @@
-﻿using System.Xml.Serialization;
+﻿#nullable enable annotations
+
+using System.Xml.Serialization;
 
 namespace AutoUpdaterDotNET;
 
@@ -18,7 +20,7 @@ public class Mandatory
     ///     current installed version is less than the value of this property.
     /// </summary>
     [XmlAttribute("minVersion")]
-    public string MinimumVersion { get; set; }
+    public string? MinimumVersion { get; set; }
 
     /// <summary>
     ///     Mode that should be used for this update.

@@ -22,10 +22,10 @@ internal sealed partial class UpdateDialog : Form
 
     private readonly AutoUpdaterBuilder _settings;
 
-    public UpdateDialog(UpdateInfoEventArgs args)
+    public UpdateDialog(UpdateInfoEventArgs args, AutoUpdaterBuilder settings)
     {
         _args = args;
-        _settings = args.Settings;
+        _settings = settings;
         InitializeComponent();
         InitializeBrowserControl();
         TopMost = _settings.TopMost;
@@ -141,8 +141,10 @@ internal sealed partial class UpdateDialog : Form
         }
     }
 
-    private void WebView_CoreWebView2InitializationCompleted(object sender,
-        CoreWebView2InitializationCompletedEventArgs e)
+    private void WebView_CoreWebView2InitializationCompleted(
+        object sender,
+        CoreWebView2InitializationCompletedEventArgs e
+    )
     {
         if (!e.IsSuccess)
         {
