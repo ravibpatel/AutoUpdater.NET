@@ -1,4 +1,6 @@
-﻿using System;
+﻿#nullable enable annotations
+
+using System;
 using System.Xml.Serialization;
 
 namespace AutoUpdaterDotNET;
@@ -9,9 +11,6 @@ namespace AutoUpdaterDotNET;
 [XmlRoot("item")]
 public class UpdateInfoEventArgs : EventArgs
 {
-    private string _changelogURL;
-    private string _downloadURL;
-
     /// <inheritdoc />
     public UpdateInfoEventArgs()
     {
@@ -24,10 +23,11 @@ public class UpdateInfoEventArgs : EventArgs
     public bool IsUpdateAvailable { get; set; }
 
     /// <summary>
-    ///     If there is an error while checking for update, then this property won't be null.
+    ///     The error that stopped the check, or null when it succeeded. When it's set, the other properties aren't
+    ///     filled in.
     /// </summary>
     [XmlIgnore]
-    public Exception Error { get; set; }
+    public Exception? Error { get; set; }
 
     /// <summary>
     ///     The download URL of the update file.
@@ -35,30 +35,30 @@ public class UpdateInfoEventArgs : EventArgs
     [XmlElement("url")]
     public string DownloadURL
     {
-        get => GetURL(AutoUpdater.BaseUri, _downloadURL);
-        set => _downloadURL = value;
+        get => GetUrl(Settings?.BaseUri, field)!;
+        set;
     }
 
     /// <summary>
     ///     URL of the webpage specifying changes in the new update.
     /// </summary>
     [XmlElement("changelog")]
-    public string ChangelogURL
+    public string? ChangelogURL
     {
-        get => GetURL(AutoUpdater.BaseUri, _changelogURL);
-        set => _changelogURL = value;
+        get => GetUrl(Settings?.BaseUri, field);
+        set;
     }
 
     /// <summary>
     ///     Returns the newest version of the application available to download.
     /// </summary>
     [XmlElement("version")]
-    public string CurrentVersion { get; set; }
+    public string CurrentVersion { get; set; } = null!;
 
     /// <summary>
     ///     Returns the version of the application currently installed on the user's PC.
     /// </summary>
-    public Version InstalledVersion { get; set; }
+    public Version InstalledVersion { get; set; } = null!;
 
     /// <summary>
     ///     Shows if the update is required or optional.
@@ -67,26 +67,34 @@ public class UpdateInfoEventArgs : EventArgs
     public Mandatory Mandatory { get; set; }
 
     /// <summary>
-    ///     Executable path of the updated application relative to the installation directory.
+    ///     Executable path of the updated application relative to the installation directory. Absolute paths and paths
+    ///     outside the installation directory are not launched.
     /// </summary>
     [XmlElement("executable")]
-    public string ExecutablePath { get; set; }
+    public string? ExecutablePath { get; set; }
 
     /// <summary>
     ///     Command line arguments used by Installer.
     /// </summary>
     [XmlElement("args")]
-    public string InstallerArgs { get; set; }
+    public string? InstallerArgs { get; set; }
 
     /// <summary>
     ///     Checksum of the update file.
     /// </summary>
     [XmlElement("checksum")]
-    public CheckSum CheckSum { get; set; }
+    public CheckSum? CheckSum { get; set; }
 
-    internal static string GetURL(Uri baseUri, string url)
+    /// <summary>
+    ///     Settings of the check that found this update, or of the builder that showed it, which the dialogs use.
+    /// </summary>
+    internal AutoUpdaterBuilder? Settings { get; set; }
+
+    internal static string? GetUrl(Uri? baseUri, string? url)
     {
-        if (!string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
+        // An indented XML file can put the URL on its own line.
+        url = url?.Trim();
+        if (baseUri != null && !string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
         {
             var uri = new Uri(baseUri, url);
 
@@ -98,47 +106,4 @@ public class UpdateInfoEventArgs : EventArgs
 
         return url;
     }
-}
-
-/// <summary>
-///     Mandatory class to fetch the XML values related to Mandatory field.
-/// </summary>
-public class Mandatory
-{
-    /// <summary>
-    ///     Value of the Mandatory field.
-    /// </summary>
-    [XmlText]
-    public bool Value { get; set; }
-
-    /// <summary>
-    ///     If this is set and the 'Value' property is set to true, then it will trigger the mandatory update only when the current
-    ///     installed version is less than the value of this property.
-    /// </summary>
-    [XmlAttribute("minVersion")]
-    public string MinimumVersion { get; set; }
-
-    /// <summary>
-    ///     Mode that should be used for this update.
-    /// </summary>
-    [XmlAttribute("mode")]
-    public Mode UpdateMode { get; set; }
-}
-
-/// <summary>
-///     Checksum class to fetch the XML values for checksum.
-/// </summary>
-public class CheckSum
-{
-    /// <summary>
-    ///     Hash of the file.
-    /// </summary>
-    [XmlText]
-    public string Value { get; set; }
-
-    /// <summary>
-    ///     Hash algorithm that generated the hash.
-    /// </summary>
-    [XmlAttribute("algorithm")]
-    public string HashingAlgorithm { get; set; }
 }

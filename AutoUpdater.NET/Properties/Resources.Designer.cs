@@ -61,11 +61,38 @@ namespace AutoUpdaterDotNET.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to The update information isn&apos;t signed with the expected key..
+        /// </summary>
+        internal static string AppCastSignatureInvalidMessage {
+            get {
+                return ResourceManager.GetString("AppCastSignatureInvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The AppCast URL is required when a public key is set..
+        /// </summary>
+        internal static string AppCastUrlRequiredMessage {
+            get {
+                return ResourceManager.GetString("AppCastUrlRequiredMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Signed update information must include a checksum of the update file..
+        /// </summary>
+        internal static string ChecksumRequiredMessage {
+            get {
+                return ResourceManager.GetString("ChecksumRequiredMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap clock_go {
+        internal static System.Drawing.Bitmap RemindLater {
             get {
-                object obj = ResourceManager.GetObject("clock_go", resourceCulture);
+                object obj = ResourceManager.GetObject("RemindLater", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -73,9 +100,28 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap clock_go_32 {
+        internal static System.Drawing.Bitmap RemindLaterIcon {
             get {
-                object obj = ResourceManager.GetObject("clock_go_32", resourceCulture);
+                object obj = ResourceManager.GetObject("RemindLaterIcon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The interval must be positive and must not reach past DateTime.MaxValue..
+        /// </summary>
+        internal static string RemindLaterIntervalInvalidMessage {
+            get {
+                return ResourceManager.GetString("RemindLaterIntervalInvalidMessage", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap SetReminder {
+            get {
+                object obj = ResourceManager.GetObject("SetReminder", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -83,9 +129,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap clock_play {
+        internal static System.Drawing.Bitmap Download {
             get {
-                object obj = ResourceManager.GetObject("clock_play", resourceCulture);
+                object obj = ResourceManager.GetObject("Download", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -93,19 +139,9 @@ namespace AutoUpdaterDotNET.Properties {
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap download {
+        internal static System.Drawing.Bitmap DownloadIcon {
             get {
-                object obj = ResourceManager.GetObject("download", resourceCulture);
-                return ((System.Drawing.Bitmap)(obj));
-            }
-        }
-        
-        /// <summary>
-        ///   Looks up a localized resource of type System.Drawing.Bitmap.
-        /// </summary>
-        internal static System.Drawing.Bitmap download_32 {
-            get {
-                object obj = ResourceManager.GetObject("download_32", resourceCulture);
+                object obj = ResourceManager.GetObject("DownloadIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -136,13 +172,22 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("FileIntegrityCheckFailedMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The FTP server didn&apos;t send {0}..
+        /// </summary>
+        internal static string FtpFileNotSentMessage {
+            get {
+                return ResourceManager.GetString("FtpFileNotSentMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap hand_point {
+        internal static System.Drawing.Bitmap Skip {
             get {
-                object obj = ResourceManager.GetObject("hand_point", resourceCulture);
+                object obj = ResourceManager.GetObject("Skip", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -166,11 +211,65 @@ namespace AutoUpdaterDotNET.Properties {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Invalid Download Page.
+        /// </summary>
+        internal static string InvalidDownloadPageCaption {
+            get {
+                return ResourceManager.GetString("InvalidDownloadPageCaption", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to The download page &quot;{0}&quot; isn&apos;t a web address, so it wasn&apos;t opened..
+        /// </summary>
+        internal static string InvalidDownloadPageMessage {
+            get {
+                return ResourceManager.GetString("InvalidDownloadPageMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The operation has timed out..
+        /// </summary>
+        internal static string OperationTimedOutMessage {
+            get {
+                return ResourceManager.GetString("OperationTimedOutMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The owner must be a Windows Form or a WPF Window..
+        /// </summary>
+        internal static string OwnerTypeInvalidMessage {
+            get {
+                return ResourceManager.GetString("OwnerTypeInvalidMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to No AppCast URL is set, or the AppCast file is empty. Give the update information with an OnParseUpdateInfo handler instead, or with ParseUpdateInfoEvent in the static API..
+        /// </summary>
+        internal static string ParseUpdateInfoRequiredMessage {
+            get {
+                return ResourceManager.GetString("ParseUpdateInfoRequiredMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The remote server returned an error: ({0}) {1}..
+        /// </summary>
+        internal static string ServerErrorMessage {
+            get {
+                return ResourceManager.GetString("ServerErrorMessage", resourceCulture);
+            }
+        }
+
+        /// <summary>
         ///   Looks up a localized resource of type System.Drawing.Bitmap.
         /// </summary>
-        internal static System.Drawing.Bitmap update {
+        internal static System.Drawing.Bitmap UpdateIcon {
             get {
-                object obj = ResourceManager.GetObject("update", resourceCulture);
+                object obj = ResourceManager.GetObject("UpdateIcon", resourceCulture);
                 return ((System.Drawing.Bitmap)(obj));
             }
         }
@@ -201,7 +300,16 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("UpdateCheckFailedMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The update information has no version or download URL..
+        /// </summary>
+        internal static string UpdateInfoIncompleteMessage {
+            get {
+                return ResourceManager.GetString("UpdateInfoIncompleteMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Update Unavailable.
         /// </summary>
@@ -219,7 +327,16 @@ namespace AutoUpdaterDotNET.Properties {
                 return ResourceManager.GetString("UpdateUnavailableMessage", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to The {0} URL scheme isn&apos;t supported..
+        /// </summary>
+        internal static string UrlSchemeNotSupportedMessage {
+            get {
+                return ResourceManager.GetString("UrlSchemeNotSupportedMessage", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized resource of type System.Byte[].
         /// </summary>

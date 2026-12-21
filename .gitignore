@@ -253,7 +253,6 @@ paket-files/
 *.snk
 
 # AutoUpdater.NET
-/AutoUpdater.NET/build/lib/
 /AutoUpdater.NET/Resources/ZipExtractor.exe
 /AutoUpdater.NET/Resources/ZipExtractor.exe.config
 /AutoUpdater.NET/Resources/ZipExtractor.runtimeconfig.json
