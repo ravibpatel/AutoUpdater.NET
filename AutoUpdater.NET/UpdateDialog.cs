@@ -22,10 +22,10 @@ internal sealed partial class UpdateDialog : Form
 
     private readonly AutoUpdaterBuilder _settings;
 
-    public UpdateDialog(UpdateInfoEventArgs args, AutoUpdaterBuilder settings)
+    public UpdateDialog(UpdateInfoEventArgs args)
     {
         _args = args;
-        _settings = settings;
+        _settings = args.Settings;
         InitializeComponent();
         InitializeBrowserControl();
         TopMost = _settings.TopMost;

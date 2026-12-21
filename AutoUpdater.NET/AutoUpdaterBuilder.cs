@@ -487,7 +487,7 @@ public sealed partial class AutoUpdaterBuilder
         // A copy keeps the defaults read for this update, such as the title, out of this builder's later checks.
         AutoUpdaterBuilder settings = args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
 
-        using var downloadDialog = new DownloadUpdateDialog(args, settings);
+        using var downloadDialog = new DownloadUpdateDialog(args);
 
         try
         {
@@ -511,7 +511,7 @@ public sealed partial class AutoUpdaterBuilder
         // A copy keeps the defaults read for this update, such as the title, out of this builder's later checks.
         AutoUpdaterBuilder settings = args.Settings ??= (AutoUpdaterBuilder) MemberwiseClone();
 
-        using var updateDialog = new UpdateDialog(args, settings);
+        using var updateDialog = new UpdateDialog(args);
 
         if (settings.UpdateDialogSize.HasValue)
         {

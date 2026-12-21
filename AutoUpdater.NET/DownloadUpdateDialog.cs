@@ -30,11 +30,11 @@ internal partial class DownloadUpdateDialog : Form
 
     private string _tempFile;
 
-    public DownloadUpdateDialog(UpdateInfoEventArgs args, AutoUpdaterBuilder settings)
+    public DownloadUpdateDialog(UpdateInfoEventArgs args)
     {
         InitializeComponent();
         _args = args;
-        _settings = settings;
+        _settings = args.Settings;
         TopMost = _settings.TopMost;
 
         if (_settings.Icon != null)
