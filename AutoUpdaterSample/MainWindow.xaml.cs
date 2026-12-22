@@ -25,9 +25,8 @@ public partial class MainWindow
         bool isElevated = new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator);
         LabelRunningAs.Content = $"Running: {(isElevated ? "Elevated" : "Unelevated")}";
 
-        // Uncomment the following lines to change the current language by changing the current thread culture as shown below.
-        // Thread.CurrentThread.CurrentCulture =
-        //     Thread.CurrentThread.CurrentUICulture = CultureInfo.CreateSpecificCulture("en");
+        // Uncomment the following line to show the dialogs in another language, such as French.
+        // CultureInfo.CurrentUICulture = new CultureInfo("fr");
 
         MessageBox.Show(string.Join(Environment.NewLine, Environment.GetCommandLineArgs()));
     }

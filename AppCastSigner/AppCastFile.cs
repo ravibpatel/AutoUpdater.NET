@@ -6,6 +6,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Serialization;
 using AppCastSigner.Properties;
+using AutoUpdaterDotNET;
 
 namespace AppCastSigner;
 
@@ -61,11 +62,8 @@ public class AppCastFile
             throw new InvalidDataException(Messages.NotUtf8Message, exception);
         }
 
-        string text;
-        using (var textReader = new StreamReader(new MemoryStream(KeyFile.RemoveSignature(data)), Encoding.UTF8))
-        {
-            text = textReader.ReadToEnd();
-        }
+        byte[] content = KeyFile.RemoveSignature(data);
+        string text = GetText(content, Encoding.UTF8);
 
         // Text that starts with "<" is meant to be XML, so a parse error is reported rather than taking it for JSON.
         isXml = text.TrimStart().StartsWith('<');
@@ -73,7 +71,14 @@ public class AppCastFile
         {
             using var reader = new XmlTextReader(new StringReader(text));
             reader.XmlResolver = null;
-            return Read(reader);
+            AppCastFile appCastFile = Read(reader);
+
+            // Apps without PublicKey read the file in the encoding it declares, or in ANSI if they can't.
+            // That has to give the same text as UTF-8, which apps with PublicKey use.
+            Encoding encoding = AppCastEncoding.Detect(content) ?? Encoding.Latin1;
+            return GetText(content, encoding) == text
+                ? appCastFile
+                : throw new InvalidDataException(Messages.WrongDeclaredEncodingMessage);
         }
 
         return null;
@@ -188,9 +193,9 @@ public class AppCastFile
     // Matches how AutoUpdater.NET reads URLs: absolute, or relative to the AppCast file's URL.
     public static bool IsUrl(string text)
     {
-        string url = text?.Trim() ?? string.Empty;
-        return Uri.TryCreate(url, UriKind.Absolute, out _) ||
-               (url.Length > 0 && Uri.IsWellFormedUriString(url, UriKind.Relative));
+        // The AppCast file's URL isn't known here, so one with a made-up scheme takes its place. With https, .NET would
+        // accept a mistyped "https:/example.com" as a relative URL.
+        return !string.IsNullOrWhiteSpace(text) && Uri.TryCreate(new Uri("appcast://example.com"), text.Trim(), out _);
     }
 
     // ZipExtractor only launches executables inside the installation folder, using the same check. It runs on
@@ -212,6 +217,13 @@ public class AppCastFile
 
         string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) + Path.DirectorySeparatorChar;
         return Path.GetFullPath(Path.Combine(root, path)).StartsWith(root, StringComparison.Ordinal);
+    }
+
+    // A byte order mark wins over the given encoding, as in AutoUpdater.NET.
+    private static string GetText(byte[] data, Encoding encoding)
+    {
+        using var reader = new StreamReader(new MemoryStream(data), encoding);
+        return reader.ReadToEnd();
     }
 
     // Returns null for XML with another root element, which only an app's own OnParseUpdateInfo handler can read.

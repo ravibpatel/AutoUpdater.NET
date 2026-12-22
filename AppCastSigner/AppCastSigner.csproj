@@ -26,7 +26,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The library's own signature code, so the tool checks every file it signs the way AutoUpdater.NET does. -->
+    <!-- The library's own code, so the tool checks every file it signs the way AutoUpdater.NET does. -->
+    <Compile Include="..\AutoUpdater.NET\AppCastEncoding.cs" Link="AppCastEncoding.cs" />
     <Compile Include="..\AutoUpdater.NET\AppCastSignature.cs" Link="AppCastSignature.cs" />
   </ItemGroup>
 

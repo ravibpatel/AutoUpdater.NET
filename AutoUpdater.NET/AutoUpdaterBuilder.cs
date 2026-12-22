@@ -254,9 +254,9 @@ public sealed partial class AutoUpdaterBuilder
 
         if (string.IsNullOrEmpty(PublicKey))
         {
-            // Without a charset or byte order mark, WebClient fell back to Encoding.Default.
-            // That is the ANSI code page on .NET Framework and UTF-8 on .NET Core.
-            encoding = downloader.Encoding ?? Encoding.Default;
+            // Encoding.Default is what WebClient used when the server sent no charset.
+            // It's the ANSI code page on .NET Framework and UTF-8 on .NET Core.
+            encoding = downloader.Encoding ?? AppCastEncoding.Detect(data) ?? Encoding.Default;
         }
         else if (AppCastSignature.Verify(data, PublicKey, out byte[] signedContent))
         {
@@ -310,9 +310,11 @@ public sealed partial class AutoUpdaterBuilder
                     }
                     else
                     {
-                        var thread = new Thread(new ThreadStart(delegate { ShowUpdateDialog(args); }));
-                        thread.CurrentCulture =
-                            thread.CurrentUICulture = CultureInfo.CurrentCulture;
+                        var thread = new Thread(new ThreadStart(delegate { ShowUpdateDialog(args); }))
+                        {
+                            CurrentCulture = CultureInfo.CurrentCulture,
+                            CurrentUICulture = CultureInfo.CurrentUICulture
+                        };
                         thread.SetApartmentState(ApartmentState.STA);
                         thread.Start();
                         thread.Join();

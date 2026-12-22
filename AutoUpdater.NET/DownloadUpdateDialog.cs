@@ -34,7 +34,8 @@ internal partial class DownloadUpdateDialog : Form
     {
         InitializeComponent();
         _args = args;
-        _settings = args.Settings;
+        // The builder sets Settings before it opens the dialog.
+        _settings = args.Settings!;
         TopMost = _settings.TopMost;
 
         if (_settings.Icon != null)

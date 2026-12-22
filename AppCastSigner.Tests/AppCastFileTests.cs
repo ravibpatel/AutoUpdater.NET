@@ -133,6 +133,30 @@ public class AppCastFileTests
         Assert.Equal(Messages.NotUtf8Message, exception.Message);
     }
 
+    [Theory]
+    [InlineData("iso-8859-1")]
+    [InlineData("utf-16")]
+    public void Parse_Utf8DeclaringOtherEncoding_ThrowsInvalidDataException(string encoding)
+    {
+        void Parse()
+        {
+            ParseText($"<?xml version=\"1.0\" encoding=\"{encoding}\"?><item><args>é</args></item>");
+        }
+
+        var exception = Assert.Throws<InvalidDataException>(Parse);
+        Assert.Equal(Messages.WrongDeclaredEncodingMessage, exception.Message);
+    }
+
+    [Theory]
+    [InlineData("<?xml version=\"1.0\" encoding=\"iso-8859-1\"?><item><args>e</args></item>", "e")]
+    [InlineData("\uFEFF<?xml version=\"1.0\" encoding=\"iso-8859-1\"?><item><args>é</args></item>", "é")]
+    public void Parse_AsciiOrByteOrderMarkDeclaringOtherEncoding_ReadsText(string text, string expected)
+    {
+        AppCastFile appCastFile = ParseText(text);
+
+        Assert.Equal(expected, appCastFile.InstallerArgs);
+    }
+
     [Fact]
     public void ToXml_ThenParse_KeepsEveryValue()
     {
@@ -224,7 +248,7 @@ public class AppCastFileTests
     [Theory]
     [InlineData(null)]
     [InlineData(" ")]
-    [InlineData("update file.zip")]
+    [InlineData("https://")]
     public void Validate_InvalidUrl_ThrowsInvalidDataExceptionAboutUrl(string url)
     {
         AppCastFile appCastFile = CreateValidFile();
@@ -240,7 +264,7 @@ public class AppCastFileTests
     public void Validate_InvalidChangelogUrl_ThrowsInvalidDataExceptionAboutChangelog()
     {
         AppCastFile appCastFile = CreateValidFile();
-        appCastFile.ChangelogUrl = "change log.html";
+        appCastFile.ChangelogUrl = "https://";
 
         Action validate = appCastFile.Validate;
 
@@ -301,6 +325,9 @@ public class AppCastFileTests
     [InlineData(" https://example.com/update.zip ")]
     [InlineData("update.zip")]
     [InlineData("../downloads/update.zip")]
+    [InlineData("update file.zip")]
+    [InlineData("/data/样例.zip")]
+    [InlineData("/data/%E6%A0%B7%E4%BE%8B.zip")]
     [InlineData(@"\\server\share\update.zip")]
     public void IsUrl_AbsoluteOrRelativeUrl_ReturnsTrue(string text)
     {
@@ -313,7 +340,8 @@ public class AppCastFileTests
     [InlineData(null)]
     [InlineData("")]
     [InlineData(" ")]
-    [InlineData("update file.zip")]
+    [InlineData("https://")]
+    [InlineData("https:/example.com/update.zip")]
     public void IsUrl_NoUrl_ReturnsFalse(string text)
     {
         bool isUrl = AppCastFile.IsUrl(text);
