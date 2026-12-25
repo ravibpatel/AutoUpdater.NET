@@ -63,7 +63,8 @@ public class AppCastFile
         }
 
         byte[] content = KeyFile.RemoveSignature(data);
-        string text = GetText(content, Encoding.UTF8);
+        using var contentReader = new StreamReader(new MemoryStream(content), Encoding.UTF8);
+        string text = contentReader.ReadToEnd();
 
         // Text that starts with "<" is meant to be XML, so a parse error is reported rather than taking it for JSON.
         isXml = text.TrimStart().StartsWith('<');
@@ -73,10 +74,18 @@ public class AppCastFile
             reader.XmlResolver = null;
             AppCastFile appCastFile = Read(reader);
 
-            // Apps without PublicKey read the file in the encoding it declares, or in ANSI if they can't.
-            // That has to give the same text as UTF-8, which apps with PublicKey use.
-            Encoding encoding = AppCastEncoding.Detect(content) ?? Encoding.Latin1;
-            return GetText(content, encoding) == text
+            // Read past </item> too, so broken XML there is reported as such and not as a wrong encoding.
+            while (reader.Read())
+            {
+            }
+
+            // Apps without PublicKey use the byte order mark, then the declared encoding, then ANSI. The file has to be
+            // read as UTF-8 there too, unless it's plain ASCII, which reads the same in any common encoding.
+            bool readsAsUtf8 = content.AsSpan().StartsWith(Encoding.UTF8.Preamble) ||
+                               Ascii.IsValid(content) ||
+                               AppCastEncoding.Detect(content) is UTF8Encoding;
+
+            return readsAsUtf8
                 ? appCastFile
                 : throw new InvalidDataException(Messages.WrongDeclaredEncodingMessage);
         }
@@ -217,13 +226,6 @@ public class AppCastFile
 
         string root = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N")) + Path.DirectorySeparatorChar;
         return Path.GetFullPath(Path.Combine(root, path)).StartsWith(root, StringComparison.Ordinal);
-    }
-
-    // A byte order mark wins over the given encoding, as in AutoUpdater.NET.
-    private static string GetText(byte[] data, Encoding encoding)
-    {
-        using var reader = new StreamReader(new MemoryStream(data), encoding);
-        return reader.ReadToEnd();
     }
 
     // Returns null for XML with another root element, which only an app's own OnParseUpdateInfo handler can read.

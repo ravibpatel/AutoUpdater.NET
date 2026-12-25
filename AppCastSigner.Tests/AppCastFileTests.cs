@@ -103,6 +103,20 @@ public class AppCastFileTests
         Assert.Throws<XmlException>(Parse);
     }
 
+    // The text has an é because the encoding check accepts plain ASCII files.
+    [Theory]
+    [InlineData("<!-- AutoUpdater.NET signature: abc")]
+    [InlineData("<item></item>")]
+    public void Parse_BrokenXmlAfterItem_ThrowsXmlException(string textAfterItem)
+    {
+        void Parse()
+        {
+            ParseText($"<item><args>é</args></item>\n{textAfterItem}");
+        }
+
+        Assert.Throws<XmlException>(Parse);
+    }
+
     [Theory]
     [InlineData("<mandatory>yes</mandatory>")]
     [InlineData("<mandatory mode=\"3\">true</mandatory>")]

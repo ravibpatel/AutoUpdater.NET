@@ -1,5 +1,5 @@
 name: Build and pack
-description: Builds ZipExtractor, AutoUpdater.NET, AppCastSigner and AppCastSigner.Cli, then uploads the NuGet package and release zips as the "packages" artifact.
+description: Builds ZipExtractor, AutoUpdater.NET, AppCastSigner and AppCastSigner.Cli, then uploads the NuGet package, release zips and ZipExtractor.exe as the "packages" artifact.
 
 inputs:
   sign:
@@ -25,6 +25,8 @@ runs:
         msbuild ZipExtractor/ZipExtractor.csproj -restore -p:Configuration=Release "-p:SignAssembly=$env:SIGN" -v:minimal
         # Builds every target framework and creates the NuGet package from the settings in the project file.
         msbuild AutoUpdater.NET/AutoUpdater.NET.csproj -restore -t:Pack -p:Configuration=Release "-p:SignAssembly=$env:SIGN" "-p:PackageOutputPath=$PWD/artifacts" -v:minimal
+        # The release workflow sends the embedded exe to Avast for whitelisting.
+        Copy-Item AutoUpdater.NET/Resources/ZipExtractor.exe artifacts
 
     - name: Create release zip
       shell: pwsh

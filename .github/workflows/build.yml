@@ -146,7 +146,7 @@ jobs:
             gh release create "$GITHUB_REF_NAME" artifacts/*.zip --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
           fi
 
-  # Sends AppCastSigner.exe and AppCastSigner.Cli.exe to Avast for whitelisting, so Avast doesn't flag the released exes.
+  # Sends the AppCastSigner exes and the embedded ZipExtractor.exe to Avast for whitelisting, so Avast doesn't flag them.
   avast-whitelisting:
     needs: sign
     runs-on: ubuntu-latest
@@ -157,17 +157,18 @@ jobs:
           name: packages
           path: artifacts
 
-      - name: Install lftp
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp
+      - name: Install lftp and zip
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq lftp zip
 
-      # The AppCastSigner zip holds only AppCastSigner.exe and AppCastSigner.Cli.exe, so it is uploaded as is under the
+      # The AppCastSigner zip holds only the two signer exes, so ZipExtractor.exe is added to a copy of it that has the
       # name Avast expects.
-      - name: Upload AppCastSigner to Avast whitelisting via SFTP
+      - name: Upload the exes to Avast whitelisting via SFTP
         env:
           AVAST_SFTP_USERNAME: ${{ secrets.AVAST_SFTP_USERNAME }}
           LFTP_PASSWORD: ${{ secrets.AVAST_SFTP_PASSWORD }}
         run: |
           cp artifacts/AppCastSigner-*.zip support@rbsoft.org.zip
+          zip -j support@rbsoft.org.zip artifacts/ZipExtractor.exe
           # Avast's host key is pinned, so the password never goes to another server that answers for its name.
           echo "whitelisting.avast.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDCZV8IQoy56zwJAowPG7v79vwmWPGI269MYLV1ipyxn" > "$RUNNER_TEMP/known_hosts"
           lftp -c "set sftp:connect-program \"ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts\";
