@@ -78,6 +78,21 @@ public class AppCastDownloadTests
         Assert.Equal(Arguments, report.InstallerArgs);
     }
 
+    [Theory]
+    [InlineData("utf-8")]
+    [InlineData("iso-8859-1")]
+    public void Start_DeclaredEncodingWithoutCharset_ReadsTextInIt(string encoding)
+    {
+        using AutoUpdaterSettings settings = CreateSettings();
+        byte[] body = Encoding.GetEncoding(encoding)
+            .GetBytes($"<?xml version=\"1.0\" encoding=\"{encoding}\"?>{AppCast}");
+        using FakeHttpServer server = CreateServer(FakeHttpServer.Ok(body, "Content-Type: text/xml"));
+
+        UpdateInfoEventArgs report = settings.Check(server.GetUrl(Target));
+
+        Assert.Equal(Arguments, report.InstallerArgs);
+    }
+
     [Fact]
     public void Start_ByteOrderMark_WinsOverCharset()
     {

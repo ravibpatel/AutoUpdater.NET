@@ -247,5 +247,14 @@ namespace AppCastSigner.Properties {
                 return ResourceManager.GetString("SignatureNotVerifiedMessage", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The file is saved as UTF-8, but its first line names another encoding. Change it to encoding="UTF-8"..
+        /// </summary>
+        internal static string WrongDeclaredEncodingMessage {
+            get {
+                return ResourceManager.GetString("WrongDeclaredEncodingMessage", resourceCulture);
+            }
+        }
     }
 }

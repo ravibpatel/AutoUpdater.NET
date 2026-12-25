@@ -28,6 +28,7 @@
   <!-- AppCastSigner's code for key files, AppCast files and questions, so both tools check and sign files alike.
        Messages.resx holds their strings, as AppCastSigner's Resources.resx also has images that need WinForms. -->
   <ItemGroup>
+    <Compile Include="..\AutoUpdater.NET\AppCastEncoding.cs" Link="AppCastEncoding.cs" />
     <Compile Include="..\AutoUpdater.NET\AppCastSignature.cs" Link="AppCastSignature.cs" />
     <Compile Include="..\AppCastSigner\AppCastFile.cs" Link="AppCastFile.cs" />
     <Compile Include="..\AppCastSigner\KeyFile.cs" Link="KeyFile.cs" />

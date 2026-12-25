@@ -127,6 +127,9 @@
   <data name="NotUtf8Message" xml:space="preserve">
     <value>Save the file as UTF-8 first, as AutoUpdater.NET reads signed files as UTF-8.</value>
   </data>
+  <data name="WrongDeclaredEncodingMessage" xml:space="preserve">
+    <value>The file is saved as UTF-8, but its first line names another encoding. Change it to encoding="UTF-8".</value>
+  </data>
   <data name="SignNotXmlMessage" xml:space="preserve">
     <value>The file isn't XML, so only apps that use WithPublicKey can read it once it's signed. Other apps pass the signature line to their own parser, and a JSON parser rejects it.
 

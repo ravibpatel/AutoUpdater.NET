@@ -2,7 +2,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Drawing;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net.Http;
@@ -25,7 +24,8 @@ internal sealed partial class UpdateDialog : Form
     public UpdateDialog(UpdateInfoEventArgs args)
     {
         _args = args;
-        _settings = args.Settings;
+        // The builder sets Settings before it opens the dialog.
+        _settings = args.Settings!;
         InitializeComponent();
         InitializeBrowserControl();
         TopMost = _settings.TopMost;
@@ -38,17 +38,12 @@ internal sealed partial class UpdateDialog : Form
 
         buttonSkip.Visible = _settings.ShowSkipButton;
         buttonRemindLater.Visible = _settings.ShowRemindLaterButton;
-        var resources = new ComponentResourceManager(typeof(UpdateDialog));
-        // The key is an interpolated string because Rider reports the plain "$this.Text" literal as ambiguous.
-        Text = string.Format(resources.GetString($"$this.Text", CultureInfo.CurrentCulture)!,
-            _settings.AppTitle, _args.CurrentVersion);
-        labelUpdate.Text = string.Format(
-            resources.GetString($"{nameof(labelUpdate)}.Text", CultureInfo.CurrentCulture)!,
-            _settings.AppTitle
-        );
-        labelDescription.Text =
-            string.Format(resources.GetString($"{nameof(labelDescription)}.Text", CultureInfo.CurrentCulture)!,
-                _settings.AppTitle, _args.CurrentVersion, _args.InstalledVersion);
+
+        // InitializeComponent sets these texts in the display language, with placeholders to fill in here.
+        Text = string.Format(Text, _settings.AppTitle, _args.CurrentVersion);
+        labelUpdate.Text = string.Format(labelUpdate.Text, _settings.AppTitle);
+        labelDescription.Text = string.Format(labelDescription.Text,
+            _settings.AppTitle, _args.CurrentVersion, _args.InstalledVersion);
 
         if (_settings.Mandatory == Mode.Forced)
         {

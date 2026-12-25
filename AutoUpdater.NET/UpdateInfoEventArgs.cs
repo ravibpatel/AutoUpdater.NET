@@ -94,16 +94,6 @@ public class UpdateInfoEventArgs : EventArgs
     {
         // An indented XML file can put the URL on its own line.
         url = url?.Trim();
-        if (baseUri != null && !string.IsNullOrEmpty(url) && Uri.IsWellFormedUriString(url, UriKind.Relative))
-        {
-            var uri = new Uri(baseUri, url);
-
-            if (uri.IsAbsoluteUri)
-            {
-                url = uri.AbsoluteUri;
-            }
-        }
-
-        return url;
+        return !string.IsNullOrEmpty(url) && Uri.TryCreate(baseUri, url, out Uri? uri) ? uri.AbsoluteUri : url;
     }
 }

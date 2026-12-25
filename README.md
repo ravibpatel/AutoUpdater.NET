@@ -30,7 +30,7 @@ This library only works for WinForms or WPF application projects.
 AutoUpdater.NET downloads the XML file containing update information from your server. It uses this XML file to get the
 information about the latest version of the software. If the latest version of the software is greater than the current
 version of the software installed on the User's PC, then AutoUpdater.NET shows an update dialog to the user. If they
-press the update button to update the software, then It downloads the update file (Installer) from URL provided in the
+press the update button to update the software, then it downloads the update file (Installer) from URL provided in the
 XML file and executes the installer file it just downloaded. It is the job of the installer after this point to carry
 out the update. If you provide zip file URL instead of installer, then AutoUpdater.NET will extract the contents of the
 zip file to the application directory.
@@ -57,9 +57,13 @@ There are two things you need to provide in an XML file, as you can see above.
 * version (Required): You need to provide the latest version of the application between version tags. Version should be
   in X.X.X.X format.
 * url (Required): You need to provide the URL of the latest version installer file or zip file between url tags.
-  AutoUpdater.NET downloads the file provided here and installs it when the user presses the Update button.
+  AutoUpdater.NET downloads the file provided here and installs it when the user presses the Update button. The file can
+  be an exe or MSI installer, or a zip file. This URL and the changelog URL can also be relative to the URL of the XML
+  file. If the file name contains `#`, write it as `%23`, and write a `%` followed by two hex digits as `%25`.
 * changelog (Optional): You need to provide the URL to the change log of your application between changelog tags. If you
-  don't provide the URL of the changelog, then the update dialog won't show the change log.
+  don't provide the URL of the changelog, then the update dialog won't show the change log. The changelog is loaded by
+  WebView2 in its own process (`msedgewebview2.exe`) when the runtime is installed. So if the URL uses a custom port and
+  the changelog doesn't load, check that your firewall also allows WebView2 to connect to that port.
 * mandatory (Optional): You can set this to true if you don't want the user to skip this version. This will ignore
   Remind Later and Skip options and hide both Skip and Remind Later buttons on the update dialog.
     * mode (Attribute, Optional): You can provide a mode attribute on a mandatory element to change the behavior of the
@@ -67,30 +71,30 @@ There are two things you need to provide in an XML file, as you can see above.
       the update dialog. If you provide "2" as the value of the mode attribute, then it will skip the update dialog and
       start downloading and updating the application automatically.
 
-   ````xml
-   <mandatory mode="2">true</mandatory>
-   ````
+      ````xml
+      <mandatory mode="2">true</mandatory>
+      ````
 
     * minVersion (Attribute, Optional): You can also provide minVersion attribute on a mandatory element. When you
       provide it, the Mandatory option will be triggered only if the installed version of the app is less than the
       minimum version you specified here.
 
-   ````xml
-   <mandatory minVersion="1.2.0.0">true</mandatory>
-   ````
+      ````xml
+      <mandatory minVersion="1.2.0.0">true</mandatory>
+      ````
 
 * executable (Optional): You can provide the path of the executable if it was changed in the update. It must be relative
   to the installation directory of the application and stay inside it, absolute paths and paths that lead outside of it
   are not launched. For example, if the new executable is located inside the bin folder of the installation directory,
-  then you should provide it as shown below.
+  then you should provide it as shown below. This is only used when the update file is a zip file.
 
-````xml
-<executable>bin\AutoUpdaterTest.exe</executable>
-````
+  ````xml
+  <executable>bin\AutoUpdaterTest.exe</executable>
+  ````
 
 * args (Optional): You can provide command line arguments for Installer between this tag. You can include %path% with
   your command line arguments, it will be replaced by the path of the directory where the currently executing
-  application resides.
+  application resides. This is ignored when the update file is a zip file.
 * checksum (Optional): You can provide the checksum for the update file between this tag. If you do this,
   AutoUpdater.NET will compare the checksum of the downloaded file before executing the update process to check the
   integrity of the file. You can provide an algorithm attribute in the checksum tag to specify which algorithm should be
@@ -99,9 +103,9 @@ There are two things you need to provide in an XML file, as you can see above.
   instead, so set the attribute if older versions of your app read the file. Use SHA256 or stronger, as MD5 and SHA1 are
   no longer safe. On Windows with FIPS mode on, .NET Framework apps can't check MD5 checksums at all.
 
-````xml
-<checksum algorithm="SHA512">Update file Checksum</checksum>
-````
+  ````xml
+  <checksum algorithm="SHA512">Update file Checksum</checksum>
+  ````
 
 You can use AppCastSigner, described below, to create and sign the XML file.
 
@@ -187,7 +191,7 @@ instructions like these to your project's `AGENTS.md` or `CLAUDE.md`:
 
 ### Adding one line to make it work
 
-After you are done creating and uploading the XML file, It is straightforward to add an auto-update functionality to
+After you are done creating and uploading the XML file, it is straightforward to add an auto-update functionality to
 your application.
 
 First, you need to add the following line at the top of your form.
@@ -217,12 +221,28 @@ check is done and any update dialog it opened is closed.
 
 ### Current version detection
 
-AutoUpdater.NET uses Assembly version to determine the current version of the application. You can update it by going to
-Properties of the project as shown in the following screenshot.
+AutoUpdater.NET uses the assembly version to determine the current version of the application. You can set it with the
+`Version` tag in your project file (.csproj or .vbproj).
 
-![How to change assembly version of your .NET application?](https://rbsoft.org/images/assembly-version.png)
+````xml
+<PropertyGroup>
+  <Version>1.2.0.0</Version>
+</PropertyGroup>
+````
 
-The version specified in the XML file should be higher than the Assembly version to trigger the update.
+If a project also sets `<AssemblyVersion>`, that value overrides `<Version>`.
+
+If your .NET Framework project uses the old project format, then set it in AssemblyInfo.cs instead.
+
+````csharp
+[assembly: AssemblyVersion("1.2.0.0")]
+````
+
+The version specified in the XML file should be higher than the assembly version to trigger the update.
+
+The app in the update file must have the same version as the XML file, or the update is offered again after it's
+installed. In a zip file, put the app's files at the root and not inside a folder, as AutoUpdater.NET keeps the folder
+structure when it extracts them.
 
 If you want to provide your own Assembly, then you can do it by passing it to the StartAsync method as shown below.
 
@@ -294,7 +314,7 @@ If you don't want AutoUpdater.NET to determine the installed version from assemb
 version with WithInstalledVersion as shown below.
 
 ````csharp
-updater.WithInstalledVersion(new Version("1.2"));
+updater.WithInstalledVersion(new Version("1.2.0.0"));
 ````
 
 ### Download Update file and XML using FTP
@@ -326,7 +346,7 @@ updater.Start();
 
 ### Disable Skip Button
 
-If you don't want to show the Skip button on the Update form, then just add the following line with the above code.
+If you don't want to show the Skip button on the update dialog, then just add the following line with the above code.
 
 ````csharp
 updater.WithoutSkipButton();
@@ -334,7 +354,7 @@ updater.WithoutSkipButton();
 
 ### Disable Remind Later Button
 
-If you don't want to show the Remind Later button on the Update form, then just add the following line with the above
+If you don't want to show the Remind Later button on the update dialog, then just add the following line with the above
 code.
 
 ````csharp
@@ -362,9 +382,12 @@ the standard update dialog and start downloading and updating the application wi
 updater.AsMandatory(Mode.Forced);
 ````
 
+With `Mode.ForcedDownload`, the app closes even if the update can't be downloaded or installed, so users can't use it
+until the update succeeds.
+
 ### Basic Authentication
 
-You can provide Basic Authentication for XML, Update a file, and Change Log as shown in the below code.
+You can provide Basic Authentication for XML, update file, and Change Log as shown in the below code.
 
 ````csharp
 BasicAuthentication basicAuthentication = new BasicAuthentication("myUserName", "myPassword");
@@ -372,6 +395,16 @@ updater.WithAppCastAuthentication(basicAuthentication)
     .WithDownloadAuthentication(basicAuthentication)
     .WithChangelogAuthentication(basicAuthentication);
 ````
+
+If your server uses Windows authentication, then use NetworkAuthentication instead. For any other scheme, such as a
+bearer token, pass the whole value of the Authorization header to CustomAuthentication.
+
+````csharp
+updater.WithAppCastAuthentication(new NetworkAuthentication("myUserName", "myPassword"));
+updater.WithDownloadAuthentication(new CustomAuthentication("Bearer myToken"));
+````
+
+NetworkAuthentication doesn't work for the changelog.
 
 ### Set User-Agent for http web requests
 
@@ -429,7 +462,7 @@ you need to add the following line with the above code.
 updater.WithRemindLater(TimeSpan.FromDays(2));
 ````
 
-In the above example, when a user presses the Remind Later button of the update dialog, It will remind the user for
+In the above example, when a user presses the Remind Later button of the update dialog, it will remind the user for
 update after 2 days.
 
 ### Proxy Server
@@ -472,7 +505,8 @@ You can specify where you want to download the update file with WithDownloadPath
 ZipExtractor too.
 
 ````csharp
-updater.WithDownloadPath(Application.StartupPath);
+string localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+updater.WithDownloadPath(Path.Combine(localAppData, "MyApp", "Updates"));
 ````
 
 Don't use a folder that other users of the computer can write to, such as a folder under C:\ProgramData, as the
@@ -484,9 +518,15 @@ If you are using a zip file as an update file, then you can pass the path where 
 WithInstallationPath. This is only necessary when your installation directory differs from your executable path. Make
 sure the directory you specify exists.
 
+For example, if your app runs from a bin folder inside the installation directory, then pass its parent folder as shown
+below.
+
 ````csharp
-updater.WithInstallationPath(Application.StartupPath);
+updater.WithInstallationPath(new DirectoryInfo(Application.StartupPath).Parent.FullName);
 ````
+
+If a zip update fails, check ZipExtractor.log. It's in the user's Temp folder, or in the folder you passed to
+WithDownloadPath.
 
 ### Specify a relative path to the executable you want to execute after the update
 
@@ -504,6 +544,9 @@ updater.WithExecutablePath("bin\\AutoUpdater.exe");
 Sometimes it is necessary to clear previous version files before doing an update. In this case, you can specify whether
 to clear the application directory before extracting the update file using the below code.
 
+This empties the whole application folder, including files your app keeps there, such as settings or a database. Keep
+those in another folder, such as one under %AppData%.
+
 ````csharp
 updater.WithoutOldFiles();
 ````
@@ -516,6 +559,34 @@ You can specify the size of the update dialog by using the below code.
 updater.WithUpdateDialogSize(new System.Drawing.Size(800, 600));
 ````
 
+### Change the title shown in the update dialog
+
+The update dialog shows the title of your assembly. If you want to show a different title, then you can set it with
+WithAppTitle as shown below.
+
+````csharp
+updater.WithAppTitle("My App");
+````
+
+The default registry key for the Remind Later and Skip values includes the title, so changing it forgets the values
+saved earlier.
+
+### Change the language of the dialogs
+
+The dialogs use the Windows display language if it's supported, and English otherwise. To choose the language yourself,
+set CurrentUICulture when your app starts, before you check for updates.
+
+````csharp
+CultureInfo.CurrentUICulture = new CultureInfo("fr");
+````
+
+Besides English, these languages are supported: Arabic (ar), Brazilian Portuguese (pt-BR), Czech (cs), Danish (da),
+Dutch (nl), French (fr), German (de), Italian (it), Japanese (ja-JP), Korean (ko), Latvian (lv), Polish (pl), Portuguese
+(pt), Russian (ru), Simplified Chinese (zh), Slovak (sk), Spanish (es), Swedish (sv), Thai (th), Traditional Chinese
+(zh-TW) and Turkish (tr).
+
+Use ja-JP for Japanese, because ja alone shows English. The window that extracts a zip update is always in English.
+
 ### Change Icon of the update dialog
 
 You can change the icon of the update dialog by using the below code. It assumes that you have an image resource named
@@ -527,7 +598,7 @@ updater.WithIcon(Resources.Icon);
 
 ### Set the owner Form / Window
 
-To ensure the dialogs showed by the auto updater are visible and always focused correctly related to an application Form
+To ensure the dialogs shown by the auto updater are visible and always focused correctly related to an application Form
 or Window, it may be necessary to set an owner. You can assign a Form or WPF Window as the owner by following the
 example below.
 
@@ -552,8 +623,10 @@ If you don't provide one, then it will save the values in the Windows registry.
 You can use JsonFileStorage instead of the default RegistryStorage as shown below.
 
 ````csharp
-string jsonPath = Path.Combine(Environment.CurrentDirectory, "settings.json");
-updater.WithStorage(new JsonFileStorage(jsonPath));
+string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+string folder = Path.Combine(appData, "MyApp");
+Directory.CreateDirectory(folder);
+updater.WithStorage(new JsonFileStorage(Path.Combine(folder, "updater.json")));
 ````
 
 You can create your own storage by implementing
@@ -583,7 +656,7 @@ timer.Start();
 ### WPF
 
 ````csharp
-AutoUpdaterBuilder updater = AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTestWPF.xml");
+AutoUpdaterBuilder updater = AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.xml");
 DispatcherTimer timer = new DispatcherTimer {Interval = TimeSpan.FromMinutes(2)};
 timer.Tick += async delegate
 {
@@ -596,6 +669,9 @@ timer.Start();
 
 If you like to handle Application exit logic yourself, then you can pass a handler to OnApplicationExit like below. This
 is invaluable if you like to do something before closing the application.
+
+Before your handler is called, AutoUpdater.NET closes any other running copies of your app, and kills those that don't
+close within 10 seconds.
 
 ````csharp
 updater.OnApplicationExit(AutoUpdater_ApplicationExitEvent);
@@ -624,8 +700,15 @@ private void AutoUpdaterOnCheckForUpdateEvent(UpdateInfoEventArgs args)
     {
         if (args.IsUpdateAvailable)
         {
+            // Uncomment the following lines if you want to show standard update dialog instead.
+            // updater.ShowUpdateDialog(args);
+            // return;
+
+            bool mandatory = args.Mandatory.Value &&
+                             (string.IsNullOrEmpty(args.Mandatory.MinimumVersion) ||
+                              args.InstalledVersion < new Version(args.Mandatory.MinimumVersion));
             DialogResult dialogResult;
-            if (args.Mandatory.Value)
+            if (mandatory)
             {
                 dialogResult =
                     MessageBox.Show(
@@ -643,9 +726,6 @@ private void AutoUpdaterOnCheckForUpdateEvent(UpdateInfoEventArgs args)
                         MessageBoxButtons.YesNo,
                         MessageBoxIcon.Information);
             }
-    
-            // Uncomment the following line if you want to show standard update dialog instead.
-            // updater.ShowUpdateDialog(args);
     
             if (dialogResult.Equals(DialogResult.Yes) || dialogResult.Equals(DialogResult.OK))
             {
@@ -690,17 +770,29 @@ private void AutoUpdaterOnCheckForUpdateEvent(UpdateInfoEventArgs args)
 When you do this, it will execute the code in the above handler when the check is done instead of showing the update
 dialog.
 
+The handler isn't called for a version the user skipped. If they chose Remind Later, then it's called when the reminder
+is due. Call AsMandatory to ignore both choices.
+
+The handler gets an UpdateInfoEventArgs object with the following properties.
+
 * IsUpdateAvailable (bool): If the update is available, then returns true otherwise false.
 * DownloadURL (string): The Download URL of the update file.
-* ChangelogURL (string): URL of the webpage specifying changes in the new update.
-* CurrentVersion (Version): The newest version of the application is available to download.
+* ChangelogURL (string): URL of the webpage specifying changes in the new update. This and DownloadURL are returned as
+  escaped URLs, so a file or UNC path becomes a `file://` URL. Use `new Uri(url).LocalPath` to get the path back.
+* CurrentVersion (string): The newest version of the application available to download.
 * InstalledVersion (Version): Version of the application currently installed on the user's PC.
-* Mandatory (Mandatory): Shows if the update is required or optional.
+* Mandatory (Mandatory): Shows if the update is required or optional. It has the values from the XML file, so it doesn't
+  change when you call AsMandatory.
+* ExecutablePath (string): Path of the executable to start after the update, relative to the installation directory.
+* InstallerArgs (string): Command line arguments for the installer.
+* CheckSum (CheckSum): Checksum of the update file and the algorithm used to generate it.
+* Error (Exception): The error that stopped the check, or null when it succeeded. When it's set, the other properties
+  aren't filled in.
 
 ## Handling parsing logic manually
 
 If you want to use another format instead of XML as an AppCast file, then you need to handle the parsing logic by
-passing a handler to OnParseUpdateInfo. You can do it as follows.
+passing a handler to OnParseUpdateInfo. You can do it as follows. This example uses the Newtonsoft.Json package.
 
 ````csharp
 await AutoUpdater.Create("https://rbsoft.org/updates/AutoUpdaterTest.json")
@@ -730,6 +822,8 @@ private void AutoUpdaterOnParseUpdateInfoEvent(ParseUpdateInfoEventArgs args)
 }
 ````
 
+If you don't pass an AppCast URL to Create, then DownloadURL and ChangelogURL must be absolute, as there is no URL to resolve them against.
+
 ### JSON file used in the Example above
 
 ````json
@@ -751,25 +845,29 @@ private void AutoUpdaterOnParseUpdateInfoEvent(ParseUpdateInfoEventArgs args)
 
 ## Steps to build it for further development
 
-You can follow the below steps to build the project on your local development environment.
+You need Visual Studio 2026 with the .NET desktop development workload and the .NET 11 SDK. Run the commands below from
+the root of the repository in Developer PowerShell for Visual Studio. They turn off signing, as the signing keys are not
+part of the repository.
 
-* Disable signing from project properties of both AutoUpdater.NET and ZipExtractor.
-* Edit both .csproj files of AutoUpdater.NET and ZipExtractor and change the following line. Use the .NET version you
-  prefer.
+* Build ZipExtractor first in the "Release" configuration. It creates ZipExtractor.exe in the
+  "AutoUpdater.NET/Resources" folder, which AutoUpdater.NET embeds.
 
-  Before
+  ````powershell
+  msbuild ZipExtractor/ZipExtractor.csproj -restore -p:Configuration=Release -p:SignAssembly=false
+  ````
 
-  ```xml
-  <TargetFrameworks>net472;netcoreapp3.1;net5.0-windows</TargetFrameworks>
-  ```
+* Build AutoUpdater.NET for all supported frameworks.
 
-  After
+  ````powershell
+  msbuild AutoUpdater.NET/AutoUpdater.NET.csproj -restore -p:Configuration=Release -p:SignAssembly=false
+  ````
 
-  ```xml
-  <TargetFramework>net5.0-windows</TargetFramework>
-  ```
+* If you only need one of the .NET Core 3.1 or above frameworks, then you can use dotnet build instead. It can't build
+  the .NET Framework version, as the resource files contain images.
 
-* Build ZipExtractor project in "Release" configuration to create the executable in the Resources folder. While
-  compiling it for .NET Core 3.1 or above, you have to use publish command instead of build as
-  shown [here](https://learn.microsoft.com/en-us/dotnet/core/tutorials/publishing-with-visual-studio?pivots=dotnet-7-0)
-  and copy the resulting executable to the "AutoUpdater.NET/Resources" folder.
+  ````powershell
+  dotnet build AutoUpdater.NET -f net11.0-windows -p:SignAssembly=false
+  ````
+
+If you build from the Visual Studio IDE, then disable signing in the project properties of both AutoUpdater.NET and
+ZipExtractor.
