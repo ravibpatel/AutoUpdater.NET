@@ -822,6 +822,8 @@ private void AutoUpdaterOnParseUpdateInfoEvent(ParseUpdateInfoEventArgs args)
 }
 ````
 
+If you don't pass an AppCast URL to Create, then DownloadURL and ChangelogURL must be absolute, as there is no URL to resolve them against.
+
 ### JSON file used in the Example above
 
 ````json
